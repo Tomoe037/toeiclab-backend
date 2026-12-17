@@ -1,0 +1,28 @@
+# Quy ước backend Mạch TOEIC
+
+## Kho từ vựng
+
+- Trả các ID `BIGINT` dưới dạng chuỗi trong JSON. Xác định người dùng từ danh tính phía server. Kiểm tra quyền sở hữu bộ từ và kiểm tra quyền đối với một từ thông qua bộ chứa từ đó. Trả `404` nếu tài nguyên không tồn tại hoặc thuộc người khác.
+- `PATCH` giữ nguyên các trường không được gửi. Chỉ chấp nhận `null` để xóa giá trị của trường cho phép `NULL`.
+- Thêm từ, đổi tên từ và import Excel dùng chung quy tắc chống trùng. Trong cùng transaction, khóa hàng của bộ từ trước khi kiểm tra trùng và ghi dữ liệu.
+- Xóa thành công trả `204`. Trả `409` khi bộ vẫn còn từ hoặc bản ghi đang được dữ liệu khác tham chiếu. Giữ `synchronize: false` trong cấu hình TypeORM.
+
+## Retrieval và phân tích
+
+- Đặt kho tham chiếu biên tập và `RetrievalService` trong `src/retrieval`. Export service qua `RetrievalModule` để phân tích từ vựng, sinh câu hỏi, Reading và Listening có thể dùng chung bộ lọc Part, chủ đề và cách xếp hạng từ khóa.
+- Dùng ID ổn định và ghi nguồn đối chiếu cho từng mục. Chỉ trích ID của mục được chọn làm căn cứ cho kết quả. Lưu lý do có trích nguồn trong `vocabulary_part_mappings.reason`. Giữ các trường DTO đã thống nhất và bảo toàn `lexical_details` từ Excel.
+- Phân tích từ vựng cần khớp trực tiếp với từ khóa đã biên tập. Nếu thiếu căn cứ, hoàn thành lượt phân tích với danh sách Part rỗng cho từ đó và báo rõ trong tóm tắt. Enrich không có dữ liệu nguồn trả `unsupported` và `supported: false`.
+- Đọc kết quả đã lưu từ `vocabulary_part_mappings` và `analysis_status`. Khi chưa phân tích, trả JSON `null`. Nếu đã phân tích nhưng không có mapping nào để lưu thời điểm, dùng chuỗi rỗng cho `analyzedAt` theo kiểu DTO hiện tại. Chỉ bổ sung trường nguồn có cấu trúc hoặc nơi lưu thời điểm sau khi hai repo chốt contract và schema.
+
+## Phiên học và lộ trình
+
+- Lọc Part thiếu căn cứ hoặc không phù hợp trước khi xếp hạng và phân bổ, kể cả trong `custom`. Tính lại proposal từ dữ liệu phía server. Phân bổ nguyên nhóm câu và giữ tổng số phút hoạt động trong `dailyMinutes`.
+- Khi thiếu dữ liệu lịch sử đủ tin cậy hoặc chưa chốt cách đánh giá theo Part, dùng độ phù hợp từ vựng để xếp hạng và trả `usedHistory: false`. Lịch ôn đến hạn vẫn dùng để chọn từ ôn. Chỉ áp dụng trọng số 60/30/10 sau khi có cả dữ liệu lẫn tiêu chí đã thống nhất.
+- Loại lộ trình tiêu chuẩn/cá nhân hóa độc lập với chế độ `smart`/`custom` của phiên. BE03 tạo phiên cho lộ trình cá nhân hóa, lưu cấu hình trong `learning_sessions.settings` và lưu các từ của phiên cùng transaction. Sinh học liệu thuộc giai đoạn riêng.
+- Dùng kết quả `null` để nhận biết bộ chưa phân tích. Kết quả có trạng thái `analyzed` và danh sách Part rỗng là một lần phân tích đã hoàn tất nhưng thiếu căn cứ, kể cả khi `analyzedAt` là chuỗi rỗng.
+
+## Sinh học liệu
+
+- Kiểm tra quyền sở hữu và dùng từ, vai trò và cấu hình đã lưu trong phiên. Dùng `RetrievalService` lọc chủ đề và Part phù hợp với Reading hoặc hội thoại. Chỉ lưu nguồn đã gửi cho LLM và có đoạn dẫn chứng xuất hiện trong nội dung tiếng Anh, chứa từ khóa đúng của nguồn đó.
+- Kiểm tra cấu trúc, số học liệu và người nói trước khi ghi. Tính bao phủ cho từng học liệu theo các từ `target` thực sự xuất hiện trong passage hoặc lời thoại tiếng Anh. Không tính tiêu đề, bản dịch, tên người nói hay từ khai báo bởi LLM. Các từ `review` xuất hiện vẫn được ghi nhận. Không ghi cả lô nếu một mục không hợp lệ.
+- Không giữ transaction MySQL trong lúc gọi LLM. Khóa bộ từ và phiên khi ghi, đối chiếu dữ liệu phiên trước khi lưu và dùng lại kết quả đã có khi gửi lại request. BE04 trả `200` với job đã hoàn tất, còn polling cần contract và nơi lưu job bền vững được hai repo chốt riêng.

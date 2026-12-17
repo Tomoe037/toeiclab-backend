@@ -1,0 +1,22 @@
+# AI, RAG và phiên học
+
+Đường dẫn dưới src/personalized. Tách biệt bằng chứng code, mock và provider thật.
+
+## Pipeline
+
+1. vocabulary-analysis.service.ts:60–97 inject RetrievalService. ../retrieval/toeic-references.ts:29–161 có 8 mục Part 1–7, Part 7 có hai. ../retrieval/retrieval.service.ts:31–82 lọc Part/topic, chuẩn hóa, exact lấy relevance, khớp ngữ cảnh nhân 0.65 làm tròn, cộng 2 cho mỗi keyword khớp thêm, chặn 100. Phân tích từ chỉ nhận exact ≥74, mỗi Part một lần, cách điểm cao nhất ≤18. Không có bằng chứng thì không gán. Lưu reason chứa ID, analysis_status và mappings. Enrich theo glossary. Dòng 103–190 lấy analyzedAt từ mapping mới nhất, có thể rỗng. Chưa có referenceIds và thời điểm riêng cấp bộ. **PROPOSAL — REQUIRES APPROVAL** nếu cần cột mới.
+2. contents/content.service.ts:18–29,124–177 lấy session đã kiểm quyền, role target/review, từ và nghĩa, level, difficulty, mục tiêu và coverage. Reading lọc 5–7, dialogue 2–3. Ưu tiên topic, thiếu thì bỏ lọc topic, ưu tiên Part đã chọn, lấy tối đa 3 excerpt và keyword. Đây là retrieval đưa vào generation thực, có thể rỗng. Không có bằng chứng mỗi bài đều cần ít nhất một trích dẫn. RAG từ khóa dùng được cho BE02/04, gián tiếp BE03. Part 1 và 4 có nguồn nhưng không dùng cho hai loại generation trên. Question và AI explanation mới là khả năng tái sử dụng, cần corpus và kiểm tra riêng.
+3. contents/content-llm.provider.ts:39–95,107–120 dùng OpenAI Responses, prompt nội tuyến coi JSON là dữ liệu, strict json_schema, timeout 55 giây, từ chối/incomplete/lỗi HTTP → 502. Không thấy retry tự động, model fallback, provider mock đăng ký runtime, token/cost ledger. OPENAI_API_KEY và OPENAI_MODEL đều không có giá trị hữu dụng trong môi trường audit. Không gọi mạng LLM. content-llm.provider.spec.ts:8–46 mock fetch thành công. Không có bằng chứng gọi thật trước đây hoặc hiện tại.
+4. contents/content-validation.ts:25–112,122–195 kiểm cấu trúc và số item, dialogue 2–24 lượt, ít nhất hai speaker. Dẫn chứng phải thuộc nguồn đưa vào, xuất hiện trong tiếng Anh và khớp keyword. Chặn trích sai không đảm bảo mọi khẳng định đúng. Từng bài tính target khớp / tổng target trên passage hoặc câu nói, không tính tiêu đề, dịch, speaker. Không target thì tỷ lệ null, review khớp vẫn ghi nhận. Không gán 100% giả.
+5. contents/content.service.ts:32–96 đếm thiếu, Promise.all ngoài transaction, validate xong mới saveMissing. contents/content.repository.ts:45–110 đọc lại dưới khóa, đối chiếu snapshot nếu cần ghi, lưu cả batch, giữ completed. Retry đủ số trả lại hàng cũ. Hai request vẫn có thể cùng tốn phí trước khóa. Cache theo số lượng và loại trong phiên, không chứng minh nội dung còn mới khi từ thay đổi. content-response.ts:17–49 dựng job completed từ hàng đã lưu, references và transcript, chưa có job bền vững hay polling.
+
+## BUG G02 • số lượng bằng 0
+
+sessions/session.dto.ts:102–106 chấp nhận 0–5 cả hai loại. contents/content.service.ts:34–42,162–167 luôn dựng hai input và ép tối thiểu 1. Tái hiện trong bộ nhớ với cả hai bằng 0 trả reading 1, listening 1. Đây là nguy cơ sinh ngoài ý muốn, không phải bằng chứng đã trừ tiền. Chốt nghĩa 0 và trường hợp cả hai bằng 0 trước khi bật provider.
+
+## Cá nhân hóa
+
+- Standard là giáo trình độc lập, chưa có service. Personalized hiện lưu roadmapType personalized trong settings, chỉ tạo phiên và proposal, chưa có chuỗi bài dài hạn thích nghi.
+- sessions/session.dto.ts:86–130 nhận level, targetToeic 1–990, 1–180 phút, difficulty, 1–40 câu, coverage 0–100, tối đa 1–30 từ mới. Chưa có dữ liệu mạnh/yếu hoặc mục tiêu kỹ năng riêng.
+- sessions/learning-plan.engine.ts:49–74 tính fit = round(averageScore × (0.65 + 0.35 × min(1, wordCountPart / max(1, tổng từ)))). Giữ fit ≥45 và trong danh sách đề xuất nếu danh sách có phần tử. Sau đó xếp theo fit. Smart chọn tự động, custom giới hạn theo số câu Part yêu cầu sau lọc. Dòng 107–174,197–256 tính thời gian theo level/difficulty, giữ nguyên nhóm và giới hạn phút. weaknessScore 0, goalScore preview, usedHistory false. Không có trọng số 60/30/10 thực thi.
+- sessions/session.service.ts:52–115 kiểm tra set/mode, tính lại proposal, lấy review được chỉ định trong bộ hoặc từ đến hạn nếu bật, loại review khỏi target, ưu tiên mapping phù hợp rồi giới hạn số từ. session.repository.ts:38–44 chỉ đọc lịch pending đến hạn. Trạng thái activity có PATCH, chưa có kết quả học thật để đánh giá yếu. session.service.ts:203–206 còn placeholder. Không đồng nhất chế độ smart/custom với loại lộ trình.
