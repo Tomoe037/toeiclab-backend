@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -34,12 +35,29 @@ export class ContentService {
     const inputs = contentActivities.map((activity) =>
       this.generationInput(session, activity),
     );
+    if (
+      inputs.some(
+        ({ count }) => !Number.isInteger(count) || count < 0 || count > 5,
+      )
+    ) {
+      throw new BadRequestException(
+        'Số học liệu phải là số nguyên từ 0 đến 5.',
+      );
+    }
+    if (inputs.every(({ count }) => count === 0)) {
+      throw new BadRequestException(
+        'Cần chọn ít nhất một bài đọc hoặc hội thoại.',
+      );
+    }
     const snapshot = JSON.stringify(inputs);
-    const existing = await this.contents.list(userId, id);
     const requested = {
       reading: inputs[0].count,
       dialogue: inputs[1].count,
     };
+    // Older sessions may contain items generated when a zero count was ignored.
+    const enabled = ({ type }: { type: string }) =>
+      type === 'reading' ? requested.reading > 0 : requested.dialogue > 0;
+    const existing = (await this.contents.list(userId, id)).filter(enabled);
     const missing = inputs
       .map((input) => {
         const type = input.activityType === 'reading' ? 'reading' : 'dialogue';
@@ -89,9 +107,10 @@ export class ContentService {
     if (!saved) {
       throw new NotFoundException('Learning session not found');
     }
+    const result = saved.filter(enabled);
     return {
-      job: completedContentJob(id, saved),
-      contents: saved.map((row) => contentResponse(row, session.set_id)),
+      job: completedContentJob(id, result),
+      contents: result.map((row) => contentResponse(row, session.set_id)),
     };
   }
 
@@ -163,7 +182,7 @@ export class ContentService {
       activityType === 'reading' ? config?.passageCount : config?.dialogCount;
     return {
       activityType,
-      count: Math.max(1, configuredCount ?? 1),
+      count: configuredCount ?? 1,
       topic,
       currentLevel: config?.currentLevel ?? 'Intermediate',
       difficulty: config?.difficulty ?? 'medium',

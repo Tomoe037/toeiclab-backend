@@ -23,6 +23,8 @@
 
 ## Sinh học liệu
 
+- Tôn trọng `passageCount` và `dialogCount` từ 0 đến 5. Giá trị 0 tắt loại tương ứng, không gọi LLM cho loại đó. Phiên có thể đặt cả hai bằng 0 để học hoạt động khác. Khi đó POST generate trả `400` sau khi kiểm tra quyền, không gọi LLM hoặc ghi học liệu.
+
 - Kiểm tra quyền sở hữu và dùng từ, vai trò và cấu hình đã lưu trong phiên. Dùng `RetrievalService` lọc chủ đề và Part phù hợp với Reading hoặc hội thoại. Chỉ lưu nguồn đã gửi cho LLM và có đoạn dẫn chứng xuất hiện trong nội dung tiếng Anh, chứa từ khóa đúng của nguồn đó.
 - Kiểm tra cấu trúc, số học liệu và người nói trước khi ghi. Tính bao phủ cho từng học liệu theo các từ `target` thực sự xuất hiện trong passage hoặc lời thoại tiếng Anh. Không tính tiêu đề, bản dịch, tên người nói hay từ khai báo bởi LLM. Các từ `review` xuất hiện vẫn được ghi nhận. Không ghi cả lô nếu một mục không hợp lệ.
 - Không giữ transaction MySQL trong lúc gọi LLM. Khóa bộ từ và phiên khi ghi, đối chiếu dữ liệu phiên trước khi lưu và dùng lại kết quả đã có khi gửi lại request. BE04 trả `200` với job đã hoàn tất, còn polling cần contract và nơi lưu job bền vững được hai repo chốt riêng.
