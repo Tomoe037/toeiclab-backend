@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Mạch TOEIC • Đề xuất, chưa triển khai",
+    "title": "ToeicLab • Đề xuất, chưa triển khai",
     "version": "0.1.0",
     "description": "Chỉ gồm route mới. DTO phản hồi ngoài media là khung theo tên FE, chưa dùng sinh client."
   },

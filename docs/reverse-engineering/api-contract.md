@@ -1,4 +1,4 @@
-# Contract tích hợp • bản chờ duyệt
+# ToeicLab • Contract tích hợp • bản chờ duyệt
 
 Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features/personalized/types/index.ts và docs/personalized-api-contract.json v1.0.0, bổ sung biến thể từ Markdown. Cột cuối ưu tiên hơn DTO FE khi gọi BE hiện tại. “Có” chỉ xác nhận route. “Đề xuất” chưa gọi được. [OpenAPI](openapi-proposal.json) mô tả chi tiết lát cắt ưu tiên. Không phát sinh Swagger runtime.
 

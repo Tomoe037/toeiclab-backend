@@ -8,7 +8,7 @@
 
 ## Kế hoạch sau phê duyệt
 
-Dùng DB test tách riêng cùng version MySQL, fixtures tự tạo cho A và B, hai phiên và hai bộ, cả ID vượt JS safe integer. Không dùng tài khoản production. Giữ collection Mạch TOEIC hiện có cho smoke test. Dùng Supertest cho regression và Playwright trên FE của dự án với adapter thật. Kiểm tra từng EP ở api-contract.md và ma trận. Request mutation dùng dữ liệu riêng, đối soát hàng và file trước/sau.
+Dùng DB test tách riêng cùng version MySQL, fixtures tự tạo cho A và B, hai phiên và hai bộ, cả ID vượt JS safe integer. Không dùng tài khoản production. Dùng lại collection Postman hiện có để kiểm thử nhanh API ToeicLab. Dùng Supertest cho regression và Playwright trên FE của dự án với adapter thật. Kiểm tra từng EP ở api-contract.md và ma trận. Request mutation dùng dữ liệu riêng, đối soát hàng và file trước/sau.
 
 |Nhóm|Ca và điều kiện pass|
 |---|---|
