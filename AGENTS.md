@@ -1,5 +1,18 @@
 # Quy ước backend ToeicLab
 
+## An toàn dữ liệu
+
+- CLI migration dùng riêng `src/database/data-source.ts`. Xác nhận đích qua `MIGRATION_TARGET`. Baseline chỉ chạy trên DB trống, không rollback baseline. Chỉ ghi nhận baseline cho DB đã có sau khi kiểm chứng phục hồi, đối chiếu DDL và duyệt riêng. Rà soát mọi diff sinh từ entity vì ORM chưa ánh xạ đủ schema.
+
+- Chỉ thay đổi schema bằng migration đã duyệt. Trước khi áp dụng, sao lưu, kiểm tra phục hồi và thử migration trên database cô lập. Đối chiếu schema và dữ liệu hiện có để tránh mất dữ liệu.
+- Không commit thông tin đăng nhập, khóa bí mật hoặc bản dump database. Lưu bản sao lưu ngoài repository.
+
+## Xác thực
+
+- Với `AUTH_MODE=session`, NestJS xác định chủ tài nguyên từ phiên hợp lệ. Không fallback sang `DEV_USER_ID`. Chỉ cho phép danh tính thử nghiệm khi chạy development trên loopback. Không nhận role hoặc ID chủ từ client.
+- Chỉ trả DTO công khai. Không log mật khẩu, hash, cookie hoặc CSRF token. Kiểm tra Origin cho POST Auth và cả Origin lẫn X-CSRF-Token khi phiên thực hiện thao tác ghi.
+- Không tự nhận dữ liệu cũ theo email hoặc ID trùng. Duyệt mapping chủ sở hữu riêng trước khi chuyển đổi. Giữ draft Auth ngoài glob migration cho đến khi được duyệt.
+
 ## Kho từ vựng
 
 - Trả các ID `BIGINT` dưới dạng chuỗi trong JSON. Xác định người dùng từ danh tính phía server. Kiểm tra quyền sở hữu bộ từ và kiểm tra quyền đối với một từ thông qua bộ chứa từ đó. Trả `404` nếu tài nguyên không tồn tại hoặc thuộc người khác.

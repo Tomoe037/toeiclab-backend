@@ -1,0 +1,106 @@
+// Local integration only. No credentials or target settings inherited from the application.
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const mysql = require('mysql2/promise');
+const dir = 'D:/ToeicLabTrial01';
+const keys = JSON.parse(readFileSync(join(dir, 'runtime.json'), 'utf8'));
+if (!keys.app || !keys.csrf || keys.csrf.length < 32)
+  throw Error('Invalid trial configuration');
+const database = 'toeiclab_migration_test';
+const host = '127.0.0.1';
+const origin = 'https://localhost:3001';
+const config = {
+  host,
+  port: 3307,
+  user: 'trial_app',
+  password: keys.app,
+  database,
+  bigNumberStrings: true,
+  supportBigNumbers: true,
+};
+async function connect() {
+  const c = await mysql.createConnection(config);
+  const [[v]] = await c.query(
+    'SELECT DATABASE() db,@@port port,@@server_uuid uuid,@@bind_address addr,@@datadir dir',
+  );
+  if (
+    v.db !== database ||
+    Number(v.port) !== 3307 ||
+    v.addr !== host ||
+    !keys.uuid ||
+    v.uuid !== keys.uuid ||
+    v.dir.replaceAll('\\', '/').toLowerCase() !== 'd:/toeiclabtrial01/data/'
+  ) {
+    await c.end();
+    throw Error('Wrong target');
+  }
+  return c;
+}
+
+async function start() {
+  const c = await connect();
+  await c.end();
+  Object.assign(process.env, {
+    DB_HOST: host,
+    DB_PORT: '3307',
+    DB_NAME: database,
+    DB_USER: config.user,
+    DB_PASSWORD: config.password,
+    AUTH_MODE: 'session',
+    AUTH_ORIGIN: origin,
+    AUTH_CSRF_SECRET: keys.csrf,
+    DEV_USER_ID: '',
+    NODE_ENV: 'development',
+    PORT: '3102',
+    OPENAI_API_KEY: '',
+    OPENAI_MODEL: '',
+  });
+  const { NestFactory } = require('@nestjs/core');
+  const { AppModule } = require('../../dist/app.module');
+  let root = AppModule;
+  if (process.send && process.argv.includes('--verify')) {
+    // No production admin route exists. Use the real guards in a test-only controller.
+    const { Controller, Get, UseGuards, Module } = require('@nestjs/common');
+    const { Roles, SessionGuard } = require('../../dist/auth/auth.guards');
+    const { AuthModule } = require('../../dist/auth/auth.module');
+    class Probe {
+      check() {
+        return { ok: true };
+      }
+    }
+    Controller('trial-role')(Probe);
+    UseGuards(SessionGuard)(Probe);
+    Roles('ADMIN')(Probe);
+    Get()(
+      Probe.prototype,
+      'check',
+      Object.getOwnPropertyDescriptor(Probe.prototype, 'check'),
+    );
+    root = class TrialModule {};
+    Module({ imports: [AppModule, AuthModule], controllers: [Probe] })(root);
+  }
+  const app = await NestFactory.create(root, {
+    logger: false,
+    abortOnError: false,
+  });
+  app.useBodyParser('json', { limit: '1mb' });
+  await app.listen(root === AppModule ? 3102 : 3103, host);
+  if (process.send) {
+    process.on('disconnect', () => app.close().finally(() => process.exit(0)));
+    process.send('ready');
+  } else console.log('ToeicLab trial listening on http://127.0.0.1:3102');
+}
+module.exports = { connect, origin, dir };
+if (require.main === module)
+  start().catch((e) => {
+    console.error(
+      'Trial startup failed',
+      e.code || e.name,
+      e.constructor.name,
+      e.stack
+        ?.split('\n')
+        .filter((line) => line.startsWith('    at '))
+        .slice(0, 4),
+    );
+    process.exit(1);
+  });

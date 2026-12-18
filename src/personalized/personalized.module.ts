@@ -2,13 +2,24 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RetrievalModule } from '../retrieval/retrieval.module';
+import { AuthModule } from '../auth/auth.module';
 import { ContentController } from './contents/content.controller';
 import { GeneratedContent } from './contents/content.entity';
 import { ContentLlmProvider } from './contents/content-llm.provider';
 import { ContentRepository } from './contents/content.repository';
 import { ContentService } from './contents/content.service';
 import { DevUserGuard } from './dev-user.guard';
+import {
+  AUDIO_STORAGE,
+  LocalAudioStorageService,
+} from './media/audio-storage.service';
+import { MediaController } from './media/media.controller';
+import { GeneratedMedia } from './media/media.entity';
+import { MediaRepository } from './media/media.repository';
+import { MediaService } from './media/media.service';
+import { MockTtsProvider, TTS_PROVIDER } from './media/tts.provider';
 import { PersonalizedController } from './personalized.controller';
+import { OverviewController, OverviewRepository } from './overview.controller';
 import { LearningPlanEngine } from './sessions/learning-plan.engine';
 import { SessionController } from './sessions/session.controller';
 import {
@@ -30,6 +41,7 @@ import { VocabularyRepository } from './vocabulary.repository';
   imports: [
     ConfigModule,
     RetrievalModule,
+    AuthModule,
     TypeOrmModule.forFeature([
       VocabularySet,
       VocabularyWord,
@@ -37,10 +49,18 @@ import { VocabularyRepository } from './vocabulary.repository';
       LearningSession,
       LearningSessionWord,
       GeneratedContent,
+      GeneratedMedia,
     ]),
   ],
-  controllers: [PersonalizedController, SessionController, ContentController],
+  controllers: [
+    OverviewController,
+    PersonalizedController,
+    SessionController,
+    ContentController,
+    MediaController,
+  ],
   providers: [
+    OverviewRepository,
     DevUserGuard,
     VocabularyService,
     VocabularyRepository,
@@ -51,6 +71,10 @@ import { VocabularyRepository } from './vocabulary.repository';
     ContentRepository,
     ContentService,
     ContentLlmProvider,
+    MediaRepository,
+    MediaService,
+    { provide: TTS_PROVIDER, useClass: MockTtsProvider },
+    { provide: AUDIO_STORAGE, useClass: LocalAudioStorageService },
   ],
 })
 export class PersonalizedModule {}

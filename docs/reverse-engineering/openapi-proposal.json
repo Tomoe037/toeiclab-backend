@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ToeicLab • Đề xuất, chưa triển khai",
+    "title": "ToeicLab API",
     "version": "0.1.0",
-    "description": "Chỉ gồm route mới. DTO phản hồi ngoài media là khung theo tên FE, chưa dùng sinh client."
+    "description": "Check x-status per operation. EP-01 implemented with cookie authentication."
   },
   "servers": [
     {
@@ -22,25 +22,24 @@
     "/overview": {
       "get": {
         "summary": "EP-01 • Tổng hợp theo chủ và tz, dữ liệu trống không giả số",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "tz",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "Asia/Ho_Chi_Minh"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "PersonalizedOverviewData",
+            "description": "DashboardOverview",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PersonalizedOverviewData"
+                  "$ref": "#/components/schemas/DashboardOverview"
                 }
               }
             }
@@ -65,26 +64,6 @@
               }
             }
           },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "500": {
             "description": "Internal error",
             "content": {
@@ -95,7 +74,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/standard-tracks": {
@@ -2901,7 +2885,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "session"
+        "name": "__Host-toeiclab"
       }
     },
     "schemas": {
@@ -2940,6 +2924,208 @@
           "message"
         ],
         "additionalProperties": true
+      },
+      "DashboardOverview": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string"
+          },
+          "hasData": {
+            "type": "boolean"
+          },
+          "setCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalWords": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "continueLearning": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  },
+                  "setId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "currentActivityType": {
+                    "type": "string"
+                  },
+                  "lastStudiedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "sessionId",
+                  "setId",
+                  "title",
+                  "currentActivityType",
+                  "lastStudiedAt"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "activeSessionId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueNow": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "learningGoal": {
+            "type": "null"
+          },
+          "onboardingComplete": {
+            "type": "null"
+          },
+          "lastActivity": {
+            "type": "null"
+          },
+          "streak": {
+            "type": "null"
+          },
+          "longestStreak": {
+            "type": "null"
+          },
+          "dailyMinutes": {
+            "type": "null"
+          },
+          "weeklyMinutes": {
+            "type": "null"
+          },
+          "questionsPracticed": {
+            "type": "null"
+          },
+          "learnedWords": {
+            "type": "null"
+          },
+          "dailyTasks": {
+            "type": "null"
+          },
+          "weeklyTasks": {
+            "type": "null"
+          },
+          "completedTasks": {
+            "type": "null"
+          },
+          "xp": {
+            "type": "null"
+          },
+          "roadmapProgress": {
+            "type": "null"
+          },
+          "availability": {
+            "type": "object",
+            "properties": {
+              "library": {
+                "type": "boolean"
+              },
+              "sessions": {
+                "type": "boolean"
+              },
+              "reviews": {
+                "type": "boolean"
+              },
+              "goal": {
+                "type": "boolean"
+              },
+              "onboarding": {
+                "type": "boolean"
+              },
+              "lastActivity": {
+                "type": "boolean"
+              },
+              "streaks": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "boolean"
+              },
+              "questions": {
+                "type": "boolean"
+              },
+              "learnedWords": {
+                "type": "boolean"
+              },
+              "tasks": {
+                "type": "boolean"
+              },
+              "xp": {
+                "type": "boolean"
+              },
+              "roadmap": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "library",
+              "sessions",
+              "reviews",
+              "goal",
+              "onboarding",
+              "lastActivity",
+              "streaks",
+              "duration",
+              "questions",
+              "learnedWords",
+              "tasks",
+              "xp",
+              "roadmap"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "timezone",
+          "hasData",
+          "setCount",
+          "totalWords",
+          "continueLearning",
+          "activeSessionId",
+          "dueNow",
+          "learningGoal",
+          "onboardingComplete",
+          "lastActivity",
+          "streak",
+          "longestStreak",
+          "dailyMinutes",
+          "weeklyMinutes",
+          "questionsPracticed",
+          "learnedWords",
+          "dailyTasks",
+          "weeklyTasks",
+          "completedTasks",
+          "xp",
+          "roadmapProgress",
+          "availability"
+        ],
+        "additionalProperties": false
       }
     }
   }

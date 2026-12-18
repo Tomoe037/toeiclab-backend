@@ -4,7 +4,7 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 
 |ID|BE|Method và path|Body FE và query|Response FE mong muốn|Quyết định tích hợp hoặc tiêu chí test|
 |---|---|---|---|---|---|
-|EP-01|Đề xuất|GET /overview|?tz|PersonalizedOverviewData|Tổng hợp theo chủ và tz, dữ liệu trống không giả số|
+|EP-01|Có|GET /overview|?tz|DashboardOverview|[DTO, availability và lỗi](dashboard-api-proposal.md), chỉ phiên hợp lệ, hồ sơ qua /api/auth/me|
 |EP-02|Đề xuất|GET /standard-tracks|—|{ tracks: StandardTrack[]; completedLessonIds: string[] }|Đọc danh mục có bản quyền và completion của tôi|
 |EP-03|Đề xuất|POST /standard-tracks/lessons/:lessonId/toggle|—|string[]|Toggle chỉ lesson hợp lệ, chống lặp bằng request key|
 |EP-04|Có|GET /sets|?search, topic, part, page, limit|VocabularySetsCollectionResult|BE trả Set[] id giảm, chưa có stats/filter|
@@ -30,9 +30,9 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |EP-24|Có|GET /sessions/:id/contents|?activityType|GeneratedContent[]|200, lọc reading hoặc listening|
 |EP-25|Đề xuất|POST /sessions/:id/contents|{ activityType?: 'reading' hoặc 'listening' }|{ content: GeneratedContent hoặc null; note?: string }|Ưu tiên EP-22 + EP-24 trước khi sinh riêng|
 |EP-26|Có|GET /contents/:id|—|GeneratedContent hoặc null|200, hiện chưa có media và câu hỏi|
-|EP-27|Đề xuất|POST /contents/:id/audio|—|GeneratedMedia hoặc null|Dialogue, audio kiểm tra thời lượng, tái dùng|
+|EP-27|Có (BE05 mock)|POST /contents/:id/audio|—|GeneratedMedia|Dialogue, cache/reuse, speaker voices, subtitle EN/VI, `timestampSource: estimated` cho mock|
 |EP-28|Đề xuất|POST /contents/:id/video|—|GeneratedMedia hoặc null|MP4 phải decode được, chỉ sau audio hợp lệ|
-|EP-29|Đề xuất|GET /contents/:id/media|—|GeneratedMedia[]|Mảng rỗng khi chưa tạo, không lộ storage path|
+|EP-29|Có (BE05)|GET /contents/:id/media|—|GeneratedMedia[]|Mảng rỗng khi chưa tạo, không lộ storage path; stream qua `GET /media/:mediaId/stream`|
 |EP-30|Đề xuất|PATCH /sessions/:id/listening-progress|{ activeContentId?: string; completedContentId?: string }|ListeningProgressRecord|Ít nhất một ID cùng phiên, gộp completion|
 |EP-31|Đề xuất|PATCH /sessions/:id/shadowing-progress|{ contentId: string; toggleLineId?: string; completedLineIds?: string[]; playbackSpeed?: number }|ShadowingProgressRecord|Line thuộc content, ưu tiên danh sách tuyệt đối khi retry|
 |EP-32|Đề xuất|POST /sessions/:id/practice|CreateToeicPracticeInput|{ attempt: PracticeAttempt; note?: string }|Session path làm chuẩn, setId khớp, Part 1–7, không fixture|
@@ -53,7 +53,7 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 
 ## Wire format và tương thích
 
-- ID DB là chuỗi số nguyên dương BIGINT UNSIGNED, giữ dạng string xuyên suốt. ID line và job tổng hợp là opaque string. Không dùng UUID fixture để gọi DB. Tất cả route yêu cầu danh tính server, hiện DevUserGuard, mục tiêu cookie HttpOnly Secure SameSite có CSRF cho mutation hoặc Bearer qua adapter. Không gửi user_id. Owner theo chuỗi quan hệ trong database-design. Một ID ngoài quyền trả 404 kể cả trong batch. Không nhận URL storage tùy ý.
+- ID DB là chuỗi số nguyên dương BIGINT UNSIGNED, giữ dạng string xuyên suốt. ID line và job tổng hợp là opaque string. Không dùng UUID fixture để gọi DB. Tất cả route yêu cầu danh tính server, EP-01 dùng SessionGuard, các route cá nhân hóa khác dùng DevUserGuard chuyển tiếp SessionGuard khi AUTH_MODE=session. Không gửi user_id. Owner theo chuỗi quan hệ trong database-design. Một ID ngoài quyền trả 404 kể cả trong batch. Không nhận URL storage tùy ý.
 - Hiện Set gồm id,user_id,title,topic,source,created_at. Word gồm id,set_id,word,meaning,ipa,word_type,example,lexical_details,analysis_status,created_at tùy projection. Adapter đổi snake_case sang camelCase theo từng DTO. Không ép đổi RagReference. EP-04 chưa phân trang, EP-06 không bọc detail. Không tự tạo thống kê giả. EP-05/07 bỏ trường ngoài whitelist trước khi gọi, báo UI nếu description chưa hỗ trợ.
 - WordInput gồm word bắt buộc, meaning, ipa, word_type, example tùy chọn. Trim, title/word 1–200, topic 120, ipa 200, word_type 80, meaning/example tối đa 65535 byte UTF-8. PATCH thiếu giữ nguyên, null chỉ với cột nullable. EP-10 adapter có thể gửi tuần tự từng từ và hiển thị kết quả từng lần, không đảm bảo atomic batch. EP-11 dùng file .xlsx tối đa 3.000.000 byte. ImportReport gồm imported_count,duplicate_count,invalid_count,issues theo row và reason. Chưa có existing_vault.
 - EP-14 MD dùng DELETE /sets/:id/words/batch và PATCH /sets/:id/words/bulk-mastery. Đề xuất chỉ dùng một POST như JSON, action set_mastery yêu cầu mastery. EP-03 chọn string[] như JSON. EP-32 hoãn alias POST /toeic-practice đến khi hỗ trợ không có session. EP-33 chọn envelope JSON cho list. EP-35 và EP-40 lấy thêm đường dẫn từ Markdown.
@@ -86,3 +86,7 @@ Content-Type: application/json
 ~~~
 
 URL file chỉ minh họa. Chốt transport trước BE05. Điều kiện nghiệm thu chung và từng nhóm ở [ma trận](backend-gap-analysis.md).
+
+## ToeicLab Auth
+
+POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout đã có controller và test HTTP cô lập. [Contract, mã lỗi và hướng dẫn Next.js](../database/06-api-binding-readiness.md#be-auth-01b--http-đã-kiểm-thử-bằng-repository-giả-lập). Đã kiểm thử Auth và kho với MySQL cô lập, xem [handoff](frontend-handoff.md). Khi AUTH_MODE=session, dùng cookie và CSRF cho API cá nhân hóa, không dùng Bearer hay DEV_USER_ID.
