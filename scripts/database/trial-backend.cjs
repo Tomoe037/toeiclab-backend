@@ -51,23 +51,37 @@ async function start() {
     AUTH_CSRF_SECRET: keys.csrf,
     DEV_USER_ID: '',
     NODE_ENV: 'development',
-    PORT:
-      process.send && process.argv.includes('--plans')
+    PORT: process.argv.includes('--exam')
+      ? '3107'
+      : process.argv.includes('--unified') || process.argv.includes('--practice')
+      ? '3106'
+      : process.send && process.argv.includes('--plans')
         ? '3104'
         : process.argv.includes('--content')
           ? '3105'
           : '3102',
     PLAN_ENFORCEMENT:
       process.send && process.argv.includes('--plans') ? 'true' : 'false',
+    // Unified dev server and the dedicated exam verifier persist to MySQL (migration ExamAttempts applied).
+    EXAM_STORE:
+      process.argv.includes('--unified') || process.argv.includes('--exam')
+        ? 'mysql'
+        : 'fixture',
     TTS_PROVIDER: 'mock',
     MEDIA_STORAGE_DIR: join(dir, 'media'),
     CONTENT_PROVIDER:
-      process.send || process.argv.includes('--content') ? 'mock' : 'openai',
+      process.send ||
+      process.argv.includes('--unified') ||
+      process.argv.includes('--practice') ||
+      process.argv.includes('--exam') ||
+      process.argv.includes('--content')
+        ? 'mock'
+        : 'openai',
     OPENAI_API_KEY: '',
     OPENAI_MODEL: '',
   });
   const { NestFactory } = require('@nestjs/core');
-  const { AppModule } = require('../../dist/app.module');
+  const { AppModule } = require((process.env.DIST_DIR || '../../dist') + '/app.module');
   let root = AppModule;
   if (process.send && process.argv.includes('--verify')) {
     // No production admin route exists. Use the real guards in a test-only controller.
@@ -101,7 +115,12 @@ async function start() {
     process.send('ready');
   } else
     console.log(
-      'ToeicLab trial listening on http://127.0.0.1:' + process.env.PORT + '',
+      'ToeicLab isolated backend listening on http://127.0.0.1:' +
+        process.env.PORT +
+        ' | database=127.0.0.1:3307/' +
+        database +
+        ' | auth=session | content=mock | tts=mock | exam=' +
+        process.env.EXAM_STORE,
     );
 }
 module.exports = { connect, origin, dir };

@@ -43,10 +43,10 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |EP-31|Đề xuất|PATCH /sessions/:id/shadowing-progress|{ contentId: string; toggleLineId?: string; completedLineIds?: string[]; playbackSpeed?: number }|ShadowingProgressRecord|Line thuộc content, ưu tiên danh sách tuyệt đối khi retry|
 |EP-32|Đề xuất|POST /sessions/:id/practice|CreateToeicPracticeInput|{ attempt: PracticeAttempt; note?: string }|Session path làm chuẩn, setId khớp, Part 1–7, không fixture|
 |EP-33|Đề xuất|GET /sessions/:id/questions|?parts|{ questions: PracticeQuestion[]; note?: string }|Ẩn đáp án và giải thích khi đang thi|
-|EP-34|Đề xuất|POST /attempts|{ sessionId: string; activityId: string; activityType: LearningActivityType; part?: ToeicPart }|PracticeAttempt|Activity và Part thuộc phiên, tạo một attempt|
-|EP-35|Đề xuất|GET /attempts/:id|—|PracticeAttemptDetailData|Chỉ lưu nháp khi còn giờ và chưa submit|
-|EP-36|Đề xuất|POST /attempts/:id/submit|SubmitAttemptPayload|PracticeAttempt|Server chấm lại, submit lặp không cộng đôi|
-|EP-37|Đề xuất|GET /attempts/:id/results|—|PracticeAttempt hoặc null|Chỉ trả kết quả đã nộp, chưa nộp 409|
+|EP-34|Có · Practice v1|POST /attempts|Xem Practice v1 bên dưới|PracticeV1|Self-practice|
+|EP-35|Có · Practice v1|GET /attempts/:id|Xem Practice v1 bên dưới|PracticeV1|Self-practice|
+|EP-36|Có · Practice v1|POST /attempts/:id/submit|Xem Practice v1 bên dưới|PracticeV1|Self-practice|
+|EP-37|Có · Practice v1|GET /attempts/:id/results|Xem Practice v1 bên dưới|PracticeV1|Self-practice|
 |EP-38|Có|PATCH /words/:id/progress|{ rating, expectedRevision, submissionId }|VocabularyProgress|Server tính lịch, 409 nếu revision cũ|
 |EP-39|Có|GET /reviews/due|?setId, topic, part, mastery, dueStatus, tz|ReviewQueueData|Lọc theo chủ, hạn tăng dần rồi ID|
 |EP-40|Có|POST /reviews/sessions|{ title?: string; mode: 'flashcard' hoặc 'quiz'; wordIds: string[]; submissionId: string }|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
@@ -54,7 +54,7 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |EP-42|Có|GET /progress|?wordId,limit,cursor,tz,include,range,from,to|ReviewHistory + metrics tùy chọn|[Quy tắc lọc](learning-progress.md)|
 |EP-43|Có|GET /sets/:id/progress|—|SetProgressReport hoặc null|Chỉ số riêng từng bộ, kiểm tra owner|
 |EP-33|Đề xuất|GET /questions/:id|—|PracticeQuestionPublic|Ẩn đáp án và giải thích khi đang thi|
-|EP-35|Đề xuất|PATCH /attempts/:id/progress|{answers?:Record<string,string>,flaggedQuestionIds?:string[],currentQuestionIndex?:number,durationSeconds?:number}|PracticeAttempt|Chỉ lưu nháp khi còn giờ và chưa submit|
+|EP-35|Có · Practice v1|PATCH /attempts/:id/progress|Xem Practice v1 bên dưới|PracticeV1|Self-practice|
 |EP-40|Có|GET /reviews/sessions/:id|—|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
 
 ## Wire format và tương thích
@@ -107,3 +107,39 @@ Giữ nguyên transport và cookie. GeneratedContent thêm quality nullable, g�
 ## ROUND 05 · EP-27/29
 POST /api/personalized/contents/:id/audio không body, HTTP 201 cả khi tái sử dụng. GET /api/personalized/contents/:id/media trả 200 GeneratedMedia[]. Dùng url từ response để GET /api/personalized/media/:mediaId/stream, thêm ?format=vtt để lấy WebVTT song ngữ. Không polling. 400 sai loại hoặc transcript, 401 thiếu phiên, 403 Origin/CSRF, 404 sai chủ hoặc thiếu file, 409 reservation, 429 quota, 502 provider/format, 503 cấu hình/rate limit/file cache thiếu, 504 timeout.
 GeneratedMedia bổ sung sessionId, provider và subtitles[].{segmentId,utteranceId,speakerId,startMs,endMs,durationMs,vocabulary} tùy phiên bản, giữ lineId, order, speaker, text, translation, startSec, endSec. vocabulary là các cụm từ coverage khớp nguyên từ trong câu. Mốc theo số mẫu PCM mono 24 kHz 16-bit, nối liền không thêm khoảng nghỉ. Mock im lặng luôn estimated và hasVerifiedTimestamps=false. Không có căn chỉnh từng từ.
+
+## Practice v1 · ROUND 06
+EP-34 POST /attempts (201) nhận sessionId và mode. Nếu có activityId, gửi cả activityType trùng activity của phiên. Chọn meaning, english, context hoặc typing cho quiz (tối đa 20 câu từ target/review, bốn lựa chọn cho trắc nghiệm). Dictation dùng dictation hoặc fill, bắt buộc contentId và mediaId của dialogue, maskPercent 30/50/100 mặc định 100 hoặc 50 cho fill, tùy chọn utteranceId. comprehension cần contentId, dữ liệu generated_questions loại comprehension-v1 với options gồm bốn chuỗi khác nhau, correct_answer.correctIndex 0–3 và explanation, hoặc body.questions cùng cấu trúc correctIndex trực tiếp. Đề xuất Content Generation chỉ xuất bản câu hỏi sau kiểm tra nguồn, đáp án và phiên bản. EP-32/33 cho Part 1–7 vẫn là đề xuất.
+
+EP-35 GET /attempts/:id và PATCH /attempts/:id/progress (200). EP-36 POST /attempts/:id/submit (200). EP-37 GET /attempts/:id/results (200). GET /attempts trả tối đa 100 bản ghi mới nhất. POST /attempts/:id/retry (201) tạo bản mới với câu sai, giữ ID câu trong phạm vi attempt. Ví dụ tại frontend-handoff.md. DTO OpenAPI PracticeV1 thay thế proposal cho các route này.
+
+Dữ liệu practice_attempts.answers version 1 chứa snapshot câu, khóa riêng, draft và kết quả. Với quiz, generated_contents.exercise giữ liên kết bắt buộc. submitted là trạng thái cuối. Không đổi schema. Lịch học tính mỗi bài submitted một lần vào ngày UTC+7, tách ratings. EP-42 metrics.objective gồm attempts, total, correct, accuracy, groups theo date/mode/setId. EP-01 dùng chung lịch. Accuracy theo câu, mỗi lượt thoại là một câu, sai một blank là sai câu. Thời lượng vẫn null. Không cộng XP hoặc suy điểm thi. Đề xuất chỉ gợi ý ôn câu sai, đợi người học tự đánh giá trước khi áp dụng fixed-v1.
+
+## ROUND 07 · Exam v1
+Root /api/exams, cookie SessionGuard, Origin và CSRF khi ghi. Các EP Practice giữ nguyên. Xem OpenAPI và frontend-handoff.md. GET /api/exams trả collection, plan, Parts và grammar kèm access chung FREE/PRO. Không giữ chỗ AI. GET /api/exams/:key chỉ metadata đã xuất bản. Dữ liệu kho độc lập với generated_contents, không có đường đọc lời thoại qua EP-26 hay EP-29.
+
+Định dạng import Admin dự kiến là JSON theo Exam trong src/personalized/exam/bank.ts. ID ổn định, version tăng khi sửa. status draft/published/retired, source manual/reviewed/ai/licensed/fixture. Duyệt quyền và chất lượng trước xuất bản. Mỗi group chứa part, passages hoặc tham chiếu media dùng chung, transcript riêng và questions gồm id, prompt, options, key A–D, explanation, topic, kind. validateBank kiểm tra cấu trúc. Không có endpoint nhập hoặc chỉnh sửa công khai. Demo kỹ thuật tự viết 14 câu, 8 nhóm. Part 1 chỉ có nhãn placeholder. Các nhóm nghe dùng WAV im lặng 2 giây. Không phải đề chuẩn. mode full đòi ngân hàng full đã duyệt và timing riêng.
+
+Round 08: migration ExamAttempts1797710000000 đã áp dụng trên MySQL cô lập 3307 (backup và restore verification trước đó). Bảng exam_attempts: id CHAR(36), user_id FK users(id) ON DELETE RESTRICT, started_ms, snapshot_version, revision, status, snapshot JSON; index user_id và (user_id, started_ms). Rollback chỉ khi bảng rỗng. EXAM_STORE=mysql (dev:isolated) lưu bền qua restart; EXAM_STORE=fixture giữ bộ nhớ cho test. Không cấu hình trả 503. Không áp dụng cho database nguồn 3306.
+
+
+## ROUND 08 · Question Bank, Grammar, Results
+Ngân hàng tự biên soạn (source manual, official=false, provenance ghi rõ không phải đề TOEIC chính thức): lab-mini-01 (mini test Part 1–7, có timer) và lab-practice-01 (luyện từng Part, từng chủ đề ngữ pháp). Part 3,4,6,7 có nhóm câu; Part 7 có single và multiple passages. Mỗi câu có difficulty, topic, kind và giải thích tiếng Việt. Phần nghe là kịch bản văn bản (audio="script-only", trường group.script, listening="script-only"), chưa có audio thật, không dùng WAV im lặng. FE hiển thị script thay cho trình phát.
+
+Grammar (SessionGuard): GET /api/grammar (17 chủ đề: topic,title,titleVi,priority,summary,access,practice), GET /api/grammar/:topic (theory[], formulas[], examples[{en,vi}], mistakes[], tips[], related[], practice), POST /api/grammar/:topic/practice (không body, 201, trả player như POST /api/exams/:key/attempts với mode topic). 404 chủ đề không tồn tại, 403 thiếu CSRF.
+
+Catalogue GET /api/exams: parts[7] gồm part, access, examId, count, listening. Luyện Part: POST /api/exams/lab-practice-01/attempts {"mode":"part","part":5}.
+Kết quả chấm phía server (scaledScore luôn null, chưa có chính sách quy đổi TOEIC 990): total, correct, incorrect, unanswered, accuracy, sections{listening,reading}, parts{1..7}, topics, items[].
+Lịch sử GET /api/exams/attempts có thêm title, submittedAt, total, correct, incorrect, unanswered. Dashboard: GET /api/personalized/progress?include=metrics trả thêm metrics.exam {attempts,correct,total,accuracy}; overview tính lượt thi đã nộp vào lịch học. Tính một lần/lượt, không cộng vào practiceAttempts.
+
+
+## ROUND 09 · Writing & Speaking foundation
+Root /api/writing và /api/speaking, SessionGuard, CSRF khi ghi, Cache-Control no-store cho attempt. Nội dung tự biên soạn (official=false, provenance). Cấu trúc theo ETS: Writing Q1–5 viết câu theo hình (8 phút), Q6–7 trả lời email (10 phút/câu), Q8 bài luận (30 phút, tối thiểu 300 từ); Speaking Q1–2 read aloud (45s chuẩn bị/45s nói), Q3–4 describe picture (45/30), Q5–7 respond to questions (3s; 15/15/30), Q8–10 respond using information (đọc 45s, 3s; 15/15/30), Q11 express an opinion (45/60). Đề Q10 Propose a solution đã được thay bằng cấu trúc mới của ETS (3 câu info).
+
+Lưu trữ: tái sử dụng bảng exam_attempts (JSON snapshot có kind='writing'|'speaking'); không có migration mới. Exam/Dashboard lọc kind IS NULL nên không đếm lẫn. Cần EXAM_STORE=mysql (hoặc fixture trong test).
+
+Ranh giới dữ liệu: bài làm học viên (text) tách khỏi reference/sample. Hai trường này là null cho đến khi nộp hoặc hoàn thành. Server tính wordCount. Nộp lặp với cùng submissionId và nội dung trả 200 không đổi; khác nội dung trả 409 SUBMITTED. Lỗi: 400 INVALID_FIELDS | INVALID_TEXT | EMPTY_RESPONSE | INVALID_RECORDING | INVALID_SUBMISSION, 409 STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED.
+
+Speaking MVP: ghi âm và nghe lại cục bộ ở FE. Backend không nhận hoặc lưu audio (serverStoresAudio=false). complete chỉ nhận metadata recording. pronunciationVerified luôn false.
+
+Assessment: interface AssessmentProvider (src/personalized/skills/assessment.ts), tiêu chí Writing grammar/vocabulary/coherence/taskCompletion, Speaking pronunciation/fluency/grammar/relevance. Chưa có provider thật: API trả assessment {status:'assessmentUnavailable',available:false,graded:false,scores:null,estimatedToeicScore:null}. Không điểm giả. Mock chỉ nằm trong unit test.

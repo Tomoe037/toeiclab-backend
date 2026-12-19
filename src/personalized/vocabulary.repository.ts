@@ -1,5 +1,6 @@
+import { details, lexicalKeys, mergeWord } from './lexical';
 import { SubscriptionService } from '../subscription/subscription.service';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, QueryFailedError, Repository } from 'typeorm';
 import type { PartAssessment } from './vocabulary-analysis.service';
@@ -169,11 +170,47 @@ export class VocabularyRepository {
     });
   }
 
-  importWords(userId: string, id: string, rows: VocabularyImportRow[]) {
+  importWords(
+    userId: string,
+    id: string,
+    rows: VocabularyImportRow[],
+    mode: 'skip' | 'update' | 'fill' = 'skip',
+  ) {
     return this.withOwnedSet(userId, id, async (sets, set) => {
       const words = sets.manager.getRepository(VocabularyWord);
       const duplicates: number[] = [];
+      let updated = 0;
+      const seen = new Set<string>();
       for (const entry of rows) {
+        const key = entry.word.word.normalize('NFKC').toLowerCase();
+        if (seen.has(key)) {
+          duplicates.push(entry.row);
+          continue;
+        }
+        seen.add(key);
+        if (mode !== 'skip') {
+          const existing = await words.findOneBy({
+            set_id: set.id,
+            word: entry.word.word,
+          });
+          if (existing) {
+            const patch = { ...entry.word } as UpdateVocabularyWordDto;
+            delete patch.word;
+            delete patch.ipa;
+            await words.save(
+              mergeWord(
+                existing,
+                patch,
+                mode === 'fill' ? undefined : entry.lexical_details,
+                mode === 'fill',
+              ),
+            );
+            updated++;
+            continue;
+          }
+        }
+        if (mode === 'fill' && !entry.word.meaning)
+          throw new ConflictException('STALE_PREVIEW');
         const result = await this.insertWord(
           words,
           set.id,
@@ -185,9 +222,9 @@ export class VocabularyRepository {
         }
       }
 
-      if (rows.length > duplicates.length)
+      if (rows.length > duplicates.length + updated)
         await this.plans.inventory(sets.manager, userId, 'vocabulary', 0);
-      return duplicates;
+      return { duplicates, updated };
     });
   }
 
@@ -204,7 +241,7 @@ export class VocabularyRepository {
         word.analysis_status = 'pending';
       }
 
-      return words.save(words.merge(word, dto));
+      return words.save(mergeWord(word, dto));
     });
   }
 
@@ -293,10 +330,13 @@ export class VocabularyRepository {
         set_id: setId,
         word: dto.word,
         meaning: dto.meaning ?? null,
-        ipa: dto.ipa ?? null,
+        ipa: dto.ipa_us ?? dto.ipa_uk ?? dto.ipa ?? null,
         word_type: dto.word_type ?? null,
         example: dto.example ?? null,
-        lexical_details: lexicalDetails,
+        lexical_details:
+          lexicalDetails || lexicalKeys.some((k) => dto[k] !== undefined)
+            ? details(null, dto, lexicalDetails)
+            : undefined,
       }),
     );
   }

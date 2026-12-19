@@ -1,3 +1,14 @@
+import { PreviewController, VocabularyPreview } from './vocabulary-preview';
+import { ExamController } from './exam/exam.controller';
+import { GrammarController } from './exam/grammar.controller';
+import {
+  SpeakingController,
+  WritingController,
+} from './skills/skills.controller';
+import { SkillStore } from './skills/store';
+import { ASSESSMENT_PROVIDER, NoAssessmentProvider } from './skills/assessment';
+import { ExamStore } from './exam/store';
+import { PracticeService, PracticeController } from './practice/practice';
 import {
   SubscriptionController,
   SubscriptionService,
@@ -63,6 +74,12 @@ import { VocabularyRepository } from './vocabulary.repository';
     ]),
   ],
   controllers: [
+    PreviewController,
+    ExamController,
+    GrammarController,
+    WritingController,
+    SpeakingController,
+    PracticeController,
     SubscriptionController,
     ReviewController,
     OnboardingController,
@@ -73,6 +90,11 @@ import { VocabularyRepository } from './vocabulary.repository';
     MediaController,
   ],
   providers: [
+    VocabularyPreview,
+    ExamStore,
+    SkillStore,
+    { provide: ASSESSMENT_PROVIDER, useClass: NoAssessmentProvider },
+    PracticeService,
     SubscriptionService,
     ReviewService,
     ReviewReads,

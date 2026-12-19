@@ -1,3 +1,4 @@
+import { extraKey } from './lexical';
 import { BadRequestException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -35,11 +36,15 @@ type ImportColumn =
 const columnAliases = new Map<string, ImportColumn>([
   ['tu', 'word'],
   ['tu vung', 'word'],
+  ['word', 'word'],
   ['loai tu', 'word_type'],
+  ['word type', 'word_type'],
   ['nghia', 'meaning'],
   ['nghia tieng viet', 'meaning'],
+  ['meaning', 'meaning'],
   ['vi du', 'example'],
   ['cau vi du', 'example'],
+  ['example', 'example'],
 ]);
 
 type ExcelRow = {
@@ -48,18 +53,104 @@ type ExcelRow = {
   errors: string[];
 };
 
-export async function parseVocabularyExcel(file?: VocabularyExcelFile) {
-  if (
-    !file?.originalname.toLowerCase().endsWith('.xlsx') ||
-    !file.buffer.length
-  ) {
-    throw new BadRequestException(
-      'Upload a non-empty .xlsx file in the file field',
-    );
+export function decodeText(buffer: Buffer) {
+  try {
+    const value = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    if (value.includes('\0')) throw Error();
+    return value.replace(/^\uFEFF/u, '');
+  } catch {
+    throw new BadRequestException('INVALID_UTF8');
   }
-
-  const worksheet = await loadFirstWorksheet(file.buffer);
-  const [header, ...data] = readRows(worksheet);
+}
+function csv(buffer: Buffer) {
+  const value = decodeText(buffer);
+  const delimiter = csvDelimiter(value);
+  const rows: ExcelRow[] = [];
+  let cells: string[] = [];
+  let cell = '';
+  let line = 1;
+  let rowLine = 1;
+  let quoted = false;
+  const pushCell = () => {
+    cells.push(cell);
+    cell = '';
+  };
+  const pushRow = () => {
+    pushCell();
+    if (cells.length > 128) throw Error('too many columns');
+    const mapped = new Map<number, string>();
+    cells.forEach((value, index) => {
+      if (value.trim()) mapped.set(index + 1, value.trim());
+    });
+    if (mapped.size) rows.push({ number: rowLine, cells: mapped, errors: [] });
+    if (rows.length > MAX_DATA_ROWS + 1) throw Error('too many rows');
+    cells = [];
+    rowLine = line;
+  };
+  try {
+    for (let i = 0; i < value.length; i += 1) {
+      const current = value[i];
+      if (quoted) {
+        if (current === '"' && value[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else if (current === '"') quoted = false;
+        else {
+          cell += current;
+          if (current === '\n') line += 1;
+        }
+        continue;
+      }
+      if (current === '"' && cell.length === 0) {
+        quoted = true;
+        continue;
+      }
+      if (current === delimiter) {
+        pushCell();
+        continue;
+      }
+      if (current === '\r' && value[i + 1] === '\n') {
+        line += 1;
+        pushRow();
+        i += 1;
+        continue;
+      }
+      if (current === '\n') {
+        line += 1;
+        pushRow();
+        continue;
+      }
+      cell += current;
+    }
+    if (quoted) throw Error('unterminated quote');
+    if (cell.length || cells.length) pushRow();
+  } catch {
+    throw new BadRequestException('INVALID_CSV_OR_LIMIT');
+  }
+  return rows;
+}
+function csvDelimiter(value: string): ',' | ';' {
+  let commas = 0;
+  let semicolons = 0;
+  let quoted = false;
+  for (const current of value) {
+    if (current === '"') quoted = !quoted;
+    else if (!quoted && current === ',') commas += 1;
+    else if (!quoted && current === ';') semicolons += 1;
+    else if (!quoted && current === '\n') break;
+  }
+  return semicolons > commas ? ';' : ',';
+}
+export async function table(file?: VocabularyExcelFile) {
+  if (!file?.buffer.length || file.buffer.length > VOCABULARY_EXCEL_MAX_BYTES)
+    throw new BadRequestException('INVALID_FILE');
+  if (/\.csv$/i.test(file.originalname)) return csv(file.buffer);
+  if (!/\.xlsx$/i.test(file.originalname))
+    throw new BadRequestException('EXPECTED_XLSX_OR_CSV');
+  return readRows(await loadFirstWorksheet(file.buffer));
+}
+export async function parseVocabularyExcel(file?: VocabularyExcelFile) {
+  const [header, ...data] = await table(file);
   if (!header || header.errors.length) {
     throw new BadRequestException('Excel file has no valid header row');
   }
@@ -84,6 +175,7 @@ export async function parseVocabularyExcel(file?: VocabularyExcelFile) {
     });
 
     const errors = [
+      ...(word.word && !word.meaning ? ['meaning is required'] : []),
       ...row.errors,
       ...validateSync(word).flatMap((error) =>
         Object.values(error.constraints ?? {}),
@@ -97,6 +189,11 @@ export async function parseVocabularyExcel(file?: VocabularyExcelFile) {
       const label = extras.get(column);
       if (label) {
         extraColumns.push([label, value]);
+        const key = extraKey(label);
+        if (key) {
+          if ([...value].length > 4000) errors.push('Lexical field too long');
+          word[key] = value;
+        }
       }
     }
 
@@ -109,6 +206,8 @@ export async function parseVocabularyExcel(file?: VocabularyExcelFile) {
       continue;
     }
 
+    if (ipaUs) word.ipa_us = ipaUs;
+    if (ipaUk) word.ipa_uk = ipaUk;
     rows.push({
       row: row.number,
       word,
@@ -160,6 +259,8 @@ async function validateArchive(buffer: Buffer): Promise<void> {
           'Excel workbook contains duplicate archive entries',
         );
       }
+      if (/vbaProject|macrosheets/i.test(entry.fileName))
+        throw new BadRequestException('MACROS_NOT_ALLOWED');
       names.add(entry.fileName);
 
       // Verify the real expanded size before passing the archive to ExcelJS.
@@ -246,6 +347,8 @@ function readHeader(header: ExcelRow) {
       `Excel header row ${header.number} must contain "Từ vựng" or "Từ"`,
     );
   }
+  if (!fields.has('meaning'))
+    throw new BadRequestException('Missing meaning header');
   return { fields, extras };
 }
 

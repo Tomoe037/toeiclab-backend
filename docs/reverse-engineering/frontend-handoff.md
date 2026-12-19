@@ -76,3 +76,120 @@ Cổng mock 3105. Dùng tài khoản thử riêng. GET /api/personalized/content
 Proxy cùng origin chuyển tiếp cookie, Range và query format=vtt. Giữ nguyên status 200/206/416, Content-Type, Content-Length, Content-Range, Accept-Ranges, Cache-Control private/no-store, không chuyển binary thành JSON. Chỉ hiển thị mốc ước tính để thử player mock. Với giọng tổng hợp cần thông báo giọng do AI tạo. Dùng currentTime theo giây, khoảng [startMs,endMs), playbackRate, lặp và chuyển câu tại browser, lọc theo speakerId. Dùng subtitles JSON để bật tắt EN/VI riêng.
 Một asset mới tính một TTS, FREE 2 PRO 20 mỗi ngày khi bật quota. Không tính lại khi nghe hoặc đổi chế độ. Mock 3105 tắt enforcement. Cấu hình ngoài trial dùng TTS_PROVIDER=openai, OPENAI_API_KEY, TTS_MODEL, TTS_VOICES (danh sách giọng có sẵn phân cách dấu phẩy), TTS_TIMEOUT_MS mặc định 15000 mỗi câu, MEDIA_STORAGE_DIR ngoài Git. Mock dùng TTS_PROVIDER=mock. Không dùng dữ liệu nhạy cảm trong lời thoại.
 ROUND 06 đề xuất PracticeMediaDraft chọn media và utterance, dictation che 30/50/100% phía server, chỉ trả prompt đã che và audio, không trả transcript hay đáp án trước khi nộp. Stream hiện tại phục vụ tự học và có WebVTT nên cần tách quyền khi thi. ShadowingAttemptDraft chỉ là kiểu đề xuất, chưa lưu ghi âm, lịch sử hoặc điểm.
+
+## ROUND 06 · Practice v1
+Trial riêng http://127.0.0.1:3106, prefix /api/personalized. 3105 giữ ROUND 05. Dùng cookie đăng nhập, Origin và X-CSRF-Token với POST/PATCH. Self-practice cho phép mở lại bộ từ, transcript, VTT và học liệu gốc. Không dùng luồng này làm kỳ thi bảo mật.
+
+Ví dụ phiên 12 có một từ phù hợp. POST /attempts (201)
+~~~json
+{"sessionId":"12","mode":"typing"}
+~~~
+~~~json
+{"id":"81","sessionId":"12","contentId":"90","status":"in_progress","version":1,"mode":"typing","revision":0,"answers":{},"questions":[{"id":"q1","prompt":"hóa đơn"}]}
+~~~
+PATCH /attempts/81/progress thay toàn bộ draft, không gửi tăng dần. GET /attempts/81 sau F5 trả cùng DTO 200.
+~~~json
+{"revision":0,"answers":{"q1":"invoce"}}
+~~~
+~~~json
+{"id":"81","sessionId":"12","contentId":"90","status":"in_progress","version":1,"mode":"typing","revision":1,"answers":{"q1":"invoce"},"questions":[{"id":"q1","prompt":"hóa đơn"}]}
+~~~
+POST /attempts/81/submit gửi toàn bộ đáp án, ít nhất một câu khác rỗng. Dùng lại submissionId khi retry mạng. GET /attempts/81/results trả cùng DTO 200.
+~~~json
+{"revision":1,"submissionId":"try-81","answers":{"q1":"invoce"}}
+~~~
+~~~json
+{"id":"81","sessionId":"12","contentId":"90","status":"submitted","version":1,"mode":"typing","revision":2,"answers":{"q1":"invoce"},"questions":[{"id":"q1","prompt":"hóa đơn"}],"submissionId":"try-81","result":{"total":1,"correct":0,"incorrect":1,"accuracy":0,"items":[{"id":"q1","answer":"invoce","expected":"invoice","status":"incorrect"}]}}
+~~~
+POST /attempts/81/retry không body trả 201 với id mới, parentId 81 dạng chuỗi, revision 0 và answers rỗng. GET /attempts trả mảng lịch sử với setId, studyDate, mode, total, correct và accuracy (ngày và điểm null nếu chưa nộp). Trắc nghiệm gửi nguyên chuỗi option. Typing dùng NFKC, bỏ phân biệt hoa thường, chuẩn hóa khoảng trắng, dấu nháy và gạch nối tương đương, giữ khác biệt check-in và check in.
+
+Ví dụ POST /attempts cho một câu
+~~~json
+{"sessionId":"12","mode":"dictation","mediaId":"51","contentId":"34","maskPercent":50,"utteranceId":"34-line-1"}
+~~~
+Nghe /media/51/stream theo startMs và endMs. Gửi các từ bị che theo thứ tự, nối bằng khoảng trắng trong một answer cho mỗi question.id. Khi 100% gửi cả câu. Bỏ dấu câu ngoài token, giữ contraction và từ ghép. Bỏ utteranceId để luyện cả bài. isMock true là WAV im lặng chỉ để thử giao diện. Không tính quota AI hoặc TTS.
+
+Đọc message trong lỗi Nest. 400 INVALID_FIELDS, INVALID_ANSWER, EMPTY_SUBMISSION, INVALID_ACTIVITY hoặc INVALID_MASK. 401 đăng nhập lại, 403 kiểm tra Origin/CSRF, 404 thiếu hoặc sai chủ. 409 STALE_REVISION tải lại draft trước khi sửa, ALREADY_SUBMITTED đọc results, NOT_SUBMITTED hoặc NO_MISTAKES thì ẩn thao tác chưa phù hợp. 422 INSUFFICIENT_VOCABULARY, NO_AUDIO, NO_QUESTIONS hoặc INVALID_QUESTION thì đổi nguồn.
+
+## ROUND 07 · Trial thống nhất
+3105 và 3106 đang chạy các bản trước. Chỉ chạy lệnh đầu sau khi người phụ trách đã giải phóng 3106 trong cửa sổ bảo trì. Giữ MySQL 127.0.0.1:3307 toeiclab_migration_test và cấu hình ngoài Git D:/ToeicLabTrial01/runtime.json. Không dùng npm start cho trial.
+~~~powershell
+Set-Location D:\TOEIC_WEB\toeic-backend
+npm.cmd run dev:isolated
+~~~
+Cửa sổ PowerShell thứ hai sau khi server sẵn sàng
+~~~powershell
+Set-Location D:\TOEIC_WEB\toeic-backend
+Invoke-RestMethod http://127.0.0.1:3106/health
+npm.cmd run test:isolated
+~~~
+Script test dùng thêm hai process tạm 3103/3104. Trial dùng Auth thật và MySQL cô lập, mock LLM/TTS, enforcement tắt. Exam lưu MySQL ở dev:isolated (storage=mysql), F5, đăng nhập lại và restart backend vẫn giữ bài. Chỉ chế độ fixture của test chạy RAM. Dùng proxy cookie cùng origin. Không cache player. Mọi POST/PATCH gửi Origin và X-CSRF-Token.
+
+GET /api/exams cho catalogue kèm parts và grammar. GET /api/exams/lab-practice-01 cho metadata. POST /api/exams/lab-practice-01/attempts trả 201 (demo chỉ có khi storage=fixture). Ví dụ chọn một chủ đề
+~~~json
+{"mode":"topic","topic":"adverbs"}
+~~~
+Ví dụ player rút gọn
+~~~json
+{"id":"e1","examId":"demo","version":1,"mode":"topic","source":"fixture","revision":0,"status":"in_progress","expiresAt":null,"remainingSeconds":null,"current":"p5b","answers":{},"flags":[],"groups":[{"id":"sentence","part":5,"questions":[{"id":"p5b","prompt":"Please reply ___.","options":["prompt","promptness","promptly","prompts"]}]}]}
+~~~
+Các lựa chọn khác gồm {"mode":"part","part":5}, {"mode":"type","kind":"grammar"}, {"mode":"mini"}. Mini chia Listening 180 giây và Reading 300 giây theo cấu hình thử. full chưa có đề. Chỉ hiển thị section hiện hành, lưu trước switchAt. GET /api/exams/attempts/e1 khi F5, chuyển section hoặc trở lại mạng. Dùng serverNow, switchAt, expiresAt, remainingSeconds, progress. GET /api/exams/attempts/e1/media/photo chỉ cho group nghe khả dụng, Range 206/416, không VTT.
+
+PATCH /api/exams/attempts/e1/progress trả player revision mới, gộp answers, chuỗi rỗng để xóa, flags thay cả danh sách nếu gửi.
+~~~json
+{"revision":0,"answers":{"p5b":"C"},"current":"p5b","flags":["p5b"]}
+~~~
+POST /api/exams/attempts/e1/submit gửi phần thay đổi cuối. Dùng lại cùng submissionId và answers khi mất mạng.
+~~~json
+{"revision":1,"submissionId":"submit-01","answers":{}}
+~~~
+GET /api/exams/attempts/e1/results trả player kèm result. Ví dụ trích kết quả
+~~~json
+{"status":"submitted","revision":2,"result":{"policy":"raw-v1","correct":1,"incorrect":0,"unanswered":0,"total":1,"accuracy":100,"scaledScore":null,"items":[{"id":"p5b","answer":"C","expected":"C","status":"correct","explanation":"The adverb modifies reply."}]}}
+~~~
+GET /api/exams/attempts trả tối đa 100 lượt. POST /api/exams/attempts/e1/retry không body tạo lượt không giới hạn giờ từ câu sai và bỏ trống. Hết giờ chấm bản nháp đã lưu khi truy cập tiếp, không có worker. 400 INVALID_ANSWER_OR_SECTION, 401 đăng nhập, 403 CSRF, 404 sai chủ hoặc không công bố. 409 STALE_REVISION tải lại trước khi sửa, EXPIRED hoặc SUBMITTED đọc kết quả, NOT_FINISHED hoặc NO_MISTAKES ẩn thao tác tương ứng. FULL_UNAVAILABLE khi chưa có đề full. Không suy điểm TOEIC từ accuracy.
+
+
+## ROUND 08 · FE tích hợp Exam, Part Practice, Grammar
+Entry point backend: npm.cmd run dev:isolated (3106, MySQL 3307, exam=mysql, mock LLM/TTS). Mọi POST/PATCH gửi Origin và X-CSRF-Token như các EP khác.
+
+| Việc | Endpoint |
+|---|---|
+| Catalogue | GET /api/exams → exams[], parts[7], grammar[17] |
+| Chi tiết đề | GET /api/exams/{key} (lab-mini-01, lab-practice-01) |
+| Mini test có timer | POST /api/exams/lab-mini-01/attempts {"mode":"mini"} |
+| Luyện theo Part | POST /api/exams/lab-practice-01/attempts {"mode":"part","part":1..7} |
+| Luyện theo chủ đề | POST /api/exams/lab-practice-01/attempts {"mode":"topic","topic":"prepositions"} |
+| Resume/F5 | GET /api/exams/attempts/{id} |
+| Lưu nháp | PATCH /api/exams/attempts/{id}/progress {revision,answers,flags,current} |
+| Nộp bài | POST /api/exams/attempts/{id}/submit {revision,submissionId,answers} (gửi lại cùng submissionId khi mất mạng) |
+| Kết quả | GET /api/exams/attempts/{id}/results |
+| Lịch sử | GET /api/exams/attempts |
+| Làm lại câu sai | POST /api/exams/attempts/{id}/retry (body rỗng) |
+| Grammar | GET /api/grammar, GET /api/grammar/{topic}, POST /api/grammar/{topic}/practice |
+
+Player group có thêm script (kịch bản phần nghe, khi audio="script-only"), passages (Part 6/7, Part 7 đa đoạn có 2–3 phần tử), questions[{id,prompt,options}]. Không có đáp án hay giải thích trước khi nộp. Sau nộp result.items[] có expected, explanation, status (correct|incorrect|unanswered). scaledScore luôn null: không tự quy đổi 990. Nội dung là bài tự biên soạn, hiển thị nhãn "Bài luyện ToeicLab, không phải đề chính thức". Lỗi: 400 INVALID_ANSWER_OR_SECTION, 409 STALE_REVISION | SUBMITTED | EXPIRED | NOT_FINISHED | NO_MISTAKES, 404 sai chủ.
+
+
+## ROUND 09 · Writing & Speaking (FE tích hợp)
+Backend 3106 cần khởi động lại sau khi nhận bản build mới (npm.cmd run dev:isolated). Mọi POST/PATCH gửi Origin và X-CSRF-Token.
+
+| Việc | Endpoint |
+|---|---|
+| Catalogue | GET /api/writing, GET /api/speaking |
+| Chi tiết đề | GET /api/writing/{taskId}, GET /api/speaking/{taskId} |
+| Bắt đầu | POST /api/{writing\|speaking}/{taskId}/attempts với {} (201) |
+| Resume/F5 | GET /api/{kind}/attempts/{id} |
+| Lưu nháp (Writing) | PATCH /api/writing/attempts/{id}/draft {"revision":0,"text":"..."} |
+| Nộp (Writing) | POST /api/writing/attempts/{id}/submit {"revision":1,"submissionId":"s-1","text":"..."} |
+| Hoàn thành (Speaking) | POST /api/speaking/attempts/{id}/complete {"revision":0,"submissionId":"s-1","recording":{"mode":"client-local","durationMs":21000}} |
+| Lịch sử | GET /api/{kind}/attempts |
+| Xem lại + bài mẫu | GET /api/{kind}/attempts/{id}/review (409 nếu chưa nộp) |
+
+Task id mẫu: writing wp-01..03 (hình), we-01..02 (email), wo-01..02 (luận); speaking sr-01..02, sd-01..02, sq-01..03, si-01..02, so-01.
+Attempt Writing rút gọn:
+~~~json
+{"id":"u1","kind":"writing","taskId":"we-01","status":"in_progress","revision":1,"text":"Dear Ms. Kim...","wordCount":8,"meetsMinimum":false,"task":{"timeLimitSeconds":600,"minWords":40,"timer":"advisory"},"assessment":null,"reference":null}
+~~~
+Sau nộp: status "submitted", reference {text,notes}, assessment {"status":"assessmentUnavailable","available":false,"graded":false,"scores":null,"estimatedToeicScore":null,"criteria":["grammar","vocabulary","coherence","taskCompletion"]}. Hiển thị "Chưa có chấm điểm AI", không tự hiện điểm. Timer chỉ mang tính gợi ý, FE tự đếm theo timeLimitSeconds/prepSeconds/responseSeconds.
+Speaking: detail có prepSeconds, readSeconds, responseSeconds, text (read aloud), picture.description, script (câu hỏi dạng văn bản, chưa có audio), information, recording {mode:"client-local",serverStoresAudio:false,uploadAccepted:false}. FE ghi bằng MediaRecorder và phát lại cục bộ, không gửi audio. complete trả audioStored:false, pronunciationVerified:false, sample (câu trả lời mẫu), assessment unavailable (kèm audioAnalyzed:false).

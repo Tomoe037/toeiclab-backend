@@ -10,6 +10,31 @@ async function workbookFile(rows: Array<Array<string | undefined>>) {
 }
 
 describe('parseVocabularyExcel', () => {
+  it('parses the twelve-column UTF-8 BOM CSV with quoted fields', async () => {
+    const csv =
+      '\uFEFFTừ vựng,Loại từ,Phiên âm (Anh-Anh),Phiên âm (Anh-Mỹ),Nghĩa tiếng Việt,Cụm từ thường gặp (Collocation),Từ đồng nghĩa,Từ trái nghĩa,Họ từ (Word family),Câu ví dụ,Nghĩa câu ví dụ,Mẹo TOEIC\r\n' +
+      'accommodate,v,/uk/,/us/,"chứa được; đáp ứng","accommodate 500 guests; accommodate a request",house; hold,reject,"accommodation; accommodating","The hotel can, in fact, accommodate 500 guests.","Khách sạn có thể chứa 500 khách.","Part 7; sức chứa"\r\n';
+    const result = await parseVocabularyExcel({
+      originalname: 'mau-tu-vung.csv',
+      buffer: Buffer.from(csv),
+    });
+
+    expect(result.issues).toEqual([]);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0].word).toMatchObject({
+      word: 'accommodate',
+      meaning: 'chứa được; đáp ứng',
+      ipa_us: '/us/',
+      ipa_uk: '/uk/',
+      example: 'The hotel can, in fact, accommodate 500 guests.',
+      toeic_tip: 'Part 7; sức chứa',
+    });
+    expect(result.rows[0].lexical_details.extra_columns).toMatchObject({
+      'Từ đồng nghĩa': 'house; hold',
+      'Nghĩa câu ví dụ': 'Khách sạn có thể chứa 500 khách.',
+    });
+  });
+
   it('uses US IPA first, preserves both variants and reports actual Excel rows', async () => {
     const file = await workbookFile([
       [
@@ -32,7 +57,7 @@ describe('parseVocabularyExcel', () => {
       ],
       [],
       [undefined, 'noun'],
-      ['schedule', 'noun', undefined, undefined, undefined, '/UK/'],
+      ['schedule', 'noun', 'lịch trình', undefined, undefined, '/UK/'],
     ]);
 
     const result = await parseVocabularyExcel(file);

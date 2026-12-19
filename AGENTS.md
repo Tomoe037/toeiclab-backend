@@ -50,3 +50,7 @@
 - Context sinh học liệu chỉ gửi trường học tập cho phép, không gửi ID người học hay lịch sử thô. Mock phải bật rõ, không fallback khi OpenAI lỗi. Tái sử dụng học liệu đã lưu, không tự gọi lại provider khi đọc.
 
 - Listening, Dictation và Shadowing dùng chung asset riêng theo chủ và nội dung. Chỉ xác minh mốc theo số mẫu audio mỗi lượt và toàn file. Mock luôn estimated. Một asset TTS mới tính một lượt, không tính khi đọc hay tua.
+
+- Practice v1 chấm theo snapshot của attempt, khóa hàng khi ghi, replay submission trước kiểm tra revision. Chỉ trả đáp án sau nộp. Tách accuracy khách quan khỏi tự đánh giá và không đổi lịch fixed-v1 khi chấm.
+
+- Exam dùng snapshot phiên bản kho đã xuất bản và đồng hồ server. Tách key, explanation và transcript khỏi player trước khi chấm. Chỉ dùng fixture trong development, không chuyển raw accuracy thành điểm TOEIC khi chưa có policy.

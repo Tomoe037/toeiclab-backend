@@ -24,6 +24,53 @@ export async function readCalendar(
  ${source} GROUP BY 1 ORDER BY 1`,
     args,
   );
+  const practice = await manager.query<
+    {
+      date: string;
+      mode: string;
+      setId: string;
+      attempts: number;
+      correct: number;
+      total: number;
+    }[]
+  >(
+    `SELECT DATE_FORMAT(a.submitted_at+INTERVAL 7 HOUR,'%Y-%m-%d') date,a.answers->>'$.mode' mode,CAST(v.id AS CHAR) setId,
+  CAST(COUNT(*) AS DOUBLE) attempts,CAST(SUM(a.answers->>'$.result.correct') AS DOUBLE) correct,CAST(SUM(a.answers->>'$.result.total') AS DOUBLE) total
+  FROM practice_attempts a JOIN learning_sessions l ON l.id=a.session_id JOIN vocabulary_sets v ON v.id=l.set_id
+  WHERE l.user_id=? AND v.user_id=? AND a.submitted_at<=? AND a.status='submitted' AND a.answers->>'$.version'='1'
+  AND JSON_LENGTH(a.answers->'$.answers')>0
+  GROUP BY 1,2,3 ORDER BY 1`,
+    args,
+  );
+  // Finished exam attempts (separate table, so never counted twice with practice).
+  const exams =
+    process.env.EXAM_STORE === 'mysql'
+      ? await manager.query<
+          { date: string; attempts: number; correct: number; total: number }[]
+        >(
+          `SELECT DATE_FORMAT(DATE_ADD('1970-01-01',INTERVAL (CAST(snapshot->>'$.submittedAt' AS UNSIGNED)/1000+25200) SECOND),'%Y-%m-%d') date,
+  CAST(COUNT(*) AS DOUBLE) attempts,CAST(SUM(snapshot->>'$.result.correct') AS DOUBLE) correct,CAST(SUM(snapshot->>'$.result.total') AS DOUBLE) total
+  FROM exam_attempts WHERE user_id=? AND snapshot->>'$.kind' IS NULL AND status IN ('submitted','expired') AND snapshot->>'$.submittedAt' IS NOT NULL
+  AND CAST(snapshot->>'$.submittedAt' AS UNSIGNED)<=? AND JSON_LENGTH(snapshot->'$.answers')>0
+  GROUP BY 1 ORDER BY 1`,
+          [owner, now.getTime()],
+        )
+      : [];
+  const index = new Map(daily.map((d) => [d.date, d]));
+  for (const p of [...practice, ...exams]) {
+    const entry = index.get(p.date) ?? {
+      date: p.date,
+      activities: 0,
+      ratings: 0,
+    };
+    entry.activities += p.attempts;
+    index.set(p.date, entry);
+  }
+  daily.splice(
+    0,
+    daily.length,
+    ...[...index.values()].sort((a, b) => a.date.localeCompare(b.date)),
+  );
   const calendar = studyCalendar(
     daily.map((row) => row.date),
     now,
@@ -35,6 +82,8 @@ export async function readCalendar(
   }));
   return {
     daily,
+    practice,
+    exams,
     calendar: {
       ...calendar,
       weeklyCalendar,
@@ -53,7 +102,11 @@ export async function learningProgress(
 ) {
   const { start, end } = studyWindow(period, now);
   const args = [owner, owner, utc(now)];
-  const { daily, calendar } = await readCalendar(manager, owner, now);
+  const { daily, calendar, practice, exams } = await readCalendar(
+    manager,
+    owner,
+    now,
+  );
   const [totals] = await manager.query<
     {
       vocabularyStudied: number;
@@ -83,18 +136,51 @@ export async function learningProgress(
     const t = Date.parse(row.date + 'T00:00:00+07:00');
     return (!start || t >= +start) && t < +end;
   });
+  const dates = new Set(days.map((d) => d.date));
+  const groups = practice.filter((p) => dates.has(p.date));
+  const counts = groups.reduce(
+    (a, p) => ({
+      attempts: a.attempts + p.attempts,
+      correct: a.correct + p.correct,
+      total: a.total + p.total,
+    }),
+    { attempts: 0, total: 0, correct: 0 },
+  );
+  const examTotals = exams
+    .filter((e) => dates.has(e.date))
+    .reduce(
+      (a, e) => ({
+        attempts: a.attempts + e.attempts,
+        correct: a.correct + e.correct,
+        total: a.total + e.total,
+      }),
+      { attempts: 0, correct: 0, total: 0 },
+    );
   return {
     library,
     calendar,
+    exam: {
+      ...examTotals,
+      accuracy: examTotals.total
+        ? Math.round((examTotals.correct * 10000) / examTotals.total) / 100
+        : null,
+    },
     period: {
       ...totals,
       days,
       learningDays: days.length,
       activities: days.reduce((n, d) => n + d.activities, 0),
     },
-    practiceAttempts: null,
-    correctAnswers: null,
-    incorrectAnswers: null,
+    practiceAttempts: counts.attempts || null,
+    correctAnswers: counts.total ? counts.correct : null,
+    incorrectAnswers: counts.total ? counts.total - counts.correct : null,
+    objective: {
+      ...counts,
+      accuracy: counts.total
+        ? Math.round((counts.correct * 10000) / counts.total) / 100
+        : null,
+      groups,
+    },
     durationMinutes: null,
   };
 }

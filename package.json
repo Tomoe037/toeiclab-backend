@@ -6,6 +6,9 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "dev:isolated": "npm run build && node scripts/database/trial-backend.cjs --unified",
+    "test:exam": "npm run build && node scripts/database/verify-exam-mysql.cjs",
+    "test:isolated": "npm run build && node scripts/database/verify-plan.cjs && node scripts/database/verify-trial.cjs --practice --progress --smart",
     "build": "nest build",
     "migration:show": "typeorm-ts-node-commonjs migration:show -d src/database/data-source.ts",
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",

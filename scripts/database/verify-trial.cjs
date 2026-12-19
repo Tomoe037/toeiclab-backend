@@ -6,9 +6,11 @@ const { once } = require('node:events');
 const { Workbook } = require('exceljs');
 const assert = require('node:assert/strict');
 const random = () => randomBytes(20).toString('hex');
-const backend = process.argv.includes('--content')
-    ? 'http://127.0.0.1:3105'
-    : 'http://127.0.0.1:3102',
+const backend = process.argv.includes('--practice')
+    ? 'http://127.0.0.1:3106'
+    : process.argv.includes('--content')
+      ? 'http://127.0.0.1:3105'
+      : 'http://127.0.0.1:3102',
   probe = 'http://127.0.0.1:3103';
 const sets = '/api/personalized/sets',
   overview = '/api/personalized/overview',

@@ -1620,213 +1620,240 @@
     },
     "/attempts": {
       "post": {
-        "summary": "EP-34 • Activity và Part thuộc phiên, tạo một attempt",
-        "x-status": "proposed",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "sessionId": {
-                    "type": "string",
-                    "pattern": "^[1-9][0-9]{0,19}$"
-                  },
-                  "activityId": {
-                    "type": "string"
-                  },
-                  "activityType": {
-                    "type": "string",
-                    "enum": [
-                      "flashcard",
-                      "quiz",
-                      "reading",
-                      "listening",
-                      "shadowing",
-                      "toeic-practice",
-                      "review"
-                    ]
-                  },
-                  "part": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 7
-                  }
-                },
-                "required": [
-                  "sessionId",
-                  "activityId",
-                  "activityType"
-                ],
-                "additionalProperties": false
-              }
+        "summary": "EP-34 Create self-practice",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
-        },
+        ],
         "responses": {
           "201": {
-            "description": "PracticeAttempt",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PracticeAttempt"
+                  "$ref": "#/components/schemas/PracticeV1"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid fields or answer"
           },
           "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
           },
           "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Missing or not owned"
           },
           "409": {
-            "description": "Conflict",
+            "description": "Revision or lifecycle conflict"
+          },
+          "422": {
+            "description": "Insufficient material"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Recent attempts (100)",
+        "x-status": "implemented",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "sessionId": {
+                        "type": "string"
+                      },
+                      "setId": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "enum": [
+                          "meaning",
+                          "english",
+                          "context",
+                          "typing",
+                          "dictation",
+                          "fill",
+                          "comprehension"
+                        ]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "accuracy": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "studyDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "total": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "correct": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": []
+                  }
                 }
               }
             }
           },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "400": {
+            "description": "Invalid fields or answer"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "409": {
+            "description": "Revision or lifecycle conflict"
+          },
+          "422": {
+            "description": "Insufficient material"
           }
         }
       }
     },
     "/attempts/{id}": {
       "get": {
-        "summary": "EP-35 • Chỉ lưu nháp khi còn giờ và chưa submit",
-        "x-status": "proposed",
+        "summary": "EP-35 Resume",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,19}$"
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "PracticeAttemptDetailData",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PracticeAttemptDetailData"
+                  "$ref": "#/components/schemas/PracticeV1"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid fields or answer"
           },
           "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Session required"
           },
           "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Missing or not owned"
           },
           "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Revision or lifecycle conflict"
           },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "422": {
+            "description": "Insufficient material"
           }
         }
       }
     },
     "/attempts/{id}/submit": {
       "post": {
-        "summary": "EP-36 • Server chấm lại, submit lặp không cộng đôi",
-        "x-status": "proposed",
+        "summary": "EP-36 Submit",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,19}$"
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or answer"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "409": {
+            "description": "Revision or lifecycle conflict"
+          },
+          "422": {
+            "description": "Insufficient material"
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
@@ -1837,116 +1864,25 @@
                   "answers": {
                     "type": "object",
                     "additionalProperties": {
-                      "type": "string"
-                    }
-                  },
-                  "flaggedQuestionIds": {
-                    "type": "array",
-                    "items": {
                       "type": "string",
-                      "pattern": "^[1-9][0-9]{0,19}$"
+                      "maxLength": 2000
                     }
                   },
-                  "durationSeconds": {
-                    "type": "number",
+                  "revision": {
+                    "type": "integer",
                     "minimum": 0
                   },
-                  "totalQuestions": {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "correctAnswers": {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "wordResults": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "wordId": {
-                          "type": "string",
-                          "pattern": "^[1-9][0-9]{0,19}$"
-                        },
-                        "term": {
-                          "type": "string"
-                        },
-                        "correct": {
-                          "type": "boolean"
-                        }
-                      },
-                      "additionalProperties": false
-                    }
+                  "submissionId": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{1,80}$"
                   }
                 },
                 "required": [
-                  "answers"
+                  "answers",
+                  "revision",
+                  "submissionId"
                 ],
                 "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "PracticeAttempt",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PracticeAttempt"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
               }
             }
           }
@@ -1955,81 +1891,43 @@
     },
     "/attempts/{id}/results": {
       "get": {
-        "summary": "EP-37 • Chỉ trả kết quả đã nộp, chưa nộp 409",
-        "x-status": "proposed",
+        "summary": "EP-37 Results",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,19}$"
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "PracticeAttempt | null",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PracticeAttempt | null"
+                  "$ref": "#/components/schemas/PracticeV1"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid fields or answer"
           },
           "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Session required"
           },
           "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Missing or not owned"
           },
           "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Revision or lifecycle conflict"
           },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "422": {
+            "description": "Insufficient material"
           }
         }
       }
@@ -3022,19 +2920,56 @@
     },
     "/attempts/{id}/progress": {
       "patch": {
-        "summary": "EP-35 • Chỉ lưu nháp khi còn giờ và chưa submit",
-        "x-status": "proposed",
+        "summary": "EP-35 Replace draft",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,19}$"
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or answer"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "409": {
+            "description": "Revision or lifecycle conflict"
+          },
+          "422": {
+            "description": "Insufficient material"
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
@@ -3045,91 +2980,20 @@
                   "answers": {
                     "type": "object",
                     "additionalProperties": {
-                      "type": "string"
-                    }
-                  },
-                  "flaggedQuestionIds": {
-                    "type": "array",
-                    "items": {
                       "type": "string",
-                      "pattern": "^[1-9][0-9]{0,19}$"
+                      "maxLength": 2000
                     }
                   },
-                  "durationSeconds": {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "currentQuestionIndex": {
+                  "revision": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "additionalProperties": false,
-                "minProperties": 1
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "PracticeAttempt",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PracticeAttempt"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
+                "required": [
+                  "answers",
+                  "revision"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -3782,6 +3646,1503 @@
           },
           "416": {
             "description": "Invalid single byte range"
+          }
+        }
+      }
+    },
+    "/attempts/{id}/retry": {
+      "post": {
+        "summary": "Retry incorrect only",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or answer"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "409": {
+            "description": "Revision or lifecycle conflict"
+          },
+          "422": {
+            "description": "Insufficient material"
+          }
+        }
+      }
+    },
+    "/api/exams": {
+      "get": {
+        "summary": "Catalogue, Parts and grammar",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "storage": {
+                      "type": "string"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "exams": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExamSummary"
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "grammar": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture",
+        "description": "Round 08: storage ('mysql'|'fixture'), plan, exams[] (id,title,source,provenance,official=false,listening,timing,count,parts,topics,types), parts[7]{part,access,examId,count,listening:'script-only'|null}, grammar[17]{topic,count}."
+      }
+    },
+    "/api/exams/{key}": {
+      "get": {
+        "summary": "Published exam",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture"
+      }
+    },
+    "/api/exams/{key}/attempts": {
+      "post": {
+        "summary": "Start",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection, fields or answers"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "part",
+                      "topic",
+                      "type",
+                      "mini",
+                      "full"
+                    ]
+                  },
+                  "part": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exams/attempts": {
+      "get": {
+        "summary": "Recent history",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "examId": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "startedAt": {
+                        "type": "string"
+                      },
+                      "accuracy": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": []
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture",
+        "description": "Round 08: items {id,examId,title,status,mode,startedAt,submittedAt,accuracy,total,correct,incorrect,unanswered,scaledScore=null}. Max 100, newest first."
+      }
+    },
+    "/api/exams/attempts/{id}": {
+      "get": {
+        "summary": "Resume",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture"
+      }
+    },
+    "/api/exams/attempts/{id}/progress": {
+      "patch": {
+        "summary": "Merge answers",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection, fields or answers"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "enum": [
+                        "",
+                        "A",
+                        "B",
+                        "C",
+                        "D"
+                      ]
+                    }
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "current": {
+                    "type": "string"
+                  },
+                  "flags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "revision",
+                  "answers"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exams/attempts/{id}/submit": {
+      "post": {
+        "summary": "Submit",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection, fields or answers"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "answers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "enum": [
+                        "",
+                        "A",
+                        "B",
+                        "C",
+                        "D"
+                      ]
+                    }
+                  },
+                  "submissionId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "answers",
+                  "submissionId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exams/attempts/{id}/results": {
+      "get": {
+        "summary": "Graded review",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture"
+      }
+    },
+    "/api/exams/attempts/{id}/retry": {
+      "post": {
+        "summary": "Retry errors and unanswered",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection, fields or answers"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture"
+      }
+    },
+    "/api/exams/attempts/{id}/media/{group}": {
+      "get": {
+        "summary": "Silent fixture only",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Single byte range"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Unavailable or not owned"
+          },
+          "409": {
+            "description": "Revision, timing or state conflict"
+          },
+          "416": {
+            "description": "Invalid range"
+          },
+          "503": {
+            "description": "EXAM_DISABLED"
+          }
+        },
+        "x-status": "fixture"
+      }
+    },
+    "/api/grammar": {
+      "get": {
+        "summary": "Grammar catalogue (17 topics)",
+        "description": "topics[]: topic,title,titleVi,priority,summary,access,practice{examId,mode,topic,count}|null",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        }
+      }
+    },
+    "/api/grammar/{topic}": {
+      "get": {
+        "summary": "Grammar lesson",
+        "description": "Lesson: theory[],formulas[],examples[{en,vi}],mistakes[],tips[],related[] and practice link. 404 for unknown topic.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown topic"
+          }
+        }
+      }
+    },
+    "/api/grammar/{topic}/practice": {
+      "post": {
+        "summary": "Start grammar practice",
+        "description": "No body. Creates an Exam attempt (mode=topic) and returns the player. Same DTO as POST /api/exams/{key}/attempts.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown topic"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          }
+        }
+      }
+    },
+    "/api/writing": {
+      "get": {
+        "summary": "Writing catalogue",
+        "description": "storage, assessment{status:'assessmentUnavailable',available:false,criteria[]}, groups[], tasks[] (no reference/sample).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        }
+      }
+    },
+    "/api/writing/{taskId}": {
+      "get": {
+        "summary": "Writing task detail",
+        "description": "Instructions, prompt/texts, timing, tips. Never includes reference/sample.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        }
+      }
+    },
+    "/api/writing/{taskId}/attempts": {
+      "post": {
+        "summary": "Start writing attempt",
+        "description": "Empty body {}. Returns attempt view (revision 0).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid fields or state"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{} only; unknown fields => 400"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/writing/attempts": {
+      "get": {
+        "summary": "Writing history",
+        "description": "Newest first, max 100: id,taskId,type,title,status,revision,startedAt,graded=false,assessmentStatus='assessmentUnavailable'.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        }
+      }
+    },
+    "/api/writing/attempts/{id}": {
+      "get": {
+        "summary": "Resume writing attempt",
+        "description": "Attempt view. reference/sample and assessment are null until submitted.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        }
+      }
+    },
+    "/api/writing/attempts/{id}/review": {
+      "get": {
+        "summary": "Review finished writing attempt",
+        "description": "Only after submit/complete (409 otherwise). Includes reference (writing) or sample (speaking) and assessment.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          },
+          "409": {
+            "description": "STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED"
+          }
+        }
+      }
+    },
+    "/api/speaking": {
+      "get": {
+        "summary": "Speaking catalogue",
+        "description": "storage, assessment{status:'assessmentUnavailable',available:false,criteria[]}, groups[], tasks[] (no reference/sample).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        }
+      }
+    },
+    "/api/speaking/{taskId}": {
+      "get": {
+        "summary": "Speaking task detail",
+        "description": "Instructions, prompt/texts, timing, tips. Never includes reference/sample.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        }
+      }
+    },
+    "/api/speaking/{taskId}/attempts": {
+      "post": {
+        "summary": "Start speaking attempt",
+        "description": "Empty body {}. Returns attempt view (revision 0).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid fields or state"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{} only; unknown fields => 400"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/attempts": {
+      "get": {
+        "summary": "Speaking history",
+        "description": "Newest first, max 100: id,taskId,type,title,status,revision,startedAt,graded=false,assessmentStatus='assessmentUnavailable'.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        }
+      }
+    },
+    "/api/speaking/attempts/{id}": {
+      "get": {
+        "summary": "Resume speaking attempt",
+        "description": "Attempt view. reference/sample and assessment are null until submitted.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          }
+        }
+      }
+    },
+    "/api/speaking/attempts/{id}/review": {
+      "get": {
+        "summary": "Review finished speaking attempt",
+        "description": "Only after submit/complete (409 otherwise). Includes reference (writing) or sample (speaking) and assessment.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          },
+          "409": {
+            "description": "STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED"
+          }
+        }
+      }
+    },
+    "/api/writing/attempts/{id}/draft": {
+      "patch": {
+        "summary": "Save writing draft",
+        "description": "Body {revision,text}. text <= 6000 chars. 409 STALE_REVISION / SUBMITTED. Returns attempt view with server wordCount.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid fields or state"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          },
+          "409": {
+            "description": "STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{revision:int,text:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/writing/attempts/{id}/submit": {
+      "post": {
+        "summary": "Submit writing",
+        "description": "Body {revision,submissionId,text}. Replay of same submissionId+text => 200 unchanged; different => 409 SUBMITTED. Empty text => 400 EMPTY_RESPONSE. Response contains reference and assessment{status:'assessmentUnavailable'}.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid fields or state"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          },
+          "409": {
+            "description": "STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{revision:int,submissionId:string,text:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/attempts/{id}/complete": {
+      "post": {
+        "summary": "Complete speaking attempt",
+        "description": "Body {revision,submissionId,recording?:{mode:'client-local'|'skipped',durationMs?:int<=300000}}. Audio is never accepted (extra fields => 400). Response: audioStored=false, pronunciationVerified=false, assessment unavailable, sample.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid fields or state"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Origin or CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown task, wrong owner or wrong kind"
+          },
+          "409": {
+            "description": "STALE_REVISION | SUBMITTED | NOT_SUBMITTED | NOT_COMPLETED"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "see description"
+              }
+            }
           }
         }
       }
@@ -4565,16 +5926,28 @@
             "additionalProperties": false
           },
           "practiceAttempts": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "correctAnswers": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "incorrectAnswers": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "durationMinutes": {
             "type": "null"
+          },
+          "objective": {
+            "type": "object"
           }
         },
         "required": [
@@ -4767,6 +6140,504 @@
           "feature",
           "message"
         ]
+      },
+      "PracticeInput": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "meaning",
+              "english",
+              "context",
+              "typing",
+              "dictation",
+              "fill",
+              "comprehension"
+            ]
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "mediaId": {
+            "type": "string"
+          },
+          "maskPercent": {
+            "enum": [
+              30,
+              50,
+              100
+            ]
+          },
+          "utteranceId": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "PublicPracticeQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "utteranceId": {
+            "type": "string"
+          },
+          "segmentId": {
+            "type": "string"
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "prompt"
+        ]
+      },
+      "GradedPractice": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "incorrect": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accuracy": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "correct",
+                    "incorrect",
+                    "extra",
+                    "missing"
+                  ]
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": []
+      },
+      "PracticeV1": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "meaning",
+              "english",
+              "context",
+              "typing",
+              "dictation",
+              "fill",
+              "comprehension"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicPracticeQuestion"
+            }
+          },
+          "result": {
+            "$ref": "#/components/schemas/GradedPractice"
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "mediaId": {
+            "type": "string"
+          },
+          "isMock": {
+            "type": "boolean"
+          },
+          "maskPercent": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "contentId",
+          "mode",
+          "status",
+          "revision",
+          "questions",
+          "answers"
+        ]
+      },
+      "ExamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "collection": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "full": {
+            "type": "boolean"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "timing": {
+            "type": "object",
+            "properties": {
+              "listening": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reading": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": []
+          }
+        },
+        "required": []
+      },
+      "ExamPlayer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted",
+              "expired"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "current": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "",
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            }
+          },
+          "serverNow": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "switchAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remainingSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "section": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "answered": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": []
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "part": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "format": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "audio": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "transcript": {
+                  "type": "string",
+                  "description": "Only after grading"
+                },
+                "questions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "prompt": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": []
+                  }
+                }
+              },
+              "required": []
+            }
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "correct": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "incorrect": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unanswered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accuracy": {
+                "type": "number"
+              },
+              "scaledScore": {
+                "type": "null"
+              },
+              "sections": {
+                "type": "object"
+              },
+              "parts": {
+                "type": "object"
+              },
+              "topics": {
+                "type": "object"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "answer": {
+                      "type": "string"
+                    },
+                    "expected": {
+                      "type": "string"
+                    },
+                    "explanation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                }
+              }
+            },
+            "required": []
+          }
+        },
+        "required": []
       }
     }
   }

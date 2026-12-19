@@ -94,15 +94,21 @@ export class PersonalizedController {
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: VOCABULARY_EXCEL_MAX_BYTES, files: 1, fields: 0 },
+      limits: {
+        fileSize: VOCABULARY_EXCEL_MAX_BYTES,
+        files: 1,
+        fields: 1,
+        fieldSize: 32,
+      },
     }),
   )
   importExcel(
     @Req() request: PersonalizedRequest,
     @Param('id') id: string,
+    @Body('mode') mode: unknown,
     @UploadedFile() file?: VocabularyExcelFile,
   ) {
-    return this.service.importExcel(request.userId, id, file);
+    return this.service.importExcel(request.userId, id, file, mode);
   }
 
   @Post('sets/:id/analyze')

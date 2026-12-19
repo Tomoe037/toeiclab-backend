@@ -68,17 +68,25 @@ export class VocabularyService {
     );
   }
 
-  async importExcel(userId: string, id: string, file?: VocabularyExcelFile) {
+  async importExcel(
+    userId: string,
+    id: string,
+    file?: VocabularyExcelFile,
+    mode: unknown = 'skip',
+  ) {
+    if (mode !== 'skip' && mode !== 'update')
+      throw new BadRequestException('INVALID_IMPORT_MODE');
     await this.getSet(userId, id);
     const { rows, issues } = await parseVocabularyExcel(file);
-    const duplicates = this.requireFound(
-      await this.repository.importWords(userId, id, rows),
+    const { duplicates, updated } = this.requireFound(
+      await this.repository.importWords(userId, id, rows, mode),
       'set',
     );
 
     return {
       set_id: id,
-      imported_count: rows.length - duplicates.length,
+      imported_count: rows.length - duplicates.length - updated,
+      updated_count: updated,
       duplicate_count: duplicates.length,
       invalid_count: issues.length,
       issues: [

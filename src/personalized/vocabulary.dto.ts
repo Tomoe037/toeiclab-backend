@@ -75,6 +75,31 @@ export class UpdateVocabularySetDto extends VocabularySetFieldsDto {
 }
 
 class VocabularyWordFieldsDto {
+  @Trim() @IsOptional() @IsString() @MaxColumnLength(200) declare ipa_us?:
+    string | null;
+  @Trim() @IsOptional() @IsString() @MaxColumnLength(200) declare ipa_uk?:
+    string | null;
+  @Trim()
+  @IsOptional()
+  @IsString()
+  @MaxColumnLength(4000)
+  declare collocations?: string | null;
+  @Trim() @IsOptional() @IsString() @MaxColumnLength(4000) declare synonyms?:
+    string | null;
+  @Trim() @IsOptional() @IsString() @MaxColumnLength(4000) declare antonyms?:
+    string | null;
+  @Trim()
+  @IsOptional()
+  @IsString()
+  @MaxColumnLength(4000)
+  declare word_family?: string | null;
+  @Trim()
+  @IsOptional()
+  @IsString()
+  @MaxColumnLength(4000)
+  declare example_translation?: string | null;
+  @Trim() @IsOptional() @IsString() @MaxColumnLength(4000) declare toeic_tip?:
+    string | null;
   @Trim()
   @IsOptional()
   @IsString()

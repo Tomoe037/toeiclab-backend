@@ -55,6 +55,7 @@ async function main() {
       ids.push(u.id);
       await api(u, 'POST', '/api/auth/login', 200, login);
     }
+    await require('./verify-exam.cjs')({ api, a, b, random });
     const initial = await me();
     assert(initial.plan === 'FREE' && initial.enforcement);
     await api(a, 'GET', progress + '30d', 403);
@@ -97,8 +98,8 @@ async function main() {
       .addWorksheet('Sheet')
       .addRows([
         ['Từ vựng', 'Loại từ', 'Nghĩa tiếng Việt', 'Câu ví dụ'],
-        ['invoice'],
-        ['receipt'],
+        ['invoice','','hóa đơn'],
+        ['receipt','','biên lai'],
       ]);
     const form = new FormData();
     form.append(
@@ -115,8 +116,8 @@ async function main() {
           .addWorksheet('Sheet')
           .addRows([
             book.worksheets[0].getRow(1).values.slice(1),
-            ['word0'],
-            [term],
+            ['word0','','đã có'],
+            [term,'','nghĩa'],
           ]);
         const body = new FormData();
         body.append(
@@ -311,6 +312,18 @@ async function main() {
     });
     assert.equal(captions.status, 200);
     assert.match(await captions.text(), /^WEBVTT[\s\S]*Tôi sẽ ôn/);
+    await require('./verify-practice.cjs')({
+      api,
+      a,
+      b,
+      sql,
+      random,
+      live,
+      dialogue,
+      audio,
+      root,
+      progress,
+    });
     const after = await me();
     assert.equal(
       after.features.find((x) => x.feature === 'tts').used -
@@ -331,6 +344,14 @@ async function main() {
   } finally {
     if (child.connected) child.disconnect();
     if (a.id) {
+      await sql(
+        'DELETE q FROM generated_questions q JOIN generated_contents c ON c.id=q.content_id JOIN learning_sessions s ON s.id=c.session_id WHERE s.user_id=?',
+        a.id,
+      );
+      await sql(
+        'DELETE p FROM practice_attempts p JOIN learning_sessions s ON s.id=p.session_id WHERE s.user_id=?',
+        a.id,
+      );
       await sql(
         'DELETE m FROM generated_media m JOIN generated_contents c ON c.id=m.content_id JOIN learning_sessions s ON s.id=c.session_id WHERE s.user_id=?',
         a.id,
