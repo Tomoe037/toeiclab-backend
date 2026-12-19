@@ -15,7 +15,7 @@ import { ContentRepository } from './content.repository';
 import { completedContentJob, contentResponse } from './content-response';
 import { contentActivities } from './content.types';
 import type { ContentActivity, GenerationInput } from './content.types';
-import { validateGeneratedContents } from './content-validation';
+import { isRecord, validateGeneratedContents } from './content-validation';
 
 const compatibleParts: Record<ContentActivity, ToeicPart[]> = {
   reading: [5, 6, 7],
@@ -32,7 +32,21 @@ export class ContentService {
     private readonly plans?: SubscriptionService,
   ) {}
 
-  async generate(userId: string, id: string) {
+  private readonly active = new Map<
+    string,
+    ReturnType<ContentService['prepare']>
+  >();
+  generate(userId: string, id: string) {
+    const key = JSON.stringify([userId, id]);
+    const running = this.active.get(key);
+    if (running) return running;
+    const pending = this.prepare(userId, id).finally(() =>
+      this.active.delete(key),
+    );
+    this.active.set(key, pending);
+    return pending;
+  }
+  private async prepare(userId: string, id: string) {
     const session = await this.requireSession(userId, id, true);
     const inputs = contentActivities.map((activity) =>
       this.generationInput(session, activity),
@@ -87,16 +101,21 @@ export class ContentService {
     const generate = async (
       settle?: import('../../subscription/subscription.service').Settle,
     ) => {
-      const batches = await Promise.all(
+      const outcomes = await Promise.allSettled(
         missing.map(async (input) => {
           const result = await this.llm.generate(input);
           return validateGeneratedContents(
             result.output,
             input,
             result.isMockContent,
+            result.usage,
           );
         }),
       );
+      const batches = outcomes.map((r) => {
+        if (r.status === 'rejected') throw r.reason;
+        return r.value;
+      });
       const saved = await this.contents.saveMissing(
         userId,
         id,
@@ -169,9 +188,40 @@ export class ContentService {
       session.settings?.planProposal?.recommendedParts ?? []
     ).filter((part) => parts.includes(part));
     const topic = session.set.topic?.trim() || session.set.title;
+    const hints = session.settings?.recommendation;
+    const reasons: unknown[] = Array.isArray(hints?.words) ? hints.words : [];
+    const priorities = new Map<string, string[]>();
+    for (const item of reasons) {
+      if (
+        isRecord(item) &&
+        typeof item.wordId === 'string' &&
+        Array.isArray(item.codes)
+      )
+        priorities.set(
+          item.wordId,
+          item.codes.filter(
+            (c: unknown): c is string =>
+              typeof c === 'string' &&
+              [
+                'DUE_REVIEW',
+                'OVERDUE_REVIEW',
+                'FREQUENTLY_FORGOTTEN',
+                'NEW_VOCABULARY',
+              ].includes(c),
+          ),
+        );
+    }
     const words = session.word_links.flatMap(({ word, role }) =>
       word
-        ? [{ id: word.id, term: word.word, meaning: word.meaning, role }]
+        ? [
+            {
+              id: word.id,
+              priorities: priorities.get(word.id),
+              term: word.word,
+              meaning: word.meaning,
+              role,
+            },
+          ]
         : [],
     );
     const query = { parts, keywords: words.map((word) => word.term) };
@@ -207,6 +257,21 @@ export class ContentService {
       difficulty: config?.difficulty ?? 'medium',
       targetToeic: config?.targetToeic,
       minCoveragePercent: config?.targetWordCoveragePercent,
+      context: {
+        dailyMinutes: config?.dailyMinutes,
+        activities: config?.selectedActivities ?? [],
+        examTrack:
+          typeof hints?.examTrack === 'string' ? hints.examTrack : undefined,
+        proficiency:
+          typeof hints?.proficiency === 'string'
+            ? hints.proficiency
+            : undefined,
+        topics: Array.isArray(hints?.preferredTopics)
+          ? hints.preferredTopics
+              .filter((t: unknown): t is string => typeof t === 'string')
+              .slice(0, 4)
+          : [],
+      },
       targetParts,
       words,
       sources,

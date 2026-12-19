@@ -52,3 +52,27 @@ Ngày 18/12/2026, node scripts/database/verify-trial.cjs --proxy với NODE_EXTR
 EP-04 đến EP-13 đã qua, gồm hai import đồng thời, lexical_details.extra_columns.Collocations, 404 khác chủ, 409 xóa bộ còn từ và 204 khi đủ điều kiện. EP-01 đã kiểm tra bộ trống, từ và lịch trùng, phiên đang học và hoàn tất bằng fixture MySQL. Không có scheduler hoặc luồng tiến độ mới.
 
 Thêm 6 request HTTPS qua proxy 3001 đạt login 200, me 200, tạo bộ 201, overview?tz=UTC 200 với đúng một bộ và dueNow null, xóa bộ 204, logout 204. Client Node dùng chứng chỉ được tin cậy riêng, chưa kiểm thử giao diện trình duyệt.
+
+## ROUND 04 · Học liệu
+Giữ nguyên trial 3102 của ROUND 03. Chạy node scripts/database/trial-backend.cjs --content sau build để thử mock tại 127.0.0.1:3105 với enforcement tắt. Không chuyển proxy dùng chung tự động. Chỉ dùng tài khoản và phiên thử riêng vì mock được lưu vào cùng DB 3307. Mở lại phiên mock vẫn trả mock ngay cả khi đổi provider.
+
+Dùng cookie phiên, Origin được duyệt và X-CSRF-Token cho POST. Dưới /api/personalized dùng POST /sets/:id/analyze, POST /sessions theo EP-18 và GET /sessions/:id để xem kế hoạch. Chỉ khi người dùng yêu cầu mới POST /sessions/:id/generate không body. HTTP 200 trả job completed và contents, không polling. Khi F5 gọi GET /sessions/:id/contents?activityType=listening (bỏ query để lấy cả hai) hoặc GET /contents/:id. Hai GET trả mảng hoặc một GeneratedContent.
+
+Ví dụ rút gọn cho phiên thử
+~~~json
+{"job":{"id":"gen-12-34","status":"completed","sessionId":"12"},"contents":[{"id":"34","sessionId":"12","activityType":"reading","genre":"message","passage":"For meeting 1, please review these terms: invoice.","translation":"Hãy ôn các từ sau cho cuộc họp 1: invoice.","isMockContent":true,"coverageWords":["invoice"],"references":[],"quality":{"coveragePercent":100,"generation":{"version":"toeic-v2","provider":"mock","retrieval":"unused"}}}]}
+~~~
+quality có thể null với bản cũ. Kiểm tra isMockContent và quality.generation.provider nếu có. Listening có listeningKind dialogue, transcriptLines theo order với id, speakerId, speaker, text, translation. Có ít nhất hai người nói và đầy đủ bản dịch thì có thể chuyển sang bước TTS. hasVerifiedTimestamps false cho đến khi đối chiếu media riêng. Không suy ra thời lượng. questions rỗng, ReadingQuestionDraft chỉ dùng để bàn giao Practice.
+
+400 khi cả hai count bằng 0, 401 phiên sai, 403 Origin/CSRF, 404 sai chủ, 409 giữ chỗ thì đọc lại, 413 AI_CONTEXT_LIMIT thì giảm số từ, 429 QUOTA_EXCEEDED thì xem /api/subscriptions/me. 502 AI_CONFIGURATION, AI_PROVIDER_REJECTED hoặc AI_GENERATION_FAILED. Ví dụ {"statusCode":502,"code":"AI_GENERATION_FAILED","message":"Generation failed after retry"}. Với lỗi cũ thiếu code, dùng HTTP status. Khi bật enforcement mỗi passage và dialogue mới lưu tính một đơn vị riêng, FREE 2/1, PRO 20/10 mỗi ngày theo giờ Việt Nam. Lỗi giải phóng chỗ, cache hit miễn phí.
+
+D1 thử trên 3102 với thông tin ngoài repo tại D:/ToeicLabTrial01/review-d1.json. node scripts/database/review-d1.cjs setup tạo tài khoản mới nếu chưa có. GET /reviews/due, POST /reviews/sessions, GET /reviews/sessions/:id, POST /reviews/:id/complete theo review-api-proposal.md. Gửi lại cùng submissionId và payload, kiểm tra /overview. Sau khi FE xong dùng node scripts/database/review-d1.cjs cleanup chỉ cho tài khoản D1 này.
+
+## ROUND 05 · Listening, Dictation, Shadowing
+Cổng mock 3105. Dùng tài khoản thử riêng. GET /api/personalized/contents/34/media trước, POST /api/personalized/contents/34/audio khi cần (cookie, Origin, X-CSRF-Token, không body). 201 trả trực tiếp object, kể cả cache. Ví dụ rút gọn
+~~~json
+{"id":"81","contentId":"34","url":"/api/personalized/media/81/stream","isMock":true,"hasVerifiedTimestamps":false,"subtitles":[{"order":1,"speakerId":"34-speaker-1","utteranceId":"34-line-1","text":"Please confirm.","translation":"Vui lòng xác nhận.","startMs":0,"endMs":800,"durationMs":800}]}
+~~~
+Proxy cùng origin chuyển tiếp cookie, Range và query format=vtt. Giữ nguyên status 200/206/416, Content-Type, Content-Length, Content-Range, Accept-Ranges, Cache-Control private/no-store, không chuyển binary thành JSON. Chỉ hiển thị mốc ước tính để thử player mock. Với giọng tổng hợp cần thông báo giọng do AI tạo. Dùng currentTime theo giây, khoảng [startMs,endMs), playbackRate, lặp và chuyển câu tại browser, lọc theo speakerId. Dùng subtitles JSON để bật tắt EN/VI riêng.
+Một asset mới tính một TTS, FREE 2 PRO 20 mỗi ngày khi bật quota. Không tính lại khi nghe hoặc đổi chế độ. Mock 3105 tắt enforcement. Cấu hình ngoài trial dùng TTS_PROVIDER=openai, OPENAI_API_KEY, TTS_MODEL, TTS_VOICES (danh sách giọng có sẵn phân cách dấu phẩy), TTS_TIMEOUT_MS mặc định 15000 mỗi câu, MEDIA_STORAGE_DIR ngoài Git. Mock dùng TTS_PROVIDER=mock. Không dùng dữ liệu nhạy cảm trong lời thoại.
+ROUND 06 đề xuất PracticeMediaDraft chọn media và utterance, dictation che 30/50/100% phía server, chỉ trả prompt đã che và audio, không trả transcript hay đáp án trước khi nộp. Stream hiện tại phục vụ tự học và có WebVTT nên cần tách quyền khi thi. ShadowingAttemptDraft chỉ là kiểu đề xuất, chưa lưu ghi âm, lịch sử hoặc điểm.

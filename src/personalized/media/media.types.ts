@@ -8,6 +8,13 @@ export type VoiceProfile = {
 };
 
 export type SubtitleCue = {
+  segmentId?: string;
+  utteranceId?: string;
+  speakerId?: string;
+  startMs?: number;
+  endMs?: number;
+  durationMs?: number;
+  vocabulary?: string[];
   lineId: string;
   order: number;
   speaker: string;
@@ -39,6 +46,8 @@ export type TtsSegmentResult = {
 };
 
 export interface TtsProvider {
+  readonly model?: string;
+  readonly voices?: string[];
   readonly name: string;
   readonly isMock: boolean;
   synthesizeLine(
@@ -54,10 +63,12 @@ export interface AudioStorageProvider {
     mimeType: string,
   ): Promise<{ storageKey: string; sizeBytes: number }>;
   read(storageKey: string): Promise<{ data: Buffer; mimeType: string } | null>;
+  remove?(key: string): Promise<void>;
   exists(storageKey: string): Promise<boolean>;
 }
 
 export type GeneratedMediaMetadata = {
+  sessionId?: string;
   provider: string;
   isMock: boolean;
   mimeType: string;
@@ -72,6 +83,8 @@ export type GeneratedMediaMetadata = {
 };
 
 export type GeneratedMediaResponse = {
+  sessionId?: string;
+  provider?: string;
   id: string;
   contentId: string;
   kind: 'audio' | 'image' | 'video' | 'subtitle';
@@ -85,4 +98,18 @@ export type GeneratedMediaResponse = {
   speakerVoices: Record<string, VoiceProfile>;
   subtitles: SubtitleCue[];
   createdAt: string;
+};
+
+export type PracticeMediaDraft = {
+  mediaId: string;
+  utteranceIds: string[];
+  mode: 'listening' | 'sentence' | 'shadowing' | 'dictation' | 'fill';
+  maskPercent?: 30 | 50 | 100;
+};
+export type ShadowingAttemptDraft = {
+  practiceId: string;
+  attemptId: string;
+  utteranceId: string;
+  recording: null | { durationMs: number; mimeType: string };
+  assessment: null;
 };

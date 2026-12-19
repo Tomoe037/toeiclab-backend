@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ServiceUnavailableException,
+  Injectable,
+} from '@nestjs/common';
 import type {
   TtsProvider,
   TtsSegmentInput,
@@ -7,7 +11,7 @@ import type {
 
 export const TTS_PROVIDER = Symbol('TTS_PROVIDER');
 
-const SAMPLE_RATE = 8000;
+const SAMPLE_RATE = 24000;
 const CHANNELS = 1;
 const BITS_PER_SAMPLE = 16;
 const BYTES_PER_SAMPLE = BITS_PER_SAMPLE / 8;
@@ -36,14 +40,11 @@ export function buildSilentWav(durationSec: number): Buffer {
 }
 
 export function concatWavBuffers(buffers: Buffer[]): Buffer {
-  if (buffers.length === 0) {
-    return buildSilentWav(0.2);
-  }
-  const pcmChunks = buffers.map((buf) =>
-    buf.length > 44 && buf.subarray(0, 4).toString('ascii') === 'RIFF'
-      ? buf.subarray(44)
-      : buf,
-  );
+  if (!buffers.length) throw new BadGatewayException('Empty audio');
+  const pcmChunks = buffers.map((buf) => {
+    samples(buf);
+    return buf.subarray(44);
+  });
   const totalDataSize = pcmChunks.reduce((sum, chunk) => sum + chunk.length, 0);
   const header = Buffer.alloc(44);
   header.write('RIFF', 0, 'ascii');
@@ -97,4 +98,103 @@ export class MockTtsProvider implements TtsProvider {
       timestampSource: 'estimated',
     });
   }
+}
+
+export function samples(buf: Buffer) {
+  const n = buf.length - 44;
+  if (n < 48 || n % 2 || !buf.subarray(0, 44).equals(header(n)))
+    throw new BadGatewayException('Invalid PCM WAV');
+  return n / 2;
+}
+function header(bytes: number) {
+  const h = buildSilentWav(0.2).subarray(0, 44);
+  h.writeUInt32LE(bytes + 36, 4);
+  h.writeUInt32LE(bytes, 40);
+  return h;
+}
+
+export class SpeechProvider implements TtsProvider {
+  readonly name = 'openai';
+  readonly isMock = false;
+  readonly model = process.env.TTS_MODEL?.trim();
+  readonly voices = [
+    ...new Set(
+      process.env.TTS_VOICES?.split(',')
+        .map((v) => v.trim())
+        .filter(Boolean),
+    ),
+  ];
+  async synthesizeLine(
+    input: TtsSegmentInput,
+    signal?: AbortSignal,
+  ): Promise<TtsSegmentResult> {
+    const key = process.env.OPENAI_API_KEY;
+    if (!key || !this.model || !this.voices.includes(input.voice.voiceId))
+      throw new ServiceUnavailableException('TTS_CONFIGURATION');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          signal,
+          redirect: 'error',
+          headers: {
+            Authorization: 'Bearer ' + key,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: this.model,
+            voice: input.voice.voiceId,
+            input: input.text,
+            response_format: 'pcm',
+          }),
+        });
+        if (!res.ok) {
+          await res.body?.cancel();
+          if (res.status === 429)
+            throw new ServiceUnavailableException('TTS_RATE_LIMIT');
+          if (res.status >= 500 && !attempt) continue;
+          throw new BadGatewayException('TTS_PROVIDER');
+        }
+        if (
+          !/^audio\/pcm|^application\/octet-stream/i.test(
+            res.headers.get('content-type') ?? '',
+          )
+        )
+          throw new BadGatewayException('TTS_FORMAT');
+        const pcm = Buffer.from(await res.arrayBuffer());
+        if (
+          pcm.length < 48 ||
+          pcm.length % 2 ||
+          pcm.length > 5760000 ||
+          !pcm.some(Boolean)
+        )
+          throw new BadGatewayException('TTS_INVALID_AUDIO');
+        return {
+          lineId: input.lineId,
+          order: input.order,
+          speaker: input.speaker,
+          voiceId: input.voice.voiceId,
+          audioBuffer: Buffer.concat([header(pcm.length), pcm]),
+          mimeType: 'audio/wav',
+          durationSec: pcm.length / 48000,
+          isMock: false,
+          timestampSource: 'verified',
+        };
+      } catch (e) {
+        if (
+          e instanceof BadGatewayException ||
+          e instanceof ServiceUnavailableException
+        )
+          throw e;
+        if (signal?.aborted || attempt) break;
+      }
+    }
+    throw new BadGatewayException('TTS_UNAVAILABLE');
+  }
+}
+export function selectTts() {
+  if (process.env.TTS_PROVIDER === 'mock') return new MockTtsProvider();
+  const provider = new SpeechProvider();
+  if (process.env.TTS_PROVIDER !== 'openai') provider.voices.length = 0;
+  return provider;
 }

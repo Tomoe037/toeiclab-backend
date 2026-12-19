@@ -158,6 +158,60 @@ describe('MediaService (BE05 Audio & Shadowing)', () => {
     };
   });
 
+  it.each([0, 1, 3, 24, 25])(
+    'validates %i utterances and optional translations',
+    async (n) => {
+      const row = makeDialogueContent('42');
+      row.body.transcriptLines = Array.from({ length: n }, (_, i) => ({
+        speaker: 'S' + (i % 3),
+        text: 'Please confirm.',
+        translation: '',
+      }));
+      jest.mocked(contentRepo.findOne).mockResolvedValue(row);
+      const svc = new MediaService(
+        contentRepo as ContentRepository,
+        mediaRepo as MediaRepository,
+        new MockTtsProvider(),
+        storage,
+      );
+      if (n === 0 || n > 24) {
+        await expect(svc.generateAudio('1', '42')).rejects.toThrow();
+        return;
+      }
+      const result = await svc.generateAudio('1', '42');
+      expect(result.subtitles).toHaveLength(n);
+      expect(result.subtitles[0].vocabulary).toEqual(['confirm']);
+      expect(result.subtitles[n - 1].endMs).toBe(
+        result.durationSeconds! * 1000,
+      );
+    },
+  );
+  it.each(['blank', 'partial', 'disk'])(
+    'does not publish on %s failure',
+    async (mode) => {
+      const tts = new MockTtsProvider();
+      const row = makeDialogueContent('42');
+      if (mode === 'blank') row.body.transcriptLines![0].text = ' ';
+      jest.mocked(contentRepo.findOne).mockResolvedValue(row);
+      if (mode === 'partial')
+        jest
+          .spyOn(tts, 'synthesizeLine')
+          .mockImplementationOnce((input, signal) =>
+            new MockTtsProvider().synthesizeLine(input, signal),
+          )
+          .mockRejectedValueOnce(Error());
+      if (mode === 'disk')
+        jest.spyOn(storage, 'save').mockRejectedValueOnce(Error());
+      const svc = new MediaService(
+        contentRepo as ContentRepository,
+        mediaRepo as MediaRepository,
+        tts,
+        storage,
+      );
+      await expect(svc.generateAudio('1', '42')).rejects.toThrow();
+      expect(mediaRepo.saveAudioRecord).not.toHaveBeenCalled();
+    },
+  );
   it('generates dialogue audio with distinct speaker voices, EN/VI subtitles, and honest estimated timestamps', async () => {
     const tts = new MockTtsProvider();
     const service = new MediaService(
@@ -189,6 +243,9 @@ describe('MediaService (BE05 Audio & Shadowing)', () => {
 
     // Stream works for owner
     const stream = await service.getMediaStream('1', '81');
+    const vtt = await service.getMediaStream('1', '81', true);
+    expect(vtt.data.toString()).toContain('WEBVTT');
+    expect(vtt.data.toString()).toContain('phòng họp');
     expect(stream.mimeType).toBe('audio/wav');
     expect(stream.data.subarray(0, 4).toString('ascii')).toBe('RIFF');
   });

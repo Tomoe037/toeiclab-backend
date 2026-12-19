@@ -145,3 +145,36 @@ describe('validateGeneratedContents', () => {
     ).toThrow('chưa đạt 75%');
   });
 });
+
+it('rejects duplicate passages and ignores token fragments', () => {
+  expect(() =>
+    validateGeneratedContents(
+      { items: [reading, reading] },
+      { ...input, count: 2 },
+      true,
+    ),
+  ).toThrow('Duplicate');
+  const [r] = validateGeneratedContents(
+    {
+      items: [
+        {
+          ...reading,
+          passage: 'The department will issue an invoice.',
+          sourceUses: [],
+        },
+      ],
+    },
+    {
+      ...input,
+      minCoveragePercent: 0,
+      words: ['art', 'he', 'issue an invoice'].map((term) => ({
+        id: term,
+        term,
+        role: 'target',
+        meaning: null,
+      })),
+    },
+    true,
+  );
+  expect(r.body.coverageWords).toEqual(['issue an invoice']);
+});

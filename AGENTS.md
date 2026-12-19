@@ -46,3 +46,7 @@
 - Kiểm tra quyền sở hữu và dùng từ, vai trò và cấu hình đã lưu trong phiên. Dùng `RetrievalService` lọc chủ đề và Part phù hợp với Reading hoặc hội thoại. Chỉ lưu nguồn đã gửi cho LLM và có đoạn dẫn chứng xuất hiện trong nội dung tiếng Anh, chứa từ khóa đúng của nguồn đó.
 - Kiểm tra cấu trúc, số học liệu và người nói trước khi ghi. Tính bao phủ cho từng học liệu theo các từ `target` thực sự xuất hiện trong passage hoặc lời thoại tiếng Anh. Không tính tiêu đề, bản dịch, tên người nói hay từ khai báo bởi LLM. Các từ `review` xuất hiện vẫn được ghi nhận. Không ghi cả lô nếu một mục không hợp lệ.
 - Không giữ transaction MySQL trong lúc gọi LLM. Khóa bộ từ và phiên khi ghi, đối chiếu dữ liệu phiên trước khi lưu và dùng lại kết quả đã có khi gửi lại request. BE04 trả `200` với job đã hoàn tất, còn polling cần contract và nơi lưu job bền vững được hai repo chốt riêng.
+
+- Context sinh học liệu chỉ gửi trường học tập cho phép, không gửi ID người học hay lịch sử thô. Mock phải bật rõ, không fallback khi OpenAI lỗi. Tái sử dụng học liệu đã lưu, không tự gọi lại provider khi đọc.
+
+- Listening, Dictation và Shadowing dùng chung asset riêng theo chủ và nội dung. Chỉ xác minh mốc theo số mẫu audio mỗi lượt và toàn file. Mock luôn estimated. Một asset TTS mới tính một lượt, không tính khi đọc hay tua.

@@ -1,3 +1,4 @@
+import { toeicReferences } from './toeic-references';
 import { RetrievalService } from './retrieval.service';
 
 describe('RetrievalService', () => {
@@ -31,4 +32,29 @@ describe('RetrievalService', () => {
     expect(context.exactKeywords).toEqual([]);
     expect(retrieval.search({ keywords: ['invoicedocument'] })).toEqual([]);
   });
+});
+
+it('finds a normalized collocation once', () => {
+  const service = new RetrievalService();
+  const result = service.search({
+    keywords: ['Issue an INVOICE', 'issue-an-invoice'],
+    parts: [7],
+  });
+  expect(result).toHaveLength(1);
+  expect(result[0].exactKeywords).toContain('issue an invoice');
+  expect(service.search({ keywords: ['xyzmissing'] })).toEqual([]);
+});
+
+it('resolves curated evidence for Parts 1 through 7', () => {
+  const service = new RetrievalService();
+  expect(new Set(toeicReferences.map((r) => r.part))).toEqual(
+    new Set([1, 2, 3, 4, 5, 6, 7]),
+  );
+  for (const ref of toeicReferences) {
+    expect(
+      service
+        .search({ keywords: Object.keys(ref.keywords), parts: [ref.part] })
+        .map((m) => m.reference.id),
+    ).toContain(ref.id);
+  }
 });

@@ -21,7 +21,7 @@ import { MediaController } from './media/media.controller';
 import { GeneratedMedia } from './media/media.entity';
 import { MediaRepository } from './media/media.repository';
 import { MediaService } from './media/media.service';
-import { MockTtsProvider, TTS_PROVIDER } from './media/tts.provider';
+import { selectTts, TTS_PROVIDER } from './media/tts.provider';
 import { PersonalizedController } from './personalized.controller';
 import { ReviewService } from './review/review.service';
 import { ReviewController } from './review/review.controller';
@@ -91,7 +91,7 @@ import { VocabularyRepository } from './vocabulary.repository';
     ContentLlmProvider,
     MediaRepository,
     MediaService,
-    { provide: TTS_PROVIDER, useClass: MockTtsProvider },
+    { provide: TTS_PROVIDER, useFactory: selectTts },
     { provide: AUDIO_STORAGE, useClass: LocalAudioStorageService },
   ],
 })

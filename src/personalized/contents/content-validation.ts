@@ -75,6 +75,13 @@ function transcript(value: unknown): TranscriptText[] {
   ) {
     throw new BadGatewayException('Hội thoại cần ít nhất hai người nói.');
   }
+  const labels = new Map<string, string>();
+  for (const { speaker } of lines) {
+    const key = normalizeReferenceTerm(speaker);
+    if (!key || (labels.has(key) && labels.get(key) !== speaker))
+      throw new BadGatewayException('Inconsistent speaker');
+    labels.set(key, speaker);
+  }
   return lines;
 }
 
@@ -116,11 +123,13 @@ export function validateGeneratedContents(
   raw: unknown,
   input: GenerationInput,
   isMockContent: boolean,
+  usage?: { inputTokens: number; outputTokens: number },
 ): ValidatedContent[] {
   const { items } = record(raw, ['items']);
   if (!Array.isArray(items) || items.length !== input.count) {
     throw new BadGatewayException('LLM trả sai số học liệu được yêu cầu.');
   }
+  const seen = new Set<string>();
   return items.map((item: unknown) => {
     const reading = input.activityType === 'reading';
     const data = record(
@@ -151,6 +160,9 @@ export function validateGeneratedContents(
     }
 
     const normalized = contentText.map(normalizeReferenceTerm);
+    const key = normalized.join(' ');
+    if (seen.has(key)) throw new BadGatewayException('Duplicate content');
+    seen.add(key);
     const covered = input.words.filter((word) =>
       normalized.some((passage) => includesTerm(passage, word.term)),
     );
@@ -187,6 +199,19 @@ export function validateGeneratedContents(
         isMockContent,
       },
       validation: {
+        generation: {
+          version: 'toeic-v2',
+          provider: isMockContent ? 'mock' : 'openai',
+          retrieval: references.length
+            ? 'cited'
+            : input.sources.length
+              ? 'unused'
+              : 'no_match',
+          coveredReviewWordIds: covered
+            .filter((w) => w.role === 'review')
+            .map((w) => w.id),
+          usage,
+        },
         targetWordCount: targets.length,
         coveredTargetWordIds: coveredTargets.map((word) => word.id),
         coveragePercent:

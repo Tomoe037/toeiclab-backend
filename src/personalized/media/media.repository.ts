@@ -1,5 +1,5 @@
 import type { Settle } from '../../subscription/subscription.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GeneratedMedia } from './media.entity';
@@ -40,6 +40,7 @@ export class MediaRepository {
 
   async saveAudioRecord(
     input: {
+      userId: string;
       contentId: string;
       role: string;
       metadata: GeneratedMediaMetadata;
@@ -47,6 +48,25 @@ export class MediaRepository {
     settle?: Settle,
   ): Promise<GeneratedMedia> {
     return this.media.manager.transaction(async (m) => {
+      const owned = await m.query<unknown[]>(
+        'SELECT c.id FROM generated_contents c JOIN learning_sessions s ON s.id=c.session_id JOIN vocabulary_sets v ON v.id=s.set_id WHERE c.id=? AND s.user_id=? AND v.user_id=? FOR UPDATE',
+        [input.contentId, input.userId, input.userId],
+      );
+      if (!owned.length) throw new NotFoundException();
+      const prior = await m.getRepository(GeneratedMedia).find({
+        where: {
+          content_id: input.contentId,
+          role: input.role,
+          type: 'audio',
+        },
+      });
+      const same = prior.find(
+        (x) => x.metadata?.contentHash === input.metadata.contentHash,
+      );
+      if (same) {
+        await settle?.(m, { tts: 0 });
+        return same;
+      }
       const entity = this.media.create({
         content_id: input.contentId,
         question_id: null,

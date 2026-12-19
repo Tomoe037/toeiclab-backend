@@ -45,7 +45,10 @@ const MALE_HINTS =
 export function mapSpeakersToVoices(
   speakers: string[],
 ): Record<string, VoiceProfile> {
-  const mapping: Record<string, VoiceProfile> = {};
+  const mapping: Record<string, VoiceProfile> = Object.create(null) as Record<
+    string,
+    VoiceProfile
+  >;
   let femaleIdx = 0;
   let maleIdx = 0;
   let poolIdx = 0;

@@ -8,3 +8,17 @@ POST /api/personalized/sessions giữ body setId, config, proposal, reviewWordId
 - selectedActivities của phiên ưu tiên hơn preferredActivities của hồ sơ. Bỏ hoạt động thiếu đầu vào, ưu tiên review và có flashcard dự phòng. Engine giữ giới hạn thời lượng và nhóm câu hỏi. Khi enforcement bật, giới hạn passageCount và dialogCount theo quota còn lại, loại Shadowing nếu hết TTS. Không giữ quota trước khi thực sự sinh. BE04 đọc config đã lưu, cả hai count bằng 0 thì generate trả 400. BE05 vẫn kiểm tra quyền học liệu. Không gọi provider khi lập kế hoạch.
 
 Response 201 thêm recommendation trong phiên mới Smart. words gồm wordId chuỗi và codes DUE_REVIEW hoặc OVERDUE_REVIEW, FREQUENTLY_FORGOTTEN, NEW_VOCABULARY khi đủ bằng chứng. codes cấp phiên có USER_PREFERENCE cho lựa chọn đưa vào cấu hình và DAILY_TIME_BUDGET khi thu hẹp theo hồ sơ hoặc giới hạn ôn. plan là gói tại lúc tạo. examTrack, currentScore, proficiency, studyFrequency, examDate, preferredTopics là ngữ cảnh tùy chọn. Chưa dùng ngày thi, tần suất hay điểm hiện tại để tự điều chỉnh độ khó. Không có thuật toán AI mới.
+
+## ROUND 04 · Context và đánh giá
+BE02 tìm từ/cụm theo biên từ chuẩn hóa và collocation biên tập, ưu tiên chủ đề rồi Part kế hoạch, tối đa ba nguồn. Không dùng embedding, không suy ra tần suất thi. Không khớp vẫn cho sinh với references rỗng. Chỉ lưu nguồn đã gửi và có bằng chứng trong tiếng Anh. BE03 cung cấp config và snapshot recommendation. Dữ liệu khai báo gồm track, proficiency, chủ đề, mục tiêu và thời gian. Ưu tiên từ ôn dựa trên lịch và đánh giá đã lưu, không gửi lịch sử thô hay ID. Không quy đổi CEFR.
+CONTENT_PROVIDER=mock bật mẫu kiểm thử, mặc định openai cần OPENAI_MODEL và OPENAI_API_KEY. AI_TIMEOUT_MS mặc định 55000 mỗi lần, AI_INPUT_BYTES 16000 cho JSON, AI_OUTPUT_TOKENS mặc định 2500 + 1500 mỗi item. Tối đa hai lần mỗi loại, không fallback. Không bảo đảm ngữ pháp hay ngữ nghĩa. Không đưa PII vào dữ liệu từ vựng. Khóa promise theo chủ và phiên trong một process, kiểm tra snapshot trước ghi, tái dùng theo số lượng đã lưu từng loại. Không tự tái sinh khi đổi prompt. Nhiều process tắt quota có thể gọi provider trùng trước khi khóa ghi.
+Bộ đánh giá tự biên soạn
+| Dữ liệu | Mong đợi |
+|---|---|
+| receipt, mua hàng | Part 7, giữ biên lai |
+| issue an invoice, kế toán | Khớp cả cụm, issue là phát hành |
+| resolve an issue, hỗ trợ | issue là vấn đề, không dẫn nguồn hóa đơn |
+| reschedule, lịch họp | Part 3 hoặc 7 theo loại |
+| art, he trong The department | Không khớp |
+| xyzmissing | Không trích nguồn |
+Hai nghĩa của issue cần người đọc đánh giá riêng.

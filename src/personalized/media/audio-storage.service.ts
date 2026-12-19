@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { Injectable } from '@nestjs/common';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -14,7 +15,7 @@ export class LocalAudioStorageService implements AudioStorageProvider {
   constructor() {
     this.baseDir = path.resolve(
       process.env.MEDIA_STORAGE_DIR ||
-        path.join(process.cwd(), '.tmp', 'private-media'),
+        path.join(homedir(), '.toeiclab', 'private-media'),
     );
   }
 
@@ -26,12 +27,14 @@ export class LocalAudioStorageService implements AudioStorageProvider {
     const safeKey = this.validateKey(key);
     const fullPath = this.resolveSafePath(safeKey);
     await fs.mkdir(path.dirname(fullPath), { recursive: true });
-    await fs.writeFile(fullPath, data);
-    await fs.writeFile(
-      `${fullPath}.meta.json`,
-      JSON.stringify({ mimeType }),
-      'utf8',
-    );
+    if (mimeType !== 'audio/wav') throw Error('Unsupported format');
+    try {
+      await fs.writeFile(fullPath, data, { flag: 'wx', mode: 0o600 });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST')
+        await this.remove(key);
+      throw e;
+    }
     return { storageKey: safeKey, sizeBytes: data.length };
   }
 
@@ -58,6 +61,9 @@ export class LocalAudioStorageService implements AudioStorageProvider {
     }
   }
 
+  async remove(key: string) {
+    await fs.rm(this.resolveSafePath(this.validateKey(key)), { force: true });
+  }
   async exists(storageKey: string): Promise<boolean> {
     const safeKey = this.validateKey(storageKey);
     const fullPath = this.resolveSafePath(safeKey);

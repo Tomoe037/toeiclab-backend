@@ -550,11 +550,124 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "EP-24 Saved contents",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activityType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reading",
+                "listening"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "sessionId",
+                      "activityType",
+                      "isMockContent"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "sessionId": {
+                        "type": "string"
+                      },
+                      "activityType": {
+                        "type": "string",
+                        "enum": [
+                          "reading",
+                          "listening"
+                        ]
+                      },
+                      "quality": {
+                        "type": "object",
+                        "nullable": true
+                      },
+                      "isMockContent": {
+                        "type": "boolean"
+                      },
+                      "coverageWords": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "references": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      },
+                      "passage": {
+                        "type": "string"
+                      },
+                      "translation": {
+                        "type": "string"
+                      },
+                      "transcriptLines": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "speaker",
+                            "text",
+                            "translation",
+                            "order"
+                          ],
+                          "properties": {
+                            "speakerId": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          }
+        }
       }
     },
     "/contents/{id}/audio": {
       "post": {
-        "summary": "EP-27 • Dialogue, audio kiểm tra thời lượng, tái dùng",
+        "summary": "EP-27 • Generate or reuse private dialogue audio",
         "x-status": "proposed",
         "parameters": [
           {
@@ -568,56 +681,6 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "GeneratedMedia | null",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,19}$"
-                    },
-                    "contentId": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,19}$"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "audio"
-                      ]
-                    },
-                    "url": {
-                      "type": "string",
-                      "format": "uri-reference"
-                    },
-                    "durationSeconds": {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    "transcript": {
-                      "type": "string"
-                    },
-                    "translation": {
-                      "type": "string"
-                    },
-                    "alt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "contentId",
-                    "kind",
-                    "url"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "201": {
             "description": "GeneratedMedia | null",
             "content": {
@@ -688,6 +751,9 @@
               }
             }
           },
+          "403": {
+            "description": "Origin or CSRF"
+          },
           "404": {
             "description": "Absent or outside owner scope",
             "content": {
@@ -707,6 +773,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "QUOTA_EXCEEDED"
           },
           "500": {
             "description": "Internal error",
@@ -737,6 +806,9 @@
                 }
               }
             }
+          },
+          "504": {
+            "description": "TTS timeout"
           }
         }
       }
@@ -3419,6 +3491,297 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/sessions/{id}/generate": {
+      "post": {
+        "summary": "EP-22 Generate or reuse",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "type": "object"
+                    },
+                    "contents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "sessionId",
+                          "activityType",
+                          "isMockContent"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "sessionId": {
+                            "type": "string"
+                          },
+                          "activityType": {
+                            "type": "string",
+                            "enum": [
+                              "reading",
+                              "listening"
+                            ]
+                          },
+                          "quality": {
+                            "type": "object",
+                            "nullable": true
+                          },
+                          "isMockContent": {
+                            "type": "boolean"
+                          },
+                          "coverageWords": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "references": {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
+                            }
+                          },
+                          "passage": {
+                            "type": "string"
+                          },
+                          "translation": {
+                            "type": "string"
+                          },
+                          "transcriptLines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "speaker",
+                                "text",
+                                "translation",
+                                "order"
+                              ],
+                              "properties": {
+                                "speakerId": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Origin or CSRF"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "409": {
+            "description": "Reserved, reload saved content"
+          },
+          "413": {
+            "description": "AI_CONTEXT_LIMIT"
+          },
+          "429": {
+            "description": "QUOTA_EXCEEDED"
+          },
+          "502": {
+            "description": "Configuration, upstream or validation failure"
+          }
+        }
+      }
+    },
+    "/contents/{id}": {
+      "get": {
+        "summary": "EP-26 Saved content",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sessionId",
+                    "activityType",
+                    "isMockContent"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "activityType": {
+                      "type": "string",
+                      "enum": [
+                        "reading",
+                        "listening"
+                      ]
+                    },
+                    "quality": {
+                      "type": "object",
+                      "nullable": true
+                    },
+                    "isMockContent": {
+                      "type": "boolean"
+                    },
+                    "coverageWords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "references": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "passage": {
+                      "type": "string"
+                    },
+                    "translation": {
+                      "type": "string"
+                    },
+                    "transcriptLines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "speaker",
+                          "text",
+                          "translation",
+                          "order"
+                        ],
+                        "properties": {
+                          "speakerId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          }
+        }
+      }
+    },
+    "/media/{mediaId}/stream": {
+      "get": {
+        "summary": "Private WAV or bilingual WebVTT",
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vtt"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete asset",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/vtt": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial bytes with Content-Range"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "404": {
+            "description": "Missing or not owned"
+          },
+          "416": {
+            "description": "Invalid single byte range"
           }
         }
       }

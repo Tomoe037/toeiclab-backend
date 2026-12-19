@@ -66,8 +66,16 @@ async function setup(
   const generate = jest.fn(({ activityType, count }: GenerationInput) =>
     Promise.resolve({
       output: {
-        items: Array.from({ length: count }, () =>
-          activityType === 'reading' ? reading : dialogue,
+        items: Array.from({ length: count }, (_, i) =>
+          activityType === 'reading'
+            ? { ...reading, passage: reading.passage + ' Item ' + i }
+            : {
+                ...dialogue,
+                transcriptLines: dialogue.transcriptLines.map((l) => ({
+                  ...l,
+                  text: l.text + ' Item ' + i,
+                })),
+              },
         ),
       },
       isMockContent: true,
@@ -180,4 +188,12 @@ describe('ContentService.generate', () => {
     expect(generate).toHaveBeenCalledTimes(2);
     expect(saveMissing).not.toHaveBeenCalled();
   });
+});
+
+it('coalesces concurrent requests before provider calls', async () => {
+  const { run, generate, saveMissing } = await setup(1, 1);
+  const [a, b] = await Promise.all([run(), run()]);
+  expect(a).toEqual(b);
+  expect(generate).toHaveBeenCalledTimes(2);
+  expect(saveMissing).toHaveBeenCalledTimes(1);
 });

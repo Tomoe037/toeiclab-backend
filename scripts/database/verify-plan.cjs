@@ -108,6 +108,43 @@ async function main() {
     );
     await api(a, 'POST', url + '/import', 409, form);
     assert.equal((await api(a, 'GET', url + '/words', 200)).length, 499);
+    const imports = await Promise.all(
+      ['invoice', 'receipt'].map(async (term) => {
+        const single = new Workbook();
+        single
+          .addWorksheet('Sheet')
+          .addRows([
+            book.worksheets[0].getRow(1).values.slice(1),
+            ['word0'],
+            [term],
+          ]);
+        const body = new FormData();
+        body.append(
+          'file',
+          new Blob([await single.xlsx.writeBuffer()]),
+          'words.xlsx',
+        );
+        return api(a, 'POST', url + '/import', [200, 409], body);
+      }),
+    );
+    assert.deepEqual(imports.sort(), [200, 409]);
+    const saved = await api(a, 'GET', url + '/words', 200);
+    assert.equal(new Set(saved.map((w) => w.word)).size, 500);
+    assert.equal(saved.length, 500);
+    assert.equal(saved.filter((w) => /^word[0-9]+$/.test(w.word)).length, 499);
+    assert.equal(
+      (await me()).features.find((f) => f.feature === 'vocabulary').used,
+      500,
+    );
+    await api(
+      a,
+      'DELETE',
+      root +
+        '/words/' +
+        saved.find((w) => ['invoice', 'receipt'].includes(w.word)).id,
+      204,
+    );
+    console.log('PASS concurrent Excel 499 -> 500');
     const raced = await Promise.all(
       ['invoice', 'receipt'].map((word) =>
         api(a, 'POST', url + '/words', [201, 409], { word }),
@@ -205,10 +242,103 @@ async function main() {
         plan.config.dialogCount === 0,
     );
     await api(a, 'POST', session + '/' + plan.id + '/generate', 400);
+    await svc.change(b.id, a.id, 1, 'test', random());
+    const live = await api(a, 'POST', session, 201, input);
+    const path = session + '/' + live.id;
+    await api(b, 'POST', path + '/generate', 404);
+    const before = await me();
+    const [one, two] = await Promise.all(
+      [1, 2].map(() => api(a, 'POST', path + '/generate', 200)),
+    );
+    assert.deepEqual(one, two);
+    assert.equal(one.contents.length, 2);
+    assert.deepEqual(
+      (await api(a, 'POST', path + '/generate', 200)).contents,
+      one.contents,
+    );
+    assert.deepEqual(
+      await api(a, 'GET', path + '/contents', 200),
+      one.contents,
+    );
+    for (const item of one.contents) {
+      assert(item.isMockContent && item.quality.coveragePercent === 100);
+      if (item.activityType === 'listening')
+        assert(
+          item.transcriptLines[1].speakerId && !item.hasVerifiedTimestamps,
+        );
+      await api(b, 'GET', root + '/contents/' + item.id, 404);
+      assert.deepEqual(
+        await api(a, 'GET', root + '/contents/' + item.id, 200),
+        item,
+      );
+    }
+    const dialogue = one.contents.find((x) => x.activityType === 'listening');
+    const endpoint = root + '/contents/' + dialogue.id;
+    await api({}, 'POST', endpoint + '/audio', 401);
+    await api({ ...a, csrf: random() }, 'POST', endpoint + '/audio', 403);
+    await api(b, 'POST', endpoint + '/audio', 404);
+    const [audio, again] = await Promise.all(
+      [1, 2].map(() => api(a, 'POST', endpoint + '/audio', 201)),
+    );
+    assert.equal(audio.id, again.id);
+    assert(audio.isMock && !audio.hasVerifiedTimestamps);
+    assert.equal(audio.subtitles[1].startMs, audio.subtitles[0].endMs);
+    assert.equal(
+      audio.subtitles[1].endMs,
+      Math.round(audio.durationSeconds * 1000),
+    );
+    assert.deepEqual(await api(a, 'GET', endpoint + '/media', 200), [audio]);
+    assert.equal((await api(a, 'POST', endpoint + '/audio', 201)).id, audio.id);
+    await api(b, 'GET', audio.url, 404);
+    for (const [range, status] of [
+      ['', 200],
+      ['bytes=0-3', 206],
+      ['bytes=-5', 206],
+      ['bytes=999999999-', 416],
+    ]) {
+      const response = await fetch(base + audio.url, {
+        headers: { cookie: a.cookie, ...(range ? { range } : {}) },
+      });
+      assert.equal(response.status, status);
+      const data = Buffer.from(await response.arrayBuffer());
+      if (!range)
+        assert.equal((data.length - 44) / 48000, audio.durationSeconds);
+      if (range === 'bytes=0-3') assert.equal(data.toString(), 'RIFF');
+      if (range === 'bytes=-5') assert.equal(data.length, 5);
+    }
+    const captions = await fetch(base + audio.url + '?format=vtt', {
+      headers: { cookie: a.cookie },
+    });
+    assert.equal(captions.status, 200);
+    assert.match(await captions.text(), /^WEBVTT[\s\S]*Tôi sẽ ôn/);
+    const after = await me();
+    assert.equal(
+      after.features.find((x) => x.feature === 'tts').used -
+        before.features.find((x) => x.feature === 'tts').used,
+      1,
+    );
+    console.log(
+      'PASS audio mock, CSRF, ownership, cache, quota, ranges 200/206/416',
+    );
+    for (const key of ['reading', 'dialogue']) {
+      const usage = (x) => x.features.find((f) => f.feature === key).used;
+      assert.equal(usage(after) - usage(before), 1);
+    }
+    console.log(
+      'PASS mixed generation, replay, coverage, ownership, usage and persistence',
+    );
     console.log('PASS Smart session, ownership, zero-quota BE04');
   } finally {
     if (child.connected) child.disconnect();
     if (a.id) {
+      await sql(
+        'DELETE m FROM generated_media m JOIN generated_contents c ON c.id=m.content_id JOIN learning_sessions s ON s.id=c.session_id WHERE s.user_id=?',
+        a.id,
+      );
+      await sql(
+        'DELETE g FROM generated_contents g JOIN learning_sessions s ON s.id=g.session_id WHERE s.user_id=?',
+        a.id,
+      );
       await sql(
         'DELETE l FROM learning_session_words l JOIN learning_sessions s ON s.id=l.session_id WHERE s.user_id=?',
         a.id,

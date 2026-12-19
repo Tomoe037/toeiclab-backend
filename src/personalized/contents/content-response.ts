@@ -5,6 +5,7 @@ export function contentResponse(row: GeneratedContent, setId: string) {
   const body = row.body;
   return {
     id: row.id,
+    quality: row.validation ?? null,
     setId,
     sessionId: row.session_id,
     activityType: reading ? ('reading' as const) : ('listening' as const),
@@ -20,6 +21,13 @@ export function contentResponse(row: GeneratedContent, setId: string) {
       : body.transcriptLines?.map((line, index) => ({
           id: `${row.id}-line-${index + 1}`,
           order: index + 1,
+          speakerId:
+            row.id +
+            '-speaker-' +
+            (1 +
+              body.transcriptLines!.findIndex(
+                (l) => l.speaker === line.speaker,
+              )),
           speaker: line.speaker,
           text: line.text,
           translation: line.translation,

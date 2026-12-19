@@ -36,7 +36,15 @@ export type GenerationInput = {
   targetToeic?: number;
   minCoveragePercent?: number;
   targetParts: ToeicPart[];
+  context?: {
+    dailyMinutes?: number;
+    examTrack?: string;
+    proficiency?: string;
+    topics: string[];
+    activities: string[];
+  };
   words: {
+    priorities?: string[];
     id: string;
     term: string;
     meaning: string | null;
@@ -70,10 +78,25 @@ export type ValidatedContent = {
   title: string;
   body: GeneratedBody;
   validation: {
+    generation?: {
+      version: string;
+      provider: string;
+      retrieval: string;
+      coveredReviewWordIds: string[];
+      usage?: { inputTokens: number; outputTokens: number };
+    };
     targetWordCount: number;
     coveredTargetWordIds: string[];
     coveragePercent: number | null;
     minCoveragePercent: number | null;
     sourceUses: { referenceId: string; evidence: string }[];
   };
+};
+
+// Draft for Practice only. The generation endpoints still return questions: [].
+export type ReadingQuestionDraft = {
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  passageEvidence: string;
 };

@@ -51,9 +51,18 @@ async function start() {
     AUTH_CSRF_SECRET: keys.csrf,
     DEV_USER_ID: '',
     NODE_ENV: 'development',
-    PORT: process.send && process.argv.includes('--plans') ? '3104' : '3102',
+    PORT:
+      process.send && process.argv.includes('--plans')
+        ? '3104'
+        : process.argv.includes('--content')
+          ? '3105'
+          : '3102',
     PLAN_ENFORCEMENT:
       process.send && process.argv.includes('--plans') ? 'true' : 'false',
+    TTS_PROVIDER: 'mock',
+    MEDIA_STORAGE_DIR: join(dir, 'media'),
+    CONTENT_PROVIDER:
+      process.send || process.argv.includes('--content') ? 'mock' : 'openai',
     OPENAI_API_KEY: '',
     OPENAI_MODEL: '',
   });
@@ -90,7 +99,10 @@ async function start() {
   if (process.send) {
     process.on('disconnect', () => app.close().finally(() => process.exit(0)));
     process.send('ready');
-  } else console.log('ToeicLab trial listening on http://127.0.0.1:3102');
+  } else
+    console.log(
+      'ToeicLab trial listening on http://127.0.0.1:' + process.env.PORT + '',
+    );
 }
 module.exports = { connect, origin, dir };
 if (require.main === module)

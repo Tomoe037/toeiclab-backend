@@ -100,3 +100,10 @@ POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST /api/auth/
 ## Round 03
 
 GET /api/subscriptions/me yêu cầu session, không cần CSRF cho GET. [DTO và lỗi](subscription-proposal.md). [EP-18 Smart](personalized-learning-rules.md) bổ sung recommendation tùy chọn. EP-42 hạn 7 ngày cho FREE khi enforcement=true.
+
+## ROUND 04 · EP-22, EP-24, EP-26
+Giữ nguyên transport và cookie. GeneratedContent thêm quality nullable, gồm targetWordCount, coveredTargetWordIds, coveragePercent (null nếu không có target), minCoveragePercent nullable, sourceUses và generation tùy chọn. generation gồm version, provider, retrieval (cited, unused, no_match), coveredReviewWordIds và usage tùy chọn (inputTokens, outputTokens của lần trả kết quả hợp lệ cho cả batch cùng loại, không cộng theo từng item). Transcript thêm speakerId ổn định trong content. Xem frontend-handoff.md cho lỗi và cách đọc lại.
+
+## ROUND 05 · EP-27/29
+POST /api/personalized/contents/:id/audio không body, HTTP 201 cả khi tái sử dụng. GET /api/personalized/contents/:id/media trả 200 GeneratedMedia[]. Dùng url từ response để GET /api/personalized/media/:mediaId/stream, thêm ?format=vtt để lấy WebVTT song ngữ. Không polling. 400 sai loại hoặc transcript, 401 thiếu phiên, 403 Origin/CSRF, 404 sai chủ hoặc thiếu file, 409 reservation, 429 quota, 502 provider/format, 503 cấu hình/rate limit/file cache thiếu, 504 timeout.
+GeneratedMedia bổ sung sessionId, provider và subtitles[].{segmentId,utteranceId,speakerId,startMs,endMs,durationMs,vocabulary} tùy phiên bản, giữ lineId, order, speaker, text, translation, startSec, endSec. vocabulary là các cụm từ coverage khớp nguyên từ trong câu. Mốc theo số mẫu PCM mono 24 kHz 16-bit, nối liền không thêm khoảng nghỉ. Mock im lặng luôn estimated và hasVerifiedTimestamps=false. Không có căn chỉnh từng từ.

@@ -36,10 +36,44 @@ export class MediaController {
     @Param('mediaId') mediaId: string,
     @Res() res: Response,
   ) {
-    const file = await this.media.getMediaStream(req.userId, mediaId);
+    const file = await this.media.getMediaStream(
+      req.userId,
+      mediaId,
+      req.query.format === 'vtt',
+    );
     res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'private, no-store');
+    const size = file.data.length;
+    const range = req.headers.range;
+    if (range !== undefined) {
+      const span = byteRange(range, size);
+      if (!span) {
+        res.status(416).setHeader('Content-Range', 'bytes */' + size);
+        res.end();
+        return;
+      }
+      const [start, end] = span;
+      res
+        .status(206)
+        .setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+      res.setHeader('Content-Length', end - start + 1);
+      res.end(file.data.subarray(start, end + 1));
+      return;
+    }
     res.setHeader('Content-Length', String(file.data.length));
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+
     res.send(file.data);
   }
+}
+
+export function byteRange(value: string, size: number) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(value);
+  if (!match || (!match[1] && !match[2])) return null;
+  const a = Number(match[1]),
+    b = Number(match[2]);
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) return null;
+  const start = match[1] ? a : Math.max(0, size - b),
+    end = match[1] && match[2] ? Math.min(size - 1, b) : size - 1;
+  return start <= end ? [start, end] : null;
 }

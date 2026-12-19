@@ -68,6 +68,7 @@ export const toeicReferences: readonly ToeicReference[] = [
     questionTypes: ['Chi tiết hội thoại', 'Hành động tiếp theo'],
     keywords: {
       reschedule: 94,
+      'reschedule a meeting': 96,
       rescheduled: 94,
       postpone: 91,
       appointment: 86,
@@ -140,6 +141,8 @@ export const toeicReferences: readonly ToeicReference[] = [
       receipt: 93,
       receipts: 93,
       invoice: 94,
+      'issue an invoice': 96,
+      'request a refund': 95,
       refund: 89,
       'proof of purchase': 93,
     },
