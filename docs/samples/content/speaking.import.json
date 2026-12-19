@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "readSeconds": 0,
+      "id": "sample-speaking-01",
+      "type": "read-aloud",
+      "etsQuestion": "Q1–2",
+      "title": "Sample: Read a text aloud: thông báo sân bay",
+      "instructions": "Chuẩn bị 45 giây, sau đó đọc to đoạn văn trong 45 giây.",
+      "prepSeconds": 45,
+      "responseSeconds": 45,
+      "difficulty": "easy",
+      "text": "Attention, passengers. Flight 208 to Lisbon is now boarding at Gate 12. Please have your boarding pass and passport ready. Passengers traveling with small children may board first.",
+      "tips": [
+        "Ngắt nghỉ ở dấu câu.",
+        "Nhấn từ khóa: boarding, Gate 12."
+      ],
+      "sample": {
+        "text": "Đọc nguyên văn, tốc độ đều, rõ từ Lisbon, boarding, passport.",
+        "notes": "Không có bài nói mẫu thay thế; luyện đọc theo ngữ điệu thông báo."
+      }
+    }
+  ]
+}

@@ -5896,7 +5896,7 @@
     "/api/admin/content/{type}/import/preview": {
       "post": {
         "summary": "Import preview (no write)",
-        "description": "{items[<=50],override?}. Returns digest, counts, per-item {index,slug,valid,error,conflict}. Works without persistence (writable=false).",
+        "description": "{items[<=50],override?}. Returns digest, counts, per-item {index,slug,valid,error,conflict}. Works without persistence (writable=false). Sample bodies: docs/samples/content/*.import.json (grammar sample needs override:true).",
         "servers": [
           {
             "url": "/"
@@ -6022,7 +6022,7 @@
     "/api/admin/audit": {
       "get": {
         "summary": "Audit log",
-        "description": "page,pageSize,action. items[{id,actorId,action,targetType,targetId,detail,createdAt}]. 503 until the audit table is approved/applied.",
+        "description": "Round 11B: table admin_audit_log exists on the isolated DB, so this returns 200 there; 503 AUDIT_UNAVAILABLE only where the migration is not applied. page,pageSize,action. items[{id,actorId,action,targetType,targetId,detail,createdAt}]. 503 until the audit table is approved/applied.",
         "servers": [
           {
             "url": "/"

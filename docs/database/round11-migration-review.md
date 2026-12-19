@@ -1,6 +1,6 @@
-# Round 11 — migration cần duyệt (chưa áp dụng vào DB thật)
+# Round 11 — migration AdminContentAudit (ĐÃ DUYỆT và áp dụng trên DB isolated ở Round 11B)
 
-Bản nháp: `src/database/drafts/1797720000000-AdminContentAudit.ts` (nằm ngoài glob `migrations/*`, không thể chạy nhầm bằng `migration:run`).
+File: `src/database/migrations/1797720000000-AdminContentAudit.ts` (đã chuyển từ `drafts/`). Trạng thái: áp dụng trên `127.0.0.1:3307/toeiclab_migration_test` (Round 11B, sau backup + restore verification); chưa áp dụng ở bất kỳ DB nào khác.
 
 ## Schema
 - `content_items(id, type ENUM(exams,grammar,writing,speaking), slug, title, status ENUM(draft,published,archived), revision, payload JSON, created_by/updated_by FK users RESTRICT, created_at, updated_at, published_at, archived_at)`; `UNIQUE(type,slug)`, `INDEX(type,status,updated_at)`.
@@ -26,3 +26,6 @@ Bản nháp: `src/database/drafts/1797720000000-AdminContentAudit.ts` (nằm ngo
 
 ## DB mới (baseline)
 Thứ tự: Initial, AuthAccounts (đã chuyển vào `migrations/`, cùng tên nên lịch sử 3307 giữ nguyên), Review, Plan, ExamAttempts. Mỗi migration (trừ Initial vốn đòi DB trống) gọi `assertMigrationTarget`: DB thử 3307 giữ nguyên điều kiện cũ; DB khác cần `MIGRATION_TARGET=host:port/db` khớp DB đang kết nối và `MIGRATION_APPROVED=deploy`; `toeic_db` cần thêm `MIGRATION_ALLOW_TOEIC_DB=approved`.
+
+## Round 11B
+Pending trước khi chạy chỉ có đúng migration này. Backup: `D:\ToeicLabTrial01\backups\round11b-pre-migration\<ts>\` (SHA256 kèm theo, restore vào scratch: 21 bảng, 709 hàng, 0 sai lệch). Hồ sơ audit giữ FK RESTRICT nên tài khoản đã xuất hiện trong audit không thể xoá cứng (ứng dụng không có chức năng xoá user).

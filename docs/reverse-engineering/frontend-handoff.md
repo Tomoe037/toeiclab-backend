@@ -227,3 +227,9 @@ Users trả {page,pageSize,total,items[{id,email,displayName,role,status,created
 | Audit | GET /api/admin/audit?page=&pageSize=&action= |
 
 Luôn gửi lại revision mới nhất sau mỗi thao tác (409 STALE_REVISION: tải lại). Trạng thái hợp lệ: draft->published|archived, published->draft|archived, archived->draft. Mục origin=static không sửa trực tiếp: tạo bản managed cùng id với override:true. payload của Exam/Writing/Speaking/Grammar có cùng cấu trúc với phần detail (xem item của mục static làm mẫu). Lỗi 400 INVALID_CONTENT kèm message, hiển thị cho admin. Học viên không đổi API.
+
+### Round 11B cập nhật
+- Môi trường dev:isolated (3106) bật `CONTENT_STORE=mysql` sau khi áp dụng migration `AdminContentAudit1797720000000` trên `toeiclab_migration_test`: `GET /api/admin/content` trả `writable:true`, `GET /api/admin/audit` trả 200.
+- JSON mẫu để tải/import thử: `docs/samples/content/{writing,speaking,exams,grammar}.import.json` (body của `import/preview`; gửi lại đúng `items` + `digest` ở `import/confirm`). Grammar chỉ ghi đè bài có sẵn nên có `"override": true`.
+- ID (users, attempts, audit `actorId`/`targetId`) là BIGINT, luôn là **string** và có thể lớn hơn `Number.MAX_SAFE_INTEGER`: FE không được `Number()`/`parseInt` các id này.
+- Production: FE `https://toeiclab.tomoe046.com` phải proxy cùng origin `/api/*` -> `https://api-toeiclab.tomoe046.com/api/*` và giữ nguyên header `Origin` của trình duyệt (BE chỉ chấp nhận đúng `AUTH_ORIGIN`). Cookie `__Host-toeiclab` (Secure, không Domain) nên không dùng gọi cross-origin trực tiếp.

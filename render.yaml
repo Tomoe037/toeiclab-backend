@@ -18,7 +18,7 @@ services:
       - { key: PLAN_ENFORCEMENT, value: "true" }
       - { key: DB_SSL, value: "true" }
       - { key: MEDIA_STORAGE_DIR, value: /var/data/media }
-      - { key: AUTH_ORIGIN, sync: false }
+      - { key: AUTH_ORIGIN, value: "https://toeiclab.tomoe046.com" }
       - { key: AUTH_CSRF_SECRET, generateValue: true }
       - { key: DB_HOST, sync: false }
       - { key: DB_PORT, sync: false }

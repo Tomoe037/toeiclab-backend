@@ -5,6 +5,9 @@ import { lessons } from '../../personalized/exam/grammar-data';
 import { bank } from '../../personalized/exam/bank';
 import { checkMigrationTarget } from '../../database/migration-guard';
 import { validateContent } from './validators';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isUnsignedBigIntId } from '../../personalized/unsigned-bigint-id';
 
 describe('admin content', () => {
   it('accepts every static item (static bank stays compatible)', () => {
@@ -82,5 +85,32 @@ describe('admin content', () => {
         { MIGRATION_TARGET: 'h:3306/toeic_db', MIGRATION_APPROVED: 'deploy' },
       ),
     ).toThrow();
+  });
+
+  it('sample import files stay valid', () => {
+    const dir = join(__dirname, '../../../docs/samples/content');
+    for (const [file, type] of [
+      ['writing', 'writing'],
+      ['speaking', 'speaking'],
+      ['exams', 'exams'],
+      ['grammar', 'grammar'],
+    ] as const) {
+      const body = JSON.parse(
+        readFileSync(join(dir, file + '.import.json'), 'utf8'),
+      ) as { items: unknown[] };
+      for (const it of body.items)
+        expect(validateContent(type, it).slug).toBeTruthy();
+    }
+  });
+
+  it('keeps BIGINT ids above MAX_SAFE_INTEGER exact', () => {
+    const big = '18405493567013053800';
+    expect(String(Number(big))).not.toBe(big);
+    expect(isUnsignedBigIntId(big)).toBe(true);
+    expect(isUnsignedBigIntId('18446744073709551616')).toBe(false);
+    expect(cleanDetail({ requestId: 'r', count: 2 })).toEqual({
+      requestId: 'r',
+      count: 2,
+    });
   });
 });

@@ -28,3 +28,13 @@ Trạng thái kiểm tra ở môi trường cô lập (MySQL 3307). Chưa deploy
 9. **Render + MySQL**: `render.yaml` (chưa áp dụng) khai báo web service, health `/health/ready`, `TRUST_PROXY=1`, `DB_SSL=true`, disk cho media; secret nhập ở dashboard. Render không có MySQL managed: dùng MySQL 8 ngoài (TLS). FE phải đi qua proxy cùng origin; không bật CORS wildcard. Không dùng `localhost` hay đường dẫn Windows trong env production.
 10. **Chưa có**: bảng `content_items`/`admin_audit_log` (draft chờ duyệt: CRUD học liệu và audit tự bật khi có bảng và `CONTENT_STORE=mysql`), rate limit cho API admin, rotate secret.
 11. **Sau khi build mới**: tiến trình đang chạy phải restart mới có route mới.
+
+## Round 11B — cấu hình mục tiêu (chưa deploy, chưa đổi DNS)
+- FE `https://toeiclab.tomoe046.com`, BE `https://api-toeiclab.tomoe046.com` (custom domain trên Render, thêm sau).
+- `AUTH_ORIGIN=https://toeiclab.tomoe046.com` (đã ghi trong `render.yaml`). BE so khớp header `Origin` nên proxy FE phải chuyển tiếp `Origin`; cookie `__Host-toeiclab` là host-only, Secure, SameSite=Lax nên FE bắt buộc proxy cùng origin, không bật CORS.
+- `TRUST_PROXY=1`, `PORT` do Render cấp (BE nghe `0.0.0.0`), health `/health/ready`, `DB_SSL=true` (+ `DB_SSL_CA` nếu CA riêng; TLS xác thực chứng chỉ, kiểm chứng: server không có TLS hợp lệ thì BE không lên).
+- `MEDIA_STORAGE_DIR=/var/data/media` (disk Render). Code dùng `path.resolve`/`path.sep`, chuẩn hoá khoá về `/` và chặn `..`, nên chạy được trên Linux; chưa chạy thực tế trên Linux trong phiên này.
+- Mã nguồn không còn `localhost`/đường dẫn Windows; trial guard chỉ chặn nhầm DB, không dùng khi `MIGRATION_TARGET` khác. `render.yaml` không chứa secret.
+- Migration lên DB mới: chuỗi 6 migration đã chạy thành công trên DB trống (scratch). Content + audit tables nay nằm trong `src/database/migrations/` (đã gỡ khỏi `drafts/`).
+- Đã áp dụng trên `127.0.0.1:3307/toeiclab_migration_test` (Round 11B), backup trước migration: `D:\ToeicLabTrial01\backups\round11b-pre-migration\`.
+- Việc còn lại trước khi deploy thật: tạo MySQL ngoài có TLS, điền secret, chạy migration với `MIGRATION_TARGET`/`MIGRATION_APPROVED=deploy`, CLI cấp ADMIN, gắn domain, cấu hình proxy FE.

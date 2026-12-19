@@ -128,7 +128,8 @@ async function main() {
     await api(admin, 'POST', root + '/content/writing', 503, { payload: wpay });
     await api(admin, 'PATCH', root + '/content/writing/np-01', 503, { revision: 1, payload: wpay });
     await api(admin, 'POST', root + '/content/writing/np-01/status', 503, { revision: 1, status: 'published' });
-    await api(admin, 'GET', root + '/audit', 503);
+    const auditReady = (await sql("SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='admin_audit_log'")).length > 0;
+    await api(admin, 'GET', root + '/audit', auditReady ? 200 : 503);
     const pv = await api(admin, 'POST', root + '/content/writing/import/preview', 200, { items: [wpay] });
     assert.equal(pv.writable, false); assert.equal(pv.valid, 1); assert.equal(pv.persisted, false);
     await api(admin, 'POST', root + '/content/writing/import/confirm', 503, { items: [wpay], digest: pv.digest });
@@ -142,7 +143,8 @@ async function main() {
       await sql('DELETE FROM exam_attempts WHERE user_id=?', id);
       await sql('DELETE FROM user_subscriptions WHERE user_id=? OR granted_by=?', id, id).catch(() => {});
       await sql('DELETE FROM auth_identities WHERE user_id=?', id);
-      await sql('DELETE FROM users WHERE id=?', id);
+      // admin_audit_log keeps RESTRICT FKs on purpose: accounts that appear in the audit trail are never hard-deleted
+      await sql('DELETE FROM users WHERE id=?', id).catch((e) => { if (!/foreign key/i.test(String(e.message))) throw e; });
     }
     await db.end();
   }

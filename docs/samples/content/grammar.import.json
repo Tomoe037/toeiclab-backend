@@ -1,0 +1,44 @@
+{
+  "override": true,
+  "items": [
+    {
+      "topic": "nouns",
+      "title": "Sample (edited): Nouns",
+      "titleVi": "Danh từ",
+      "priority": true,
+      "summary": "Nhận biết danh từ qua vị trí và hậu tố, phân biệt đếm được / không đếm được.",
+      "theory": [
+        "Danh từ đứng sau mạo từ (a, the), tính từ sở hữu (my, their), tính từ và giới từ.",
+        "Hậu tố thường gặp: -tion, -ment, -ness, -ity, -er/-or (người), -ance/-ence.",
+        "Danh từ không đếm được (information, equipment, advice) không thêm -s và không dùng “a”."
+      ],
+      "formulas": [
+        "a/the + (adj) + N",
+        "Possessive + N",
+        "Preposition + N"
+      ],
+      "examples": [
+        {
+          "en": "Please submit your application by Friday.",
+          "vi": "Vui lòng nộp đơn xin việc trước thứ Sáu."
+        },
+        {
+          "en": "The company bought new equipment.",
+          "vi": "Công ty đã mua thiết bị mới."
+        }
+      ],
+      "mistakes": [
+        "Thêm -s cho danh từ không đếm được (informations, equipments).",
+        "Nhầm danh từ chỉ người (employee) với chỉ việc/trạng thái (employment)."
+      ],
+      "tips": [
+        "Thấy “your/their/the” đứng trước chỗ trống → ưu tiên danh từ.",
+        "Nếu có động từ số nhiều đứng sau, chủ ngữ cần danh từ số nhiều chỉ người/vật."
+      ],
+      "related": [
+        "word-forms",
+        "adjectives"
+      ]
+    }
+  ]
+}

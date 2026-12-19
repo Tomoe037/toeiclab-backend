@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "sample-writing-01",
+      "type": "picture-sentence",
+      "title": "Sample: Viết một câu theo hình: bicycle / repair",
+      "instructions": "Viết MỘT câu dựa trên bức tranh. Dùng cả hai từ khóa; có thể đổi dạng từ (số ít/số nhiều, chia thì) nhưng không đổi từ loại.",
+      "prompt": "Dùng hai từ khóa để mô tả bức tranh.",
+      "keywords": [
+        "bicycle",
+        "repair"
+      ],
+      "picture": {
+        "description": "Một thợ máy đang sửa một chiếc xe đạp trong xưởng."
+      },
+      "timeLimitSeconds": 480,
+      "minWords": 5,
+      "maxWords": 40,
+      "difficulty": "easy",
+      "tips": [
+        "Dùng cả hai từ khóa trong một câu hoàn chỉnh.",
+        "Kiểm tra chia động từ và mạo từ trước khi nộp."
+      ],
+      "reference": {
+        "text": "A mechanic is repairing a bicycle in the workshop.",
+        "notes": "Hiện tại tiếp diễn mô tả hành động trong tranh."
+      }
+    }
+  ]
+}

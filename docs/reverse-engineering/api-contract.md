@@ -150,7 +150,7 @@ Root /api/admin, bảo vệ bởi SessionGuard (cookie, CSRF cho ghi) rồi Admi
 
 Dashboard: số liệu đếm trực tiếp từ DB. Mục thiếu cơ sở trả null (revenue). Exam, Writing, Speaking đếm tách theo snapshot.kind nên không trùng.
 Users: phân trang page/pageSize (≤100), tìm q, lọc role/status. Không trả hash, token hay session. Subscription: grant {days,reason,requestId} và revoke {reason,requestId} dùng SubscriptionService.change (idempotent theo requestId). Khóa/mở: POST users/:id/status {status}, chỉ khóa mềm (xóa phiên, giữ dữ liệu). Tài khoản ADMIN và chính mình trả 409 ADMIN_PROTECTED. Tài khoản đã khóa không cấp/thu hồi PRO được (404).
-Content: Grammar, Exam bank, Writing và Speaking là dữ liệu tĩnh trong mã nguồn nên API chỉ đọc (list/detail/q), editable=false. POST content/exams/validate kiểm tra JSON bằng validateBank, không lưu. Muốn CRUD bền vững cần migration content_items (bản nháp src/database/drafts/1797720000000-ContentItems.ts, chưa áp dụng, cần duyệt). Vocabulary sets chỉ liệt kê metadata, không đọc nội dung học viên.
+Content: Grammar, Exam bank, Writing và Speaking là dữ liệu tĩnh trong mã nguồn nên API chỉ đọc (list/detail/q), editable=false. POST content/exams/validate kiểm tra JSON bằng validateBank, không lưu. (Round 10; đã thay bằng Round 11/11B: CRUD khi CONTENT_STORE=mysql, migration AdminContentAudit đã áp dụng trên DB isolated). Vocabulary sets chỉ liệt kê metadata, không đọc nội dung học viên.
 Sửa lỗi: SubscriptionService.run settle khóa hàng user trước, tránh ER_LOCK_DEADLOCK khi hai yêu cầu đồng thời (bằng chứng 4/30 lượt hai bên cùng thất bại, sau sửa 0/60).
 GET /health/ready (công khai): ping DB và cờ chế độ (mock/real), 503 khi DB lỗi.
 

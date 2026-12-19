@@ -51,7 +51,7 @@ async function start() {
     AUTH_CSRF_SECRET: keys.csrf,
     DEV_USER_ID: '',
     NODE_ENV: 'development',
-    PORT: process.argv.includes('--exam')
+    PORT: process.env.TRIAL_PORT || (process.argv.includes('--exam')
       ? '3107'
       : process.argv.includes('--unified') || process.argv.includes('--practice')
       ? '3106'
@@ -59,7 +59,7 @@ async function start() {
         ? '3104'
         : process.argv.includes('--content')
           ? '3105'
-          : '3102',
+          : '3102'),
     PLAN_ENFORCEMENT:
       process.send && process.argv.includes('--plans') ? 'true' : 'false',
     // Unified dev server and the dedicated exam verifier persist to MySQL (migration ExamAttempts applied).
@@ -67,6 +67,7 @@ async function start() {
       process.argv.includes('--unified') || process.argv.includes('--exam')
         ? 'mysql'
         : 'fixture',
+    CONTENT_STORE: process.argv.includes('--unified') ? 'mysql' : 'static',
     TTS_PROVIDER: 'mock',
     MEDIA_STORAGE_DIR: join(dir, 'media'),
     CONTENT_PROVIDER:
@@ -119,7 +120,11 @@ async function start() {
         process.env.PORT +
         ' | database=127.0.0.1:3307/' +
         database +
-        ' | auth=session | content=mock | tts=mock | exam=' +
+        ' | auth=session | contentProvider(AI)=' +
+        process.env.CONTENT_PROVIDER +
+        ' | contentStore(admin CRUD)=' +
+        process.env.CONTENT_STORE +
+        ' | tts=mock | exam=' +
         process.env.EXAM_STORE,
     );
 }

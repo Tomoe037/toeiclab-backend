@@ -1,5 +1,6 @@
 // Empty-database baseline + admin content/audit/CLI verification on a SCRATCH database (3307 only).
-// Never touches toeiclab_migration_test data or 3306. Run: DIST=dist-r11 node scripts/database/verify-content-scratch.cjs
+// Default: never touches toeiclab_migration_test or 3306. TARGET_DB=toeiclab_migration_test runs only the content/audit acceptance
+// (no baseline/CLI) against the isolated trial DB, then archives the speaking item it published. Run: DIST=dist-r11b node scripts/database/verify-content-scratch.cjs
 const fs = require('node:fs');
 const cp = require('node:child_process');
 const path = require('node:path');
@@ -10,8 +11,14 @@ const root = path.resolve(__dirname, '../..');
 const dist = path.resolve(root, process.env.DIST || 'dist-r11');
 const scratchDir = process.env.SCRATCH_TMP || require('node:os').tmpdir();
 const BIN = 'D:/Program Files All/MySQL/MySQL Server 26.7/bin/mysql.exe';
-const SCRATCH = 'toeiclab_scratch_r11_' + Date.now().toString(36);
-const base = 'http://127.0.0.1:3109';
+const TRIAL = process.env.TARGET_DB === 'toeiclab_migration_test';
+const SCRATCH = TRIAL ? 'toeiclab_migration_test' : 'toeiclab_scratch_r11_' + Date.now().toString(36);
+const TEST_SLUGS = "'wx-01','sx-01','scratch-exam-1','nouns','wi-01','wi-02','sample-writing-01'";
+const wipeTestContent = () => sql(`DELETE FROM content_items WHERE slug IN (${TEST_SLUGS}) AND created_by IN (SELECT id FROM users WHERE email LIKE '%@example.invalid')`, SCRATCH);
+const MAXSAFE = BigInt(Number.MAX_SAFE_INTEGER);
+// EXTERNAL_BASE (TARGET_DB mode only): use an already running backend, e.g. trial-backend --unified on TRIAL_PORT=3107
+const EXTERNAL = process.env.TARGET_DB && process.env.EXTERNAL_BASE;
+const base = EXTERNAL || 'http://127.0.0.1:3109';
 let step = 'startup', server;
 const cnf = path.join(scratchDir, 'r11.cnf');
 const sql = (q, db) => {
@@ -31,40 +38,38 @@ async function main() {
   fs.writeFileSync(cnf, `[client]\nuser=root\npassword="${keys.root}"\nhost=127.0.0.1\nport=3307\nprotocol=TCP\n`);
   const [uuid, port, dd] = sql('SELECT @@server_uuid,@@port,@@datadir')[0].split('\t');
   assert(uuid === keys.uuid && port === '3307' && dd.replace(/\\+/g, '/').toLowerCase() === 'd:/toeiclabtrial01/data/', 'wrong instance');
-  sql(`CREATE DATABASE ${SCRATCH}`);
+  if (!TRIAL) sql(`CREATE DATABASE ${SCRATCH}`);
   try {
+    if (!TRIAL) {
     // 1. Baseline on an EMPTY database via the real migration chain
     step = 'migrations';
     const run = cp.spawnSync('node', [path.join(root, 'node_modules/typeorm/cli.js'), 'migration:run', '-d', path.join(dist, 'database/data-source.js')], { cwd: scratchDir, env: env(), encoding: 'utf8' });
     assert.equal(run.status, 0, 'migration:run failed: ' + (run.stdout + run.stderr).slice(-300));
     const hist = sql('SELECT name FROM toeiclab_migrations ORDER BY id', SCRATCH);
-    assert.equal(hist.length, 5, hist.join());
+    assert.equal(hist.length, 6, hist.join());
     // Refuses when target not approved
     const refused = cp.spawnSync('node', [path.join(root, 'node_modules/typeorm/cli.js'), 'migration:show', '-d', path.join(dist, 'database/data-source.js')], { cwd: scratchDir, env: env({ MIGRATION_TARGET: '127.0.0.1:3307/other' }), encoding: 'utf8' });
     assert.notEqual(refused.status, 0);
-    // Draft migration applied to the scratch DB only
-    const draft = require(path.join(dist, 'database/drafts/1797720000000-AdminContentAudit.js'));
-    const { DataSource } = require(path.join(root, 'node_modules/typeorm'));
-    Object.assign(process.env, env());
-    const ds = new DataSource({ type: 'mysql', host: '127.0.0.1', port: 3307, username: 'root', password: keys.root, database: SCRATCH });
-    await ds.initialize();
-    const qr = ds.createQueryRunner();
-    await new draft.AdminContentAudit1797720000000().up(qr);
-    await qr.release(); await ds.destroy();
     const cols = (db) => sql(`SELECT CONCAT(table_name,'.',column_name,':',column_type) FROM information_schema.columns WHERE table_schema='${db}' AND table_name NOT IN('content_items','admin_audit_log') ORDER BY 1`);
     const a = cols('toeiclab_migration_test'), b = cols(SCRATCH);
     assert.deepEqual(b, a, 'scratch baseline columns differ from trial database');
-    console.log(`PASS empty-database baseline: 5 migrations, ${new Set(b.map((x) => x.split('.')[0])).size} tables identical to trial schema, draft content/audit tables applied to scratch only, unapproved target refused`);
+    console.log(`PASS empty-database baseline: 6 migrations, ${new Set(b.map((x) => x.split('.')[0])).size} tables identical to trial schema, content/audit tables from the approved migration, unapproved target refused`);
 
-    // 2. Backend on scratch (production start)
-    server = cp.spawn('node', [path.join(dist, 'main.js')], { cwd: scratchDir, env: env({ NODE_ENV: 'production', PORT: '3109', AUTH_MODE: 'session', AUTH_ORIGIN: 'https://localhost:3001', AUTH_CSRF_SECRET: keys.csrf, EXAM_STORE: 'mysql', CONTENT_STORE: 'mysql', CONTENT_PROVIDER: 'mock', TTS_PROVIDER: 'mock', MEDIA_STORAGE_DIR: path.join(scratchDir, 'media-r11') }), stdio: 'ignore' });
+    }
+    // 2. Backend (production start)
+    if (TRIAL) wipeTestContent(); // only rows created by *@example.invalid test accounts
+    if (!EXTERNAL) server = cp.spawn('node', [path.join(dist, 'main.js')], { cwd: scratchDir, env: env({ NODE_ENV: 'production', PORT: '3109', AUTH_MODE: 'session', AUTH_ORIGIN: 'https://localhost:3001', AUTH_CSRF_SECRET: keys.csrf, EXAM_STORE: 'mysql', CONTENT_STORE: 'mysql', CONTENT_PROVIDER: 'mock', TTS_PROVIDER: 'mock', MEDIA_STORAGE_DIR: path.join(scratchDir, 'media-r11') }), stdio: 'ignore' });
     for (let i = 0; i < 40; i++) { try { if ((await fetch(base + '/health/ready')).ok) break; } catch { /* wait */ } await new Promise((r) => setTimeout(r, 500)); }
     const adm = {}, usr = {};
     for (const [w, n] of [[adm, 'adm'], [usr, 'usr']]) {
       const login = { email: `${n}-${random().slice(0, 8)}@example.invalid`, password: random() };
-      w.email = login.email; w.id = (await api(w, 'POST', '/api/auth/register', 201, login)).id;
+      w.email = login.email;
+      for (let t = 0; t < 8; t++) { w.id = (await api(w, 'POST', '/api/auth/register', 201, login)).id; if (BigInt(w.id) > MAXSAFE) break; login.email = `${n}-${random().slice(0, 8)}@example.invalid`; w.email = login.email; }
+      assert(typeof w.id === 'string' && BigInt(w.id) > MAXSAFE, 'no id above MAX_SAFE_INTEGER');
       await api(w, 'POST', '/api/auth/login', 200, login);
     }
+    if (TRIAL) sql(`UPDATE users SET role='ADMIN' WHERE id=${adm.id}`, SCRATCH);
+    else {
     // 3. Bootstrap CLI: dry run, wrong confirmation, execute
     const cli = (...a) => cp.spawnSync('node', [path.join(root, 'scripts/admin/grant-admin.cjs'), ...a], { env: env(), encoding: 'utf8' });
     const target = `127.0.0.1:3307/${SCRATCH}`;
@@ -81,6 +86,8 @@ async function main() {
     assert(cli('--email', adm.email).stdout.includes('already ADMIN'));
     assert.equal(sql("SELECT COUNT(*) FROM admin_audit_log WHERE action='admin.bootstrap'", SCRATCH)[0], '1');
     console.log('PASS admin bootstrap CLI: dry-run default, confirmation and target required, audit row, no secrets printed');
+
+    }
 
     // 4. Authorization
     const A = '/api/admin/content';
@@ -194,6 +201,15 @@ async function main() {
     await api(adm, 'GET', A + '/writing?status=bogus', 400);
     console.log('PASS grammar override, import preview/confirm (digest, duplicates, atomic), list filter and pagination');
 
+    // 9b. Shipped sample file imports cleanly (draft only; re-runs report a duplicate instead)
+    const sample = JSON.parse(fs.readFileSync(path.join(root, 'docs/samples/content/writing.import.json'), 'utf8'));
+    const spv = await api(adm, 'POST', A + '/writing/import/preview', 200, { items: sample.items });
+    if (spv.valid === 1) {
+      const simp = await api(adm, 'POST', A + '/writing/import/confirm', 200, { items: sample.items, digest: spv.digest });
+      assert.equal(simp.imported, 1); assert.equal(simp.status, 'draft');
+    } else assert.equal(spv.invalid, 1, 'sample neither importable nor duplicate');
+    await api(usr, 'GET', '/api/writing/sample-writing-01', 404);
+
     // 10. Audit
     await api(adm, 'POST', `/api/admin/users/${usr.id}/subscription/grant`, 200, { days: 7, reason: 'scratch', requestId: 'r-' + random().slice(0, 8) });
     await api(adm, 'POST', `/api/admin/users/${usr.id}/subscription/revoke`, 200, { reason: 'scratch', requestId: 'v-' + random().slice(0, 8) });
@@ -202,14 +218,24 @@ async function main() {
     await api(usr, 'GET', '/api/admin/audit', 401); // lock ended usr session; USER 403 is covered above
     const audit = await api(adm, 'GET', '/api/admin/audit?pageSize=100', 200);
     const actions = new Set(audit.items.map((i) => i.action));
-    for (const x of ['subscription.grant', 'subscription.revoke', 'user.disable', 'user.enable', 'content.create', 'content.publish', 'content.update', 'content.archive', 'content.import', 'admin.bootstrap'])
+    for (const x of ['subscription.grant', 'subscription.revoke', 'user.disable', 'user.enable', 'content.create', 'content.publish', 'content.update', 'content.archive', 'content.import'].concat(TRIAL ? [] : ['admin.bootstrap']))
       assert(actions.has(x), 'missing audit ' + x);
     assert(!/password|token|cookie|session|REFERENCE-ONE/i.test(JSON.stringify(audit)));
+    // BIGINT regression: ids above Number.MAX_SAFE_INTEGER stay exact strings end to end
+    assert(audit.items.some((i) => i.actorId === adm.id), 'audit actorId lost precision');
+    assert(audit.items.some((i) => i.targetId === String(usr.id)), 'audit targetId lost precision');
+    const ud = await api(adm, 'GET', '/api/admin/users/' + usr.id, 200);
+    assert.equal(String(ud.id ?? ud.user?.id), usr.id, 'admin user detail id lost precision');
+    const ul = await api(adm, 'GET', '/api/admin/users?q=' + encodeURIComponent(usr.email), 200);
+    assert(ul.items.some((u) => u.id === usr.id), 'admin user list id lost precision');
+    assert.equal(sql(`SELECT created_by FROM content_items WHERE slug='wx-01' LIMIT 1`, SCRATCH)[0], adm.id);
+    console.log(`PASS BIGINT ids above MAX_SAFE_INTEGER (${usr.id}) exact in auth, admin users, subscription, content and audit`);
     console.log('PASS audit: grants, revokes, locks, content changes and bootstrap recorded without sensitive data');
   } finally {
     if (server) server.kill();
+    if (TRIAL) { try { wipeTestContent(); } catch { /* ignore */ } }
     await new Promise((r) => setTimeout(r, 500));
-    try { sql(`DROP DATABASE IF EXISTS ${SCRATCH}`); } catch { /* ignore */ }
+    if (!TRIAL) { try { sql(`DROP DATABASE IF EXISTS ${SCRATCH}`); } catch { /* ignore */ } }
     fs.rmSync(cnf, { force: true });
     fs.rmSync(path.join(scratchDir, 'media-r11'), { recursive: true, force: true });
   }

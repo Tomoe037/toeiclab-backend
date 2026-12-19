@@ -36,6 +36,7 @@ const target = `${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_N
     database: process.env.DB_NAME,
     supportBigNumbers: true,
     bigNumberStrings: true,
+    bigNumberStrings: true,
     ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true, ...(ca ? { ca } : {}) } : undefined,
   });
   try {
