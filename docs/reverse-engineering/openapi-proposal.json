@@ -1965,7 +1965,7 @@
     "/words/{id}/progress": {
       "patch": {
         "summary": "EP-38 • Kiểm tra grade và mastery, chống trùng submission",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
@@ -1974,6 +1974,22 @@
             "schema": {
               "type": "string",
               "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1984,29 +2000,28 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "mastery": {
-                    "type": "string",
-                    "enum": [
-                      "new",
-                      "learning",
-                      "review_needed",
-                      "mastered"
-                    ]
-                  },
-                  "grade": {
-                    "type": "string",
-                    "enum": [
-                      "forgot",
-                      "uncertain",
-                      "mastered"
-                    ]
-                  },
                   "submissionId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "rating": {
+                    "type": "string",
+                    "enum": [
+                      "AGAIN",
+                      "HARD",
+                      "GOOD",
+                      "EASY"
+                    ]
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "required": [
-                  "mastery"
+                  "submissionId",
+                  "rating",
+                  "expectedRevision"
                 ],
                 "additionalProperties": false
               }
@@ -2015,59 +2030,17 @@
         },
         "responses": {
           "200": {
-            "description": "VocabularyProgress",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "VocabularyProgress"
+                  "$ref": "#/components/schemas/ReviewOutcome"
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2076,13 +2049,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/reviews/due": {
       "get": {
         "summary": "EP-39 • Lọc theo chủ, hạn tăng dần rồi ID",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "setId",
@@ -2112,79 +2090,144 @@
             "name": "mastery",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
             }
           },
           {
             "name": "dueStatus",
             "in": "query",
             "schema": {
-              "type": "string"
+              "enum": [
+                "overdue",
+                "due_today"
+              ]
             }
           },
           {
             "name": "tz",
             "in": "query",
             "schema": {
-              "type": "string"
+              "const": "Asia/Ho_Chi_Minh"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "ReviewQueueData",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "ReviewQueueData"
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "wordId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "setId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "word": {
+                            "type": "string"
+                          },
+                          "meaning": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "stage": {
+                            "type": "integer",
+                            "enum": [
+                              1,
+                              2,
+                              4,
+                              7,
+                              14,
+                              30
+                            ]
+                          },
+                          "nextReviewAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "wordId",
+                          "setId",
+                          "word",
+                          "meaning",
+                          "revision",
+                          "stage",
+                          "nextReviewAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "dueNow": {
+                          "type": "integer"
+                        },
+                        "overdue": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "dueNow",
+                        "overdue"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "summary"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2193,14 +2236,36 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/reviews/sessions": {
       "post": {
         "summary": "EP-40 • Chỉ từ của chủ, không nhận danh sách rỗng",
-        "x-status": "proposed",
-        "parameters": [],
+        "x-status": "implemented",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2208,8 +2273,9 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "title": {
-                    "type": "string"
+                  "submissionId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                   },
                   "mode": {
                     "type": "string",
@@ -2218,17 +2284,23 @@
                       "quiz"
                     ]
                   },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
                   "wordIds": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
                     "items": {
                       "type": "string",
                       "pattern": "^[1-9][0-9]{0,19}$"
                     },
-                    "minItems": 1,
                     "uniqueItems": true
                   }
                 },
                 "required": [
+                  "submissionId",
                   "mode",
                   "wordIds"
                 ],
@@ -2239,59 +2311,96 @@
         },
         "responses": {
           "201": {
-            "description": "ReviewPracticeSession",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "ReviewPracticeSession"
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "flashcard",
+                        "quiz"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "in_progress",
+                        "completed"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "wordId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "word": {
+                            "type": "string"
+                          },
+                          "meaning": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "wordId",
+                          "word",
+                          "meaning",
+                          "revision"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "outcomes": {
+                      "oneOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReviewOutcome"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "mode",
+                    "status",
+                    "items",
+                    "outcomes"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2300,13 +2409,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/reviews/{id}/complete": {
       "post": {
         "summary": "EP-41 • Đúng tập từ trong phiên ôn, trả kết quả cũ khi lặp",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
@@ -2315,6 +2429,22 @@
             "schema": {
               "type": "string",
               "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -2325,8 +2455,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "submissionId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
                   "items": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -2334,36 +2470,31 @@
                           "type": "string",
                           "pattern": "^[1-9][0-9]{0,19}$"
                         },
-                        "term": {
-                          "type": "string"
-                        },
-                        "grade": {
+                        "rating": {
                           "type": "string",
                           "enum": [
-                            "forgot",
-                            "uncertain",
-                            "mastered"
+                            "AGAIN",
+                            "HARD",
+                            "GOOD",
+                            "EASY"
                           ]
                         },
-                        "correct": {
-                          "type": "boolean"
+                        "expectedRevision": {
+                          "type": "integer",
+                          "minimum": 0
                         }
                       },
                       "required": [
                         "wordId",
-                        "term",
-                        "grade",
-                        "correct"
+                        "rating",
+                        "expectedRevision"
                       ],
                       "additionalProperties": false
-                    },
-                    "minItems": 1
-                  },
-                  "submissionId": {
-                    "type": "string"
+                    }
                   }
                 },
                 "required": [
+                  "submissionId",
                   "items"
                 ],
                 "additionalProperties": false
@@ -2373,59 +2504,38 @@
         },
         "responses": {
           "200": {
-            "description": "ReviewPracticeSession",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "ReviewPracticeSession"
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "outcomes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewOutcome"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "outcomes"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2434,77 +2544,99 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/progress": {
       "get": {
         "summary": "EP-42 • Tổng hợp theo tz, mẫu rỗng null",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
+          {
+            "name": "wordId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
           {
             "name": "tz",
             "in": "query",
             "schema": {
-              "type": "string"
+              "const": "Asia/Ho_Chi_Minh"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "ProgressAnalyticsData",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "ProgressAnalyticsData"
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "eventId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "outcome": {
+                            "$ref": "#/components/schemas/ReviewOutcome"
+                          }
+                        },
+                        "required": [
+                          "eventId",
+                          "outcome"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2513,13 +2645,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/sets/{id}/progress": {
       "get": {
         "summary": "EP-43 • Chỉ số riêng từng bộ, kiểm tra owner",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
@@ -2529,63 +2666,141 @@
               "type": "string",
               "pattern": "^[1-9][0-9]{0,19}$"
             }
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "const": "Asia/Ho_Chi_Minh"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "SetProgressReport | null",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "SetProgressReport | null"
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "wordId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "correct": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "incorrect": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "stage": {
+                            "oneOf": [
+                              {
+                                "type": "integer",
+                                "enum": [
+                                  1,
+                                  2,
+                                  4,
+                                  7,
+                                  14,
+                                  30
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "nextReviewAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "wordId",
+                          "revision",
+                          "correct",
+                          "incorrect",
+                          "stage",
+                          "nextReviewAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "totalWords": {
+                          "type": "integer"
+                        },
+                        "reviewedWords": {
+                          "type": "integer"
+                        },
+                        "dueNow": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "totalWords",
+                        "reviewedWords",
+                        "dueNow"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "summary"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
             "content": {
               "application/json": {
                 "schema": {
@@ -2594,7 +2809,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/questions/{id}": {
@@ -2797,7 +3017,7 @@
     "/reviews/sessions/{id}": {
       "get": {
         "summary": "EP-40 • Chỉ từ của chủ, không nhận danh sách rỗng",
-        "x-status": "proposed",
+        "x-status": "implemented",
         "parameters": [
           {
             "name": "id",
@@ -2811,13 +3031,127 @@
         ],
         "responses": {
           "200": {
-            "description": "ReviewPracticeSession",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "ReviewPracticeSession"
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "flashcard",
+                        "quiz"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "in_progress",
+                        "completed"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "wordId": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "word": {
+                            "type": "string"
+                          },
+                          "meaning": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "wordId",
+                          "word",
+                          "meaning",
+                          "revision"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "outcomes": {
+                      "oneOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReviewOutcome"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "mode",
+                    "status",
+                    "items",
+                    "outcomes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 validation, 401 session, 403 CSRF, 404 ownership, 409 stale or conflict, 500 internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/onboarding": {
+      "get": {
+        "x-status": "implemented",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current account onboarding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingRecord"
                 }
               }
             }
@@ -2833,27 +3167,7 @@
             }
           },
           "401": {
-            "description": "Login required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Absent or outside owner scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
+            "description": "Session required",
             "content": {
               "application/json": {
                 "schema": {
@@ -2869,6 +3183,106 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
+              }
+            }
+          }
+        },
+        "summary": "Resume onboarding"
+      },
+      "patch": {
+        "x-status": "implemented",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current account onboarding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Reload the latest profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save draft, complete or edit goals",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingPatch"
               }
             }
           }
@@ -2999,10 +3413,43 @@
             "minimum": 0
           },
           "learningGoal": {
-            "type": "null"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "examTrack": {
+                    "type": "string",
+                    "enum": [
+                      "toeic_lr",
+                      "toeic_sw",
+                      "toeic_4skills"
+                    ]
+                  },
+                  "targetScore": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 990
+                  },
+                  "dailyMinutes": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "examTrack",
+                  "targetScore",
+                  "dailyMinutes"
+                ],
+                "additionalProperties": false
+              }
+            ]
           },
           "onboardingComplete": {
-            "type": "null"
+            "type": "boolean"
           },
           "lastActivity": {
             "type": "null"
@@ -3124,6 +3571,267 @@
           "xp",
           "roadmapProgress",
           "availability"
+        ],
+        "additionalProperties": false
+      },
+      "LearningPreferences": {
+        "type": "object",
+        "properties": {
+          "examTrack": {
+            "type": "string",
+            "enum": [
+              "toeic_lr",
+              "toeic_sw",
+              "toeic_4skills"
+            ]
+          },
+          "targetScore": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 990
+          },
+          "isCustomTarget": {
+            "type": "boolean"
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "noExamDate": {
+            "type": "boolean"
+          },
+          "purposes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "graduation",
+                "job_search",
+                "promotion",
+                "study_abroad",
+                "self_improvement"
+              ]
+            }
+          },
+          "proficiency": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "unknown",
+              "has_score"
+            ]
+          },
+          "currentScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 10,
+            "maximum": 990
+          },
+          "dailyMinutes": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 180
+          },
+          "studyFrequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "5_days",
+              "3_days",
+              "weekend"
+            ]
+          },
+          "preferredTopics": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "Công sở & Cuộc họp",
+                "Kinh doanh & Tài chính",
+                "Du lịch & Giao thông",
+                "Tuyển dụng & Nhân sự",
+                "Công nghệ & Sản xuất",
+                "Giao tiếp hằng ngày"
+              ]
+            }
+          },
+          "preferredActivities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "flashcard",
+                "quiz",
+                "reading",
+                "listening",
+                "shadowing",
+                "toeic-practice",
+                "review"
+              ]
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "OnboardingPatch": {
+        "type": "object",
+        "properties": {
+          "currentStep": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/LearningPreferences"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "expectedUpdatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Partial update. Pass the last updatedAt (including null) for optimistic locking. On 409 reload before retrying. SW scores limited to 400."
+      },
+      "OnboardingRecord": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "completed"
+            ]
+          },
+          "currentStep": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "completedSteps": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/LearningPreferences"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "persistenceMode": {
+            "type": "string",
+            "enum": [
+              "server"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "currentStep",
+          "completedSteps",
+          "preferences",
+          "updatedAt",
+          "completedAt",
+          "persistenceMode"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewOutcome": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "AGAIN",
+              "HARD",
+              "GOOD",
+              "EASY"
+            ]
+          },
+          "stage": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              4,
+              7,
+              14,
+              30
+            ]
+          },
+          "anchorDay": {
+            "type": "integer"
+          },
+          "lastReviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextReviewAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "incorrect": {
+            "type": "integer"
+          },
+          "version": {
+            "const": "fixed-v1"
+          }
+        },
+        "required": [
+          "wordId",
+          "revision",
+          "rating",
+          "stage",
+          "anchorDay",
+          "lastReviewedAt",
+          "nextReviewAt",
+          "correct",
+          "incorrect",
+          "version"
         ],
         "additionalProperties": false
       }

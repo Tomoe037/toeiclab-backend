@@ -1,5 +1,15 @@
 # ToeicLab · Bàn giao FE-UI-02 ngày 18/12/2026
 
+## BE-REVIEW-02 · FE-UI-04A
+
+[EP-38–43](review-api-proposal.md) dùng lịch server. Mở proxy đúng route và bộ lọc, gửi cookie và CSRF. Giữ submissionId qua retry, tải lại khi 409. Không đồng thời chấm standalone và batch. Dùng revision từ danh sách tiến độ bộ hoặc hàng đợi. [Chuyển dữ liệu cũ](review-legacy.md) chờ duyệt.
+
+## BE-ONBOARDING-02 · Đã mở trên trial
+
+[GET và PATCH /api/personalized/onboarding](onboarding-proposal.md) qua HTTPS proxy. Sau login, F5 hoặc đổi thiết bị hãy GET lại, dùng persistenceMode server. PATCH gửi Origin, X-CSRF-Token, trường đã sửa và nên gửi expectedUpdatedAt bằng updatedAt lần đọc gần nhất, kể cả null. FE-UI-03 hiện chưa gửi trường này. Nếu nhận 409, giữ chỉnh sửa trên UI, tải lại hồ sơ và yêu cầu xác nhận trước khi gửi lại. Không tự ghi đè. Sau thành công đọc lại overview. availability.onboarding luôn true khi đọc được, onboardingComplete là boolean, learningGoal chỉ có khi hoàn tất.
+
+Kiểm thử scripts/database/verify-trial.cjs --proxy đã xác nhận 84 kiểm tra HTTP trực tiếp, thêm 9 qua HTTPS gồm GET hồ sơ, PATCH 409, PATCH 200 và kiểm tra mục tiêu trên overview. Kiểm tra lưu bền bằng restart tiến trình Nest thử riêng cổng 3103. Không dùng trình duyệt tự động.
+
 Bổ sung cho [danh mục API](api-contract.md) tại 88a33c2 và working tree có Auth, database và media chưa commit. [EP-01](dashboard-api-proposal.md) đã có trên Nest 3102. Xem [phân loại dữ liệu](dashboard-data-gap.md). Chưa xác nhận production readiness cho luồng nào dưới đây.
 
 ## API và bằng chứng

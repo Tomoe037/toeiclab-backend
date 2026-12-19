@@ -39,7 +39,7 @@ export class SessionRepository {
         'SELECT p.word_id FROM review_schedules r ' +
           'JOIN vocabulary_progress p ON p.id = r.progress_id ' +
           'JOIN vocabulary_words w ON w.id = p.word_id ' +
-          'WHERE w.set_id = ? AND r.status = ? AND r.due_at <= CURRENT_TIMESTAMP ' +
+          'WHERE w.set_id = ? AND r.status = ? AND r.due_at <= UTC_TIMESTAMP() ' +
           'GROUP BY p.word_id ORDER BY MIN(r.due_at), p.word_id',
         [setId, 'pending'],
       );

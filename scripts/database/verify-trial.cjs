@@ -34,6 +34,12 @@ async function call(who, method, path, expected, body, base = backend) {
     signal: AbortSignal.timeout(20000),
   });
   step += ' got ' + res.status;
+  if (Array.isArray(expected)) {
+    assert(expected.includes(res.status));
+    await res.body?.cancel();
+    checks++;
+    return res.status;
+  }
   assert.equal(res.status, expected);
   checks++;
   if (expected >= 400 || expected === 204) {
@@ -215,7 +221,7 @@ async function main() {
       w.id,
     );
     await sql(
-      'INSERT INTO review_schedules(progress_id,review_day,due_at) VALUES (?,1,NOW()),(?,2,NOW()),(?,4,NOW()+INTERVAL 1 DAY)',
+      "INSERT INTO review_schedules(progress_id,review_day,due_at,status) VALUES (?,1,UTC_TIMESTAMP(),'pending'),(?,2,UTC_TIMESTAMP(),'completed'),(?,4,UTC_TIMESTAMP()+INTERVAL 1 DAY,'skipped')",
       progress.insertId,
       progress.insertId,
       progress.insertId,
@@ -245,10 +251,127 @@ async function main() {
       session.insertId,
       a.id,
     );
+    await require('./verify-review.cjs')({
+      a,
+      b,
+      call,
+      sql,
+      list,
+      path,
+      random,
+      stop,
+      start,
+      probe,
+    });
     for (const item of list)
       await call(a, 'DELETE', '/api/personalized/words/' + item.id, 204);
     await call(a, 'DELETE', path, 204);
     assert.deepEqual(await call(a, 'GET', overview, 200), empty);
+    const profile = '/api/personalized/onboarding';
+    const patch = (body, status = 200) =>
+      call(a, 'PATCH', profile, status, body);
+    const get = () => call(a, 'GET', profile, 200);
+    const blank = await get();
+    assert.equal(blank.status, 'not_started');
+    assert.equal(blank.updatedAt, null);
+    assert(
+      empty.availability.onboarding &&
+        !empty.onboardingComplete &&
+        !empty.availability.goal,
+    );
+    await call({}, 'GET', profile, 401);
+    await call({ ...a, csrf: random() }, 'PATCH', profile, 403, {
+      currentStep: 1,
+    });
+    await call(a, 'GET', profile + '?userId=1', 400);
+    await patch({ userId: b.id, currentStep: 1 }, 400);
+    await patch({ complete: true }, 400);
+    await sql(
+      "UPDATE users SET preferences=JSON_OBJECT('other',JSON_OBJECT('enabled',1)) WHERE id=?",
+      a.id,
+    );
+    const steps = [
+      { examTrack: 'toeic_4skills' },
+      {
+        targetScore: 700,
+        noExamDate: true,
+        examDate: null,
+        purposes: ['graduation'],
+      },
+      { proficiency: 'unknown', currentScore: null },
+      { dailyMinutes: 30, studyFrequency: 'daily' },
+      {
+        preferredTopics: ['Công sở & Cuộc họp'],
+        preferredActivities: ['quiz'],
+      },
+    ];
+    for (const [index, preferences] of steps.entries()) {
+      const draft = await patch({ preferences, currentStep: index + 2 });
+      assert.equal(draft.currentStep, index + 2);
+      assert.equal(draft.status, 'in_progress');
+      assert.deepEqual(await get(), draft);
+    }
+    const completion = {
+      complete: true,
+      preferences: Object.assign({}, ...steps),
+    };
+    const done = await patch(completion);
+    assert.equal(done.status, 'completed');
+    assert.deepEqual(done.completedSteps, [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(await patch(completion), done);
+    await Promise.all([
+      patch({ preferences: { dailyMinutes: 45 } }),
+      patch({ preferences: { targetScore: 750 } }),
+    ]);
+    const merged = await get();
+    assert.equal(merged.preferences.dailyMinutes, 45);
+    assert.equal(merged.preferences.targetScore, 750);
+    await patch(completion, 409);
+    await patch({ currentStep: 6, preferences: { dailyMinutes: 30 } }, 409);
+    await patch(
+      { expectedUpdatedAt: done.updatedAt, preferences: { targetScore: 760 } },
+      409,
+    );
+    const race = await Promise.all(
+      [800, 850].map((targetScore) =>
+        patch(
+          { expectedUpdatedAt: merged.updatedAt, preferences: { targetScore } },
+          [200, 409],
+        ),
+      ),
+    );
+    assert.deepEqual(race.sort(), [200, 409]);
+    const saved = await get();
+    assert.equal(saved.completedAt, done.completedAt);
+    assert.deepEqual(await call(b, 'GET', profile, 200), blank);
+    assert.deepEqual(await call(b, 'GET', overview, 200), empty);
+    const summary = await call(a, 'GET', overview, 200);
+    assert(summary.availability.goal && summary.onboardingComplete);
+    assert.deepEqual(summary.learningGoal, {
+      examTrack: 'toeic_4skills',
+      dailyMinutes: 45,
+      targetScore: saved.preferences.targetScore,
+    });
+    assert(
+      summary.streak === null &&
+        summary.xp === null &&
+        summary.dailyMinutes === null,
+    );
+    const [stored] = await sql(
+      'SELECT preferences FROM users WHERE id=?',
+      a.id,
+    );
+    assert.equal(stored.preferences.other.enabled, 1);
+    assert.deepEqual(stored.preferences.onboardingV1, saved);
+    await stop();
+    await start();
+    assert.deepEqual(
+      await call(a, 'GET', profile, 200, undefined, probe),
+      saved,
+    );
+    console.log(
+      'PASS onboarding steps, duplicate, stale, concurrency, JSON, restart, isolation and dashboard',
+    );
     await sql(
       'UPDATE users SET session_expires_at=NOW()-INTERVAL 1 DAY WHERE id=?',
       b.id,
@@ -260,6 +383,19 @@ async function main() {
     if (process.argv.includes('--proxy')) {
       await call(a, 'POST', auth + 'login', 200, a.login, origin);
       await call(a, 'GET', auth + 'me', 200, undefined, origin);
+      assert.deepEqual(
+        await call(a, 'GET', profile, 200, undefined, origin),
+        saved,
+      );
+      await call(a, 'PATCH', profile, 409, completion, origin);
+      await call(
+        a,
+        'PATCH',
+        profile,
+        200,
+        { preferences: { targetScore: 875 } },
+        origin,
+      );
       const temp = await call(a, 'POST', sets, 201, { title: 'proxy' }, origin);
       const viaProxy = await call(
         a,
@@ -270,6 +406,7 @@ async function main() {
         origin,
       );
       assert.equal(viaProxy.timezone, 'UTC');
+      assert.equal(viaProxy.learningGoal.targetScore, 875);
       assert.equal(viaProxy.setCount, 1);
       assert.equal(viaProxy.dueNow, null);
       await call(a, 'DELETE', sets + '/' + temp.id, 204, undefined, origin);
@@ -298,7 +435,7 @@ main().catch((e) => {
     'FAIL',
     step,
     e.code || e.name,
-    e.stack?.match(/verify-trial\.cjs:\d+/)?.[0],
+    e.stack?.match(/verify-review\.cjs:\d+/)?.[0] ?? e.stack?.match(/verify-trial\.cjs:\d+/)?.[0],
   );
   process.exitCode = 1;
 });

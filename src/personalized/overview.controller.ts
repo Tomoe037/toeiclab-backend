@@ -9,6 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { OnboardingRepository } from './onboarding/onboarding.repository';
+import { onboardingSummary } from './onboarding/onboarding';
 import { SessionGuard } from '../auth/auth.guards';
 import type { AuthRequest } from '../auth/auth.service';
 import { activityTypes, type ActivityType } from './sessions/session.types';
@@ -40,14 +42,17 @@ type Active = {
 
 @Injectable()
 export class OverviewRepository {
-  constructor(private readonly db: DataSource) {}
+  constructor(
+    private readonly db: DataSource,
+    private readonly profiles: OnboardingRepository,
+  ) {}
   read(userId: string) {
     return this.db.transaction('REPEATABLE READ', async (manager) => {
       const [counts] = await manager.query<Summary[]>(
         `
         SELECT COUNT(DISTINCT s.id) sets, COUNT(DISTINCT w.id) words,
           COUNT(r.id) schedules,
-          COUNT(DISTINCT CASE WHEN r.status='pending' AND r.due_at <= CURRENT_TIMESTAMP THEN w.id END) due
+          COUNT(DISTINCT CASE WHEN r.status='pending' AND r.due_at <= UTC_TIMESTAMP() THEN w.id END) due
         FROM vocabulary_sets s LEFT JOIN vocabulary_words w ON w.set_id=s.id
         LEFT JOIN vocabulary_progress p ON p.word_id=w.id
         LEFT JOIN review_schedules r ON r.progress_id=p.id
@@ -72,7 +77,10 @@ export class OverviewRepository {
         LIMIT 1`,
         [userId, userId, [...activityTypes]],
       );
-      return { counts, active: active ?? null };
+      const profile = onboardingSummary(
+        await this.profiles.read(userId, manager),
+      );
+      return { counts, active: active ?? null, profile };
     });
   }
 }
@@ -88,7 +96,7 @@ export class OverviewController {
     @Query() query: Record<string, unknown>,
   ) {
     const timezone = overviewTimezone(query);
-    const { counts, active } = await this.repository.read(req.userId);
+    const { counts, active, profile } = await this.repository.read(req.userId);
     const reviews = Number(counts.schedules) > 0;
     return {
       timezone,
@@ -98,8 +106,8 @@ export class OverviewController {
       continueLearning: active,
       activeSessionId: active?.sessionId ?? null,
       dueNow: reviews ? Number(counts.due) : null,
-      learningGoal: null,
-      onboardingComplete: null,
+      learningGoal: profile.learningGoal,
+      onboardingComplete: profile.onboardingComplete,
       lastActivity: null,
       streak: null,
       longestStreak: null,
@@ -116,8 +124,7 @@ export class OverviewController {
         library: true,
         sessions: true,
         reviews,
-        goal: false,
-        onboarding: false,
+        ...profile.availability,
         lastActivity: false,
         streaks: false,
         duration: false,

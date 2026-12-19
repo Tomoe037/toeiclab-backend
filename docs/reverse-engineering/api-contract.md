@@ -1,9 +1,15 @@
 # ToeicLab • Contract tích hợp • bản chờ duyệt
 
+[BE-ONBOARDING-02](onboarding-proposal.md) đã kích hoạt. Hồ sơ học tập thuộc tài khoản đang đăng nhập.
+
+Chi tiết [EP-38–43](review-api-proposal.md) ưu tiên cho lịch ôn.
+
 Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features/personalized/types/index.ts và docs/personalized-api-contract.json v1.0.0, bổ sung biến thể từ Markdown. Cột cuối ưu tiên hơn DTO FE khi gọi BE hiện tại. “Có” chỉ xác nhận route. “Đề xuất” chưa gọi được. [OpenAPI](openapi-proposal.json) mô tả chi tiết lát cắt ưu tiên. Không phát sinh Swagger runtime.
 
 |ID|BE|Method và path|Body FE và query|Response FE mong muốn|Quyết định tích hợp hoặc tiêu chí test|
 |---|---|---|---|---|---|
+|ONB-01|Có|GET /onboarding|—|OnboardingRecord|SessionGuard, không nhận query|
+|ONB-02|Có|PATCH /onboarding|OnboardingPatch|OnboardingRecord|Origin + CSRF, expectedUpdatedAt tùy chọn, đọc lại khi 409|
 |EP-01|Có|GET /overview|?tz|DashboardOverview|[DTO, availability và lỗi](dashboard-api-proposal.md), chỉ phiên hợp lệ, hồ sơ qua /api/auth/me|
 |EP-02|Đề xuất|GET /standard-tracks|—|{ tracks: StandardTrack[]; completedLessonIds: string[] }|Đọc danh mục có bản quyền và completion của tôi|
 |EP-03|Đề xuất|POST /standard-tracks/lessons/:lessonId/toggle|—|string[]|Toggle chỉ lesson hợp lệ, chống lặp bằng request key|
@@ -41,15 +47,15 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |EP-35|Đề xuất|GET /attempts/:id|—|PracticeAttemptDetailData|Chỉ lưu nháp khi còn giờ và chưa submit|
 |EP-36|Đề xuất|POST /attempts/:id/submit|SubmitAttemptPayload|PracticeAttempt|Server chấm lại, submit lặp không cộng đôi|
 |EP-37|Đề xuất|GET /attempts/:id/results|—|PracticeAttempt hoặc null|Chỉ trả kết quả đã nộp, chưa nộp 409|
-|EP-38|Đề xuất|PATCH /words/:id/progress|{ mastery: MasteryLevel; grade?: RecallGrade; submissionId?: string }|VocabularyProgress|Kiểm tra grade và mastery, chống trùng submission|
-|EP-39|Đề xuất|GET /reviews/due|?setId, topic, part, mastery, dueStatus, tz|ReviewQueueData|Lọc theo chủ, hạn tăng dần rồi ID|
-|EP-40|Đề xuất|POST /reviews/sessions|{ title?: string; mode: 'flashcard' hoặc 'quiz'; wordIds: string[] }|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
-|EP-41|Đề xuất|POST /reviews/:id/complete|{ items: CompleteReviewWordResult[]; submissionId?: string }|ReviewPracticeSession|Đúng tập từ trong phiên ôn, trả kết quả cũ khi lặp|
-|EP-42|Đề xuất|GET /progress|?tz|ProgressAnalyticsData|Tổng hợp theo tz, mẫu rỗng null|
-|EP-43|Đề xuất|GET /sets/:id/progress|—|SetProgressReport hoặc null|Chỉ số riêng từng bộ, kiểm tra owner|
+|EP-38|Có|PATCH /words/:id/progress|{ rating, expectedRevision, submissionId }|VocabularyProgress|Server tính lịch, 409 nếu revision cũ|
+|EP-39|Có|GET /reviews/due|?setId, topic, part, mastery, dueStatus, tz|ReviewQueueData|Lọc theo chủ, hạn tăng dần rồi ID|
+|EP-40|Có|POST /reviews/sessions|{ title?: string; mode: 'flashcard' hoặc 'quiz'; wordIds: string[]; submissionId: string }|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
+|EP-41|Có|POST /reviews/:id/complete|{ items: ReviewRating[]; submissionId: string }|ReviewPracticeSession|Đúng tập từ trong phiên ôn, trả kết quả cũ khi lặp|
+|EP-42|Có|GET /progress|?wordId,limit,cursor,tz|ReviewHistory|Tổng hợp theo tz, mẫu rỗng null|
+|EP-43|Có|GET /sets/:id/progress|—|SetProgressReport hoặc null|Chỉ số riêng từng bộ, kiểm tra owner|
 |EP-33|Đề xuất|GET /questions/:id|—|PracticeQuestionPublic|Ẩn đáp án và giải thích khi đang thi|
 |EP-35|Đề xuất|PATCH /attempts/:id/progress|{answers?:Record<string,string>,flaggedQuestionIds?:string[],currentQuestionIndex?:number,durationSeconds?:number}|PracticeAttempt|Chỉ lưu nháp khi còn giờ và chưa submit|
-|EP-40|Đề xuất|GET /reviews/sessions/:id|—|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
+|EP-40|Có|GET /reviews/sessions/:id|—|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
 
 ## Wire format và tương thích
 

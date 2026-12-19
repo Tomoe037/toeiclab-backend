@@ -29,6 +29,8 @@
 
 ## Phiên học và lộ trình
 
+- Lịch ôn API do backend tính bằng fixed-v1 theo ngày Asia/Ho_Chi_Minh, hạn lưu UTC. EP-38 và EP-41 dùng chung transaction. Giữ một lịch pending mỗi progress, kiểm tra revision, replay cùng submissionId và payload trước khi kiểm tra revision. Không tự nhập lịch local hoặc cộng điểm từ việc sinh học liệu.
+
 - Lọc Part thiếu căn cứ hoặc không phù hợp trước khi xếp hạng và phân bổ, kể cả trong `custom`. Tính lại proposal từ dữ liệu phía server. Phân bổ nguyên nhóm câu và giữ tổng số phút hoạt động trong `dailyMinutes`.
 - Khi thiếu dữ liệu lịch sử đủ tin cậy hoặc chưa chốt cách đánh giá theo Part, dùng độ phù hợp từ vựng để xếp hạng và trả `usedHistory: false`. Lịch ôn đến hạn vẫn dùng để chọn từ ôn. Chỉ áp dụng trọng số 60/30/10 sau khi có cả dữ liệu lẫn tiêu chí đã thống nhất.
 - Loại lộ trình tiêu chuẩn/cá nhân hóa độc lập với chế độ `smart`/`custom` của phiên. BE03 tạo phiên cho lộ trình cá nhân hóa, lưu cấu hình trong `learning_sessions.settings` và lưu các từ của phiên cùng transaction. Sinh học liệu thuộc giai đoạn riêng.

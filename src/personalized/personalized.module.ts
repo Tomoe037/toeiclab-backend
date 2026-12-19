@@ -19,6 +19,12 @@ import { MediaRepository } from './media/media.repository';
 import { MediaService } from './media/media.service';
 import { MockTtsProvider, TTS_PROVIDER } from './media/tts.provider';
 import { PersonalizedController } from './personalized.controller';
+import { ReviewService } from './review/review.service';
+import { ReviewController } from './review/review.controller';
+import { ReviewReads } from './review/review.reads';
+import { OnboardingController } from './onboarding/onboarding.controller';
+import { OnboardingRepository } from './onboarding/onboarding.repository';
+import { OnboardingService } from './onboarding/onboarding.service';
 import { OverviewController, OverviewRepository } from './overview.controller';
 import { LearningPlanEngine } from './sessions/learning-plan.engine';
 import { SessionController } from './sessions/session.controller';
@@ -53,6 +59,8 @@ import { VocabularyRepository } from './vocabulary.repository';
     ]),
   ],
   controllers: [
+    ReviewController,
+    OnboardingController,
     OverviewController,
     PersonalizedController,
     SessionController,
@@ -60,6 +68,10 @@ import { VocabularyRepository } from './vocabulary.repository';
     MediaController,
   ],
   providers: [
+    ReviewService,
+    ReviewReads,
+    OnboardingRepository,
+    OnboardingService,
     OverviewRepository,
     DevUserGuard,
     VocabularyService,
