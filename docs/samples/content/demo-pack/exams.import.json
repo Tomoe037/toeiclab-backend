@@ -1,0 +1,1191 @@
+{
+  "items": [
+    {
+      "collection": "toeiclab-demo",
+      "id": "demo-reading-01",
+      "title": "Demo Reading Practice 01 (Part 5-7)",
+      "source": "manual",
+      "difficulty": "intermediate",
+      "version": 1,
+      "provenance": "ToeicLab demo pack (self-authored, official=false, not an official TOEIC test and not copied from ETS or any publisher)",
+      "groups": [
+        {
+          "id": "d5-articles",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq001",
+              "topic": "articles",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Ms. Tran is ___ accountant at our Hanoi branch.",
+              "options": [
+                "a",
+                "an",
+                "the",
+                "some"
+              ],
+              "key": "B",
+              "explanation": "Accountant bắt đầu bằng âm nguyên âm /ə/ nên dùng “an”."
+            },
+            {
+              "id": "dq002",
+              "topic": "articles",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "We stayed at ___ hotel near the airport that you recommended.",
+              "options": [
+                "a",
+                "an",
+                "the",
+                "any"
+              ],
+              "key": "C",
+              "explanation": "Khách sạn đã được xác định bằng mệnh đề “that you recommended” nên dùng “the”."
+            },
+            {
+              "id": "dq003",
+              "topic": "articles",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The company hired ___ European consultant to review its budget.",
+              "options": [
+                "a",
+                "an",
+                "the",
+                "these"
+              ],
+              "key": "A",
+              "explanation": "“European” bắt đầu bằng âm /j/ (phụ âm) nên dùng “a”."
+            },
+            {
+              "id": "dq004",
+              "topic": "articles",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "___ information in the brochure is updated every month.",
+              "options": [
+                "A",
+                "An",
+                "The",
+                "Many"
+              ],
+              "key": "C",
+              "explanation": "Information là danh từ không đếm được và đã xác định (in the brochure) nên dùng “The”; A/An/Many không phù hợp."
+            }
+          ]
+        },
+        {
+          "id": "d5-quantifiers",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq005",
+              "topic": "quantifiers",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Only ___ tickets remain for Friday’s concert.",
+              "options": [
+                "a few",
+                "a little",
+                "much",
+                "every"
+              ],
+              "key": "A",
+              "explanation": "Tickets là danh từ đếm được số nhiều → a few."
+            },
+            {
+              "id": "dq006",
+              "topic": "quantifiers",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "We have too ___ work to finish before the deadline.",
+              "options": [
+                "many",
+                "much",
+                "few",
+                "several"
+              ],
+              "key": "B",
+              "explanation": "Work là danh từ không đếm được → much."
+            },
+            {
+              "id": "dq007",
+              "topic": "quantifiers",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Almost ___ employee received the new security badge.",
+              "options": [
+                "all",
+                "every",
+                "most",
+                "many"
+              ],
+              "key": "B",
+              "explanation": "Sau từ cần danh từ số ít “employee”: every. All/most/many đi với danh từ số nhiều."
+            },
+            {
+              "id": "dq008",
+              "topic": "quantifiers",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Please let me know if you have ___ questions about the contract.",
+              "options": [
+                "any",
+                "much",
+                "a little",
+                "another"
+              ],
+              "key": "A",
+              "explanation": "Trong mệnh đề if, với danh từ đếm được số nhiều dùng any."
+            }
+          ]
+        },
+        {
+          "id": "d5-modals",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq009",
+              "topic": "modal-verbs",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Visitors ___ wear a badge at all times while inside the facility.",
+              "options": [
+                "must",
+                "might",
+                "would",
+                "could"
+              ],
+              "key": "A",
+              "explanation": "Quy định bắt buộc → must."
+            },
+            {
+              "id": "dq010",
+              "topic": "modal-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "You ___ submit the form today; the deadline is next Friday.",
+              "options": [
+                "needn’t",
+                "mustn’t",
+                "can’t",
+                "wouldn’t"
+              ],
+              "key": "A",
+              "explanation": "Hạn chót còn xa nên “không cần” nộp hôm nay: needn’t. Mustn’t nghĩa là cấm."
+            },
+            {
+              "id": "dq011",
+              "topic": "modal-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "If the shipment is late, we ___ cancel the order.",
+              "options": [
+                "might",
+                "did",
+                "are",
+                "has"
+              ],
+              "key": "A",
+              "explanation": "Sau chỗ trống là động từ nguyên mẫu; chỉ modal might (có thể) phù hợp."
+            },
+            {
+              "id": "dq012",
+              "topic": "modal-verbs",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "The team ___ have finished earlier if the software had not crashed.",
+              "options": [
+                "could",
+                "can",
+                "will",
+                "must"
+              ],
+              "key": "A",
+              "explanation": "Cấu trúc “could have + V3” diễn tả điều đã có thể xảy ra trong quá khứ; mệnh đề if dùng past perfect."
+            }
+          ]
+        },
+        {
+          "id": "d5-reporting",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq013",
+              "topic": "reported-speech",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "She asked me whether I ___ the invoice the day before.",
+              "options": [
+                "had sent",
+                "will send",
+                "send",
+                "am sending"
+              ],
+              "key": "A",
+              "explanation": "Câu tường thuật với “the day before” → lùi thì về past perfect: had sent."
+            },
+            {
+              "id": "dq014",
+              "topic": "reported-speech",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Mr. Park told the staff ___ the meeting had been rescheduled.",
+              "options": [
+                "that",
+                "what",
+                "to",
+                "for"
+              ],
+              "key": "A",
+              "explanation": "Sau told + người dùng that để dẫn mệnh đề."
+            },
+            {
+              "id": "dq015",
+              "topic": "causative-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "We had the technician ___ the printer yesterday.",
+              "options": [
+                "repair",
+                "repaired",
+                "repairing",
+                "to repair"
+              ],
+              "key": "A",
+              "explanation": "have + người + V nguyên mẫu."
+            },
+            {
+              "id": "dq016",
+              "topic": "causative-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Ms. Gomez had her office ___ last weekend.",
+              "options": [
+                "painted",
+                "paint",
+                "painting",
+                "to paint"
+              ],
+              "key": "A",
+              "explanation": "have + vật + V3: văn phòng được người khác sơn."
+            }
+          ]
+        },
+        {
+          "id": "d5-subjunctive-conj",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq017",
+              "topic": "subjunctive",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "The director insisted that every employee ___ the safety training.",
+              "options": [
+                "complete",
+                "completes",
+                "completed",
+                "will complete"
+              ],
+              "key": "A",
+              "explanation": "Sau insist that dùng động từ nguyên mẫu (thức giả định)."
+            },
+            {
+              "id": "dq018",
+              "topic": "subjunctive",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "It is essential that the contract ___ signed before the end of the month.",
+              "options": [
+                "be",
+                "is",
+                "was",
+                "will be"
+              ],
+              "key": "A",
+              "explanation": "Sau It is essential that dùng be (thức giả định)."
+            },
+            {
+              "id": "dq019",
+              "topic": "conjunctive-adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Sales rose sharply in March; ___, profits stayed flat.",
+              "options": [
+                "however",
+                "because",
+                "although",
+                "so that"
+              ],
+              "key": "A",
+              "explanation": "Hai vế tương phản và có dấu chấm phẩy → trạng từ liên kết however."
+            },
+            {
+              "id": "dq020",
+              "topic": "conjunctive-adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The shipment was delayed. ___, we offered customers a discount.",
+              "options": [
+                "Therefore",
+                "Despite",
+                "Unless",
+                "Whereas"
+              ],
+              "key": "A",
+              "explanation": "Vế sau là kết quả của vế trước → Therefore."
+            },
+            {
+              "id": "dq021",
+              "topic": "conjunctive-adverbs",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "The software is easy to install. ___, it includes free technical support.",
+              "options": [
+                "Moreover",
+                "Otherwise",
+                "Instead",
+                "Nevertheless"
+              ],
+              "key": "A",
+              "explanation": "Bổ sung thông tin tích cực → Moreover."
+            }
+          ]
+        },
+        {
+          "id": "d5-clauses-parallel",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq022",
+              "topic": "noun-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Please tell us ___ the package should be delivered.",
+              "options": [
+                "where",
+                "which",
+                "there",
+                "that"
+              ],
+              "key": "A",
+              "explanation": "Mệnh đề danh từ hỏi địa điểm → where."
+            },
+            {
+              "id": "dq023",
+              "topic": "noun-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The committee has not decided ___ to hire an external auditor.",
+              "options": [
+                "whether",
+                "that",
+                "what",
+                "which"
+              ],
+              "key": "A",
+              "explanation": "whether + to V mang nghĩa “có … hay không”."
+            },
+            {
+              "id": "dq024",
+              "topic": "parallel-structure",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The new role involves managing a team, setting budgets, and ___ reports.",
+              "options": [
+                "reviewing",
+                "review",
+                "to review",
+                "reviewed"
+              ],
+              "key": "A",
+              "explanation": "Các mục trong danh sách đều là V-ing → reviewing."
+            },
+            {
+              "id": "dq025",
+              "topic": "parallel-structure",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Applicants should be punctual, reliable, and ___.",
+              "options": [
+                "motivated",
+                "motivate",
+                "motivation",
+                "motivating"
+              ],
+              "key": "A",
+              "explanation": "Ba tính từ song song: punctual, reliable, motivated."
+            },
+            {
+              "id": "dq026",
+              "topic": "parallel-structure",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "The seminar teaches both how to write proposals and ___ to present them.",
+              "options": [
+                "how",
+                "what",
+                "why",
+                "whether"
+              ],
+              "key": "A",
+              "explanation": "Cặp both … and phải song song: how to write … and how to present."
+            }
+          ]
+        },
+        {
+          "id": "d5-phrasal-core",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq027",
+              "topic": "phrasal-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The board decided to ___ the launch until next quarter.",
+              "options": [
+                "put off",
+                "put on",
+                "put in",
+                "put up"
+              ],
+              "key": "A",
+              "explanation": "put off = hoãn lại."
+            },
+            {
+              "id": "dq028",
+              "topic": "phrasal-verbs",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Please ___ the form carefully before signing it.",
+              "options": [
+                "look over",
+                "look after",
+                "look for",
+                "look up"
+              ],
+              "key": "A",
+              "explanation": "look over = xem kỹ, rà soát."
+            },
+            {
+              "id": "dq029",
+              "topic": "phrasal-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "We had to ___ the meeting because the speaker was ill.",
+              "options": [
+                "call off",
+                "call on",
+                "call up",
+                "call for"
+              ],
+              "key": "A",
+              "explanation": "call off = hủy bỏ."
+            },
+            {
+              "id": "dq030",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "The ___ of the new software saved the team ten hours a week.",
+              "options": [
+                "implementation",
+                "implement",
+                "implemented",
+                "implementing"
+              ],
+              "key": "A",
+              "explanation": "Sau The cần danh từ: implementation (việc triển khai)."
+            },
+            {
+              "id": "dq031",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Mr. Lopez handled the complaint ___.",
+              "options": [
+                "professionally",
+                "professional",
+                "profession",
+                "professionalize"
+              ],
+              "key": "A",
+              "explanation": "Bổ nghĩa cho động từ handled cần trạng từ: professionally."
+            }
+          ]
+        },
+        {
+          "id": "d5-core-mix",
+          "part": 5,
+          "questions": [
+            {
+              "id": "dq032",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "The new policy takes effect ___ January 1.",
+              "options": [
+                "on",
+                "in",
+                "at",
+                "by"
+              ],
+              "key": "A",
+              "explanation": "Ngày cụ thể dùng giới từ on."
+            },
+            {
+              "id": "dq033",
+              "topic": "tenses",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "By the time the new office opens, we ___ all the equipment.",
+              "options": [
+                "will have installed",
+                "install",
+                "installed",
+                "had installing"
+              ],
+              "key": "A",
+              "explanation": "Hành động hoàn tất trước một mốc tương lai → future perfect: will have installed."
+            },
+            {
+              "id": "dq034",
+              "topic": "passive-voice",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "All invoices ___ by the finance department before payment.",
+              "options": [
+                "are checked",
+                "check",
+                "checking",
+                "have check"
+              ],
+              "key": "A",
+              "explanation": "Hóa đơn là đối tượng bị tác động → bị động: are checked."
+            },
+            {
+              "id": "dq035",
+              "topic": "conditionals",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "If the supplier ___ on time, we would meet the deadline.",
+              "options": [
+                "delivered",
+                "delivers",
+                "will deliver",
+                "delivering"
+              ],
+              "key": "A",
+              "explanation": "Câu điều kiện loại 2 (would meet) → mệnh đề if dùng quá khứ đơn."
+            },
+            {
+              "id": "dq036",
+              "topic": "relative-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The candidate ___ résumé impressed us has been invited back.",
+              "options": [
+                "whose",
+                "who",
+                "whom",
+                "which"
+              ],
+              "key": "A",
+              "explanation": "Sở hữu cho người (résumé của ứng viên) → whose."
+            },
+            {
+              "id": "dq037",
+              "topic": "comparisons",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "This year’s results were ___ than we expected.",
+              "options": [
+                "better",
+                "good",
+                "best",
+                "well"
+              ],
+              "key": "A",
+              "explanation": "So sánh hơn với than → better."
+            }
+          ]
+        },
+        {
+          "id": "d6-delivery",
+          "part": 6,
+          "passages": [
+            {
+              "format": "email",
+              "text": "Subject: Update to the delivery schedule\n\nDear Ms. Alvarez,\n\nThank you for your order. We are writing to [1] you that your office chairs will ship on March 12, two days later than planned. The delay is [2] a shortage of metal parts at our supplier. [3], we will refund the shipping fee. Please contact us [4] you have any questions.\n\nCustomer Care Team"
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq038",
+              "topic": "infinitives",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[1]",
+              "options": [
+                "inform",
+                "information",
+                "informing",
+                "informed"
+              ],
+              "key": "A",
+              "explanation": "Sau “to” dùng động từ nguyên mẫu: to inform you."
+            },
+            {
+              "id": "dq039",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[2]",
+              "options": [
+                "due to",
+                "because",
+                "owing",
+                "although"
+              ],
+              "key": "A",
+              "explanation": "“is due to + danh từ” (do). Because/although không đi với cụm danh từ ở vị trí này."
+            },
+            {
+              "id": "dq040",
+              "topic": "conjunctive-adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[3]",
+              "options": [
+                "For this reason",
+                "In contrast",
+                "Even though",
+                "Whether"
+              ],
+              "key": "A",
+              "explanation": "Việc hoàn phí là hệ quả của sự chậm trễ → For this reason."
+            },
+            {
+              "id": "dq041",
+              "topic": "conditionals",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[4]",
+              "options": [
+                "if",
+                "unless",
+                "during",
+                "despite"
+              ],
+              "key": "A",
+              "explanation": "Liên từ điều kiện cho mệnh đề “you have any questions”: if."
+            }
+          ]
+        },
+        {
+          "id": "d6-closure",
+          "part": 6,
+          "passages": [
+            {
+              "format": "notice",
+              "text": "NOTICE TO ALL STAFF\n\nThe fourth-floor kitchen [1] for renovation from April 3 to April 14. During this period, employees [2] use the kitchen on the second floor. Please bring [3] own cups and plates, as disposable items will not be provided. The renovation is expected to [4] completed on schedule."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq042",
+              "topic": "passive-voice",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[1]",
+              "options": [
+                "will be closed",
+                "closes",
+                "has closed",
+                "closing"
+              ],
+              "key": "A",
+              "explanation": "Bếp là đối tượng bị đóng và việc diễn ra trong tương lai → will be closed."
+            },
+            {
+              "id": "dq043",
+              "topic": "modal-verbs",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[2]",
+              "options": [
+                "may",
+                "are",
+                "to",
+                "have"
+              ],
+              "key": "A",
+              "explanation": "Cần modal + động từ nguyên mẫu: may use."
+            },
+            {
+              "id": "dq044",
+              "topic": "pronouns",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[3]",
+              "options": [
+                "their",
+                "them",
+                "they",
+                "theirs"
+              ],
+              "key": "A",
+              "explanation": "Tính từ sở hữu đứng trước danh từ own: their own."
+            },
+            {
+              "id": "dq045",
+              "topic": "passive-voice",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[4]",
+              "options": [
+                "be",
+                "been",
+                "being",
+                "have"
+              ],
+              "key": "A",
+              "explanation": "Cấu trúc bị động “be expected to be completed”: sau to dùng be + V3."
+            }
+          ]
+        },
+        {
+          "id": "d6-plant",
+          "part": 6,
+          "passages": [
+            {
+              "format": "article",
+              "text": "Greenfield Foods Opens Second Plant\n\nGreenfield Foods, [1] was founded in 2009 as a small family bakery, opened its second plant in Cebu on Monday. The new facility is [2] than the original one and will employ nearly 300 workers. Company president Linh Do said the plant will help the firm cut costs, shorten delivery times, and [3] its product range. Production will begin [4] three weeks."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq046",
+              "topic": "relative-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[1]",
+              "options": [
+                "which",
+                "who",
+                "whom",
+                "whose"
+              ],
+              "key": "A",
+              "explanation": "Thay cho “Greenfield Foods” (công ty, vật) làm chủ ngữ → which."
+            },
+            {
+              "id": "dq047",
+              "topic": "comparisons",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[2]",
+              "options": [
+                "larger",
+                "large",
+                "largest",
+                "more large"
+              ],
+              "key": "A",
+              "explanation": "So sánh hơn của tính từ ngắn: larger than."
+            },
+            {
+              "id": "dq048",
+              "topic": "parallel-structure",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[3]",
+              "options": [
+                "expand",
+                "expanding",
+                "expanded",
+                "expansion"
+              ],
+              "key": "A",
+              "explanation": "Song song với cut, shorten (động từ nguyên mẫu sau help): expand."
+            },
+            {
+              "id": "dq049",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[4]",
+              "options": [
+                "in",
+                "at",
+                "on",
+                "by"
+              ],
+              "key": "A",
+              "explanation": "“in + khoảng thời gian” = sau bao lâu: in three weeks."
+            }
+          ]
+        },
+        {
+          "id": "d6-renewal",
+          "part": 6,
+          "passages": [
+            {
+              "format": "message",
+              "text": "Message to subscribers\n\nYour annual subscription to PlanRight will [1] on June 30. To keep your account active, you can renew online in just two minutes. [2], customers who renew before June 15 will receive a 15 percent discount. If you do not wish to renew, please sign in and [3] off automatic billing in your account settings. We hope you will [4] with us for another year."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq050",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[1]",
+              "options": [
+                "expire",
+                "expiry",
+                "expiration",
+                "expiring"
+              ],
+              "key": "A",
+              "explanation": "Sau will cần động từ nguyên mẫu: expire (hết hạn)."
+            },
+            {
+              "id": "dq051",
+              "topic": "conjunctive-adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[2]",
+              "options": [
+                "In addition",
+                "Otherwise",
+                "Nevertheless",
+                "Unless"
+              ],
+              "key": "A",
+              "explanation": "Bổ sung ưu đãi cho thông tin trước → In addition."
+            },
+            {
+              "id": "dq052",
+              "topic": "phrasal-verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[3]",
+              "options": [
+                "turn",
+                "take",
+                "put",
+                "set"
+              ],
+              "key": "A",
+              "explanation": "turn off = tắt (tính năng thanh toán tự động)."
+            },
+            {
+              "id": "dq053",
+              "topic": "verbs",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[4]",
+              "options": [
+                "stay",
+                "stays",
+                "staying",
+                "stayed"
+              ],
+              "key": "A",
+              "explanation": "Sau will cần động từ nguyên mẫu: stay with us."
+            }
+          ]
+        },
+        {
+          "id": "d7-flex-email",
+          "part": 7,
+          "passages": [
+            {
+              "format": "email",
+              "text": "To: All Employees\nFrom: Hana Kim, Human Resources\nSubject: Flexible work pilot\n\nStarting May 6, the company will begin a three-month pilot program that allows employees to work from home up to two days a week. Employees must agree on their remote days with their supervisors at least one week in advance. Team meetings will still be held in person on Tuesdays. Staff who wish to take part should complete the online application by April 26. A short survey will be sent in August to gather feedback before a final decision is made."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq054",
+              "topic": "office",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "Why was the e-mail sent?",
+              "options": [
+                "To announce a staff promotion",
+                "To introduce a trial work arrangement",
+                "To cancel team meetings",
+                "To request survey answers"
+              ],
+              "key": "B",
+              "explanation": "Thư giới thiệu chương trình thử nghiệm làm việc tại nhà ba tháng."
+            },
+            {
+              "id": "dq055",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "What must employees do before working from home?",
+              "options": [
+                "Obtain agreement from their supervisors",
+                "Submit a medical form",
+                "Attend a training session",
+                "Pay a registration fee"
+              ],
+              "key": "A",
+              "explanation": "Nhân viên phải thống nhất ngày làm việc từ xa với cấp trên trước ít nhất một tuần."
+            },
+            {
+              "id": "dq056",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "When will the company collect opinions about the pilot?",
+              "options": [
+                "In April",
+                "In May",
+                "In August",
+                "On Tuesdays"
+              ],
+              "key": "C",
+              "explanation": "Thư cho biết một khảo sát ngắn sẽ được gửi vào tháng 8 (“in August”)."
+            },
+            {
+              "id": "dq057",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "By what date should employees apply?",
+              "options": [
+                "May 6",
+                "April 26",
+                "August 1",
+                "One week after the pilot"
+              ],
+              "key": "B",
+              "explanation": "Đơn trực tuyến phải hoàn tất trước 26/4."
+            }
+          ]
+        },
+        {
+          "id": "d7-catering-ad",
+          "part": 7,
+          "passages": [
+            {
+              "format": "advertisement",
+              "text": "HARBOR KITCHEN CATERING\nPlanning a company lunch, wedding, or graduation party? Our chefs prepare fresh meals for groups of 10 to 200 guests.\n• Lunch boxes — $12 per person\n• Buffet — $20 per person (minimum 30 guests)\n• Dessert table — $4 per person (add-on)\nOrders must be placed at least 5 days in advance. Delivery is free within 10 kilometers of our downtown kitchen; a $25 fee applies beyond that distance. Mention code HK10 when ordering to receive 10 percent off your first event."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq058",
+              "topic": "dining",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "What is being advertised?",
+              "options": [
+                "A food service for events",
+                "A restaurant opening",
+                "A cooking class",
+                "A delivery app"
+              ],
+              "key": "A",
+              "explanation": "Quảng cáo dịch vụ nấu ăn cho các sự kiện nhóm."
+            },
+            {
+              "id": "dq059",
+              "topic": "dining",
+              "kind": "calculation",
+              "difficulty": "medium",
+              "prompt": "How much would a buffet for 40 guests cost before any discount?",
+              "options": [
+                "$480",
+                "$800",
+                "$960",
+                "$1,200"
+              ],
+              "key": "B",
+              "explanation": "40 khách × $20 = $800 (đạt mức tối thiểu 30 khách)."
+            },
+            {
+              "id": "dq060",
+              "topic": "dining",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What is true about delivery?",
+              "options": [
+                "It is free for nearby locations",
+                "It is not available on weekends",
+                "It requires 200 guests",
+                "It costs $25 for every order"
+              ],
+              "key": "A",
+              "explanation": "Giao hàng miễn phí trong bán kính 10 km; xa hơn mới tính $25."
+            },
+            {
+              "id": "dq061",
+              "topic": "dining",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "How can a customer get a discount?",
+              "options": [
+                "By ordering desserts",
+                "By using a code",
+                "By ordering lunch boxes",
+                "By paying in advance"
+              ],
+              "key": "B",
+              "explanation": "Nhập mã HK10 khi đặt hàng để được giảm 10%."
+            }
+          ]
+        },
+        {
+          "id": "d7-shuttle",
+          "part": 7,
+          "passages": [
+            {
+              "format": "email",
+              "text": "From: Samuel Ortiz\nTo: Skyline Shuttle\nSubject: Booking question\n\nI will land at Terminal 2 at 3:40 P.M. on Friday, and I need to reach the Grand Plaza Hotel. I will have two large suitcases. I have a meeting at 6:30 P.M. at the hotel, so I would like to arrive no later than 5:30. Please let me know which shuttle I should take."
+            },
+            {
+              "format": "schedule",
+              "text": "SKYLINE SHUTTLE — Terminal 2 to Downtown (Friday)\nDeparture | Type | Arrival at Grand Plaza Hotel\n3:30 P.M. | Express | 4:15 P.M.\n4:15 P.M. | Express | 5:00 P.M.\n4:45 P.M. | Local, 3 stops | 5:45 P.M.\n5:30 P.M. | Express | 6:15 P.M.\nLuggage: two bags per passenger are free; extra bags $5 each."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq062",
+              "topic": "travel",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "Why is Mr. Ortiz writing?",
+              "options": [
+                "To ask which shuttle to take",
+                "To cancel a booking",
+                "To complain about fees",
+                "To change hotels"
+              ],
+              "key": "A",
+              "explanation": "Cuối thư ông hỏi nên đi chuyến xe nào."
+            },
+            {
+              "id": "dq063",
+              "topic": "travel",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "Which shuttle should Mr. Ortiz most likely take?",
+              "options": [
+                "The 3:30 P.M. shuttle",
+                "The 4:15 P.M. shuttle",
+                "The 4:45 P.M. shuttle",
+                "The 5:30 P.M. shuttle"
+              ],
+              "key": "B",
+              "explanation": "Ông hạ cánh lúc 3:40 nên không kịp chuyến 3:30; chuyến 4:15 đến lúc 5:00 (trước 5:30), còn chuyến 4:45 đến 5:45 là quá muộn."
+            },
+            {
+              "id": "dq064",
+              "topic": "travel",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "What is indicated about Mr. Ortiz’s luggage?",
+              "options": [
+                "It will be free of charge",
+                "It must be shipped earlier",
+                "It is too large",
+                "It costs $5 per bag"
+              ],
+              "key": "A",
+              "explanation": "Ông có hai vali và mỗi hành khách được mang hai kiện miễn phí."
+            }
+          ]
+        },
+        {
+          "id": "d7-bike-share",
+          "part": 7,
+          "passages": [
+            {
+              "format": "article",
+              "text": "Riverside Launches Bike Share\nRiverside’s new bike-share program starts Monday with 150 bicycles at 20 stations. Riders can pay $2 per 30-minute trip or buy a monthly pass for $18, which includes unlimited 45-minute trips. Program manager Leo Hart said stations were placed near bus stops and the train station to help commuters. A mobile app shows which stations have bikes available. Students and seniors receive a 25 percent discount on monthly passes with proof of age or enrollment."
+            },
+            {
+              "format": "email",
+              "text": "From: Mei Chen\nTo: Riverside Bike Share\nSubject: Monthly pass\n\nI am a university student and plan to ride from the train station to campus twice a day, about 20 minutes each way. I would like to sign up for a monthly pass. Do I need to bring anything to prove I am a student?"
+            },
+            {
+              "format": "form",
+              "text": "MONTHLY PASS APPLICATION\nName: ______\nPass type: ( ) Standard ($18)  ( ) Student/Senior (discounted)\nProof of eligibility: attach a student ID or a government-issued ID showing date of birth.\nSubmit at any station kiosk or at the Riverside Transit Office, 12 Harbor Street. Passes are activated within 24 hours."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dq065",
+              "topic": "community",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "What is the purpose of the article?",
+              "options": [
+                "To announce a new service",
+                "To criticize bus fares",
+                "To advertise a university",
+                "To describe a train schedule"
+              ],
+              "key": "A",
+              "explanation": "Bài báo thông báo chương trình xe đạp công cộng mới."
+            },
+            {
+              "id": "dq066",
+              "topic": "community",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "How much will Ms. Chen most likely pay for a monthly pass?",
+              "options": [
+                "$2.00",
+                "$13.50",
+                "$18.00",
+                "$24.00"
+              ],
+              "key": "B",
+              "explanation": "Sinh viên được giảm 25%: $18 × 0,75 = $13,50."
+            },
+            {
+              "id": "dq067",
+              "topic": "community",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "What does Ms. Chen need to submit with her application?",
+              "options": [
+                "A student ID",
+                "A bus ticket",
+                "A mobile app receipt",
+                "A letter from her employer"
+              ],
+              "key": "A",
+              "explanation": "Mẫu đơn yêu cầu đính kèm thẻ sinh viên hoặc giấy tờ tùy thân có ngày sinh; bà là sinh viên."
+            },
+            {
+              "id": "dq068",
+              "topic": "community",
+              "kind": "inference",
+              "difficulty": "hard",
+              "prompt": "What is suggested about Ms. Chen’s trips?",
+              "options": [
+                "They fit within the time allowed by the pass",
+                "They will each cost $2",
+                "They require a transfer",
+                "They start at campus"
+              ],
+              "key": "A",
+              "explanation": "Mỗi chuyến khoảng 20 phút, nằm trong giới hạn 45 phút của thẻ tháng."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

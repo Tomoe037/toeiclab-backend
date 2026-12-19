@@ -113,4 +113,39 @@ describe('admin content', () => {
       count: 2,
     });
   });
+
+  it('demo pack validates and meets the agreed volume', () => {
+    const dir = join(__dirname, '../../../docs/samples/content/demo-pack');
+    const load = (f: string) =>
+      (
+        JSON.parse(readFileSync(join(dir, f + '.import.json'), 'utf8')) as {
+          items: unknown[];
+        }
+      ).items;
+    const slugs = new Set<string>();
+    for (const t of ['grammar', 'exams', 'writing', 'speaking'] as const)
+      for (const it of load(t)) {
+        const v = validateContent(t, it);
+        expect(slugs.has(t + '/' + v.slug)).toBe(false);
+        slugs.add(t + '/' + v.slug);
+      }
+    expect(lessons.length + load('grammar').length).toBeGreaterThanOrEqual(25);
+    const exam = load('exams')[0] as {
+      groups: { part: number; questions: unknown[]; passages?: unknown[] }[];
+    };
+    const q = (p: number) =>
+      exam.groups
+        .filter((g) => g.part === p)
+        .reduce((n, g) => n + g.questions.length, 0);
+    expect(q(5)).toBeGreaterThanOrEqual(30);
+    expect(
+      exam.groups.filter((g) => g.part === 6).length,
+    ).toBeGreaterThanOrEqual(4);
+    expect(
+      exam.groups.filter((g) => g.part === 7).length,
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      exam.groups.some((g) => g.part === 7 && (g.passages?.length ?? 0) > 1),
+    ).toBe(true);
+  });
 });

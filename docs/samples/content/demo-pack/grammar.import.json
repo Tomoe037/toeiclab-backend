@@ -1,0 +1,514 @@
+{
+  "items": [
+    {
+      "topic": "articles",
+      "title": "Articles: a, an, the",
+      "titleVi": "Mạo từ: a, an, the",
+      "priority": true,
+      "summary": "Chọn mạo từ dựa trên danh từ đếm được hay không, đã xác định hay chưa, và âm đầu của từ.",
+      "theory": [
+        "a/an dùng với danh từ đếm được số ít chưa xác định; an đi trước âm nguyên âm (an hour, an MBA), a đi trước âm phụ âm (a university, a European plan).",
+        "the dùng khi người nghe biết rõ đối tượng: đã nhắc trước đó, duy nhất, hoặc được xác định bởi cụm/mệnh đề đi sau.",
+        "Danh từ không đếm được (information, equipment, advice) không dùng a/an; dùng the hoặc không mạo từ.",
+        "Không dùng mạo từ trước danh từ số nhiều nói chung (Employees need training) hay tên riêng thông thường."
+      ],
+      "formulas": [
+        "a/an + danh từ đếm được số ít (chưa xác định)",
+        "the + danh từ đã xác định (đếm được hoặc không)",
+        "Ø + danh từ số nhiều/không đếm được nói chung"
+      ],
+      "examples": [
+        {
+          "en": "She is an accountant at the Hanoi branch.",
+          "vi": "Cô ấy là kế toán tại chi nhánh Hà Nội."
+        },
+        {
+          "en": "We hired a European consultant last week.",
+          "vi": "Tuần trước chúng tôi thuê một chuyên gia người châu Âu."
+        },
+        {
+          "en": "The information in the brochure is updated monthly.",
+          "vi": "Thông tin trong tờ rơi được cập nhật hằng tháng."
+        },
+        {
+          "en": "Please send me the report that you mentioned.",
+          "vi": "Vui lòng gửi cho tôi bản báo cáo mà bạn đã nhắc tới."
+        }
+      ],
+      "mistakes": [
+        "Dùng a/an với danh từ không đếm được (an advice, a equipment).",
+        "Xác định a/an theo chữ cái thay vì theo âm (an university).",
+        "Quên the khi danh từ đã được xác định bằng mệnh đề đi sau."
+      ],
+      "tips": [
+        "Nhìn âm đọc, không nhìn chữ cái: an hour, a user.",
+        "Gặp danh từ không đếm được, loại ngay đáp án a/an.",
+        "Có of/mệnh đề quan hệ xác định sau danh từ thường cần the."
+      ],
+      "related": [
+        "nouns",
+        "adjectives",
+        "quantifiers"
+      ]
+    },
+    {
+      "topic": "quantifiers",
+      "title": "Quantifiers: many, much, few, little, every",
+      "titleVi": "Từ chỉ lượng",
+      "priority": false,
+      "summary": "Chọn từ chỉ lượng phù hợp với danh từ đếm được/không đếm được và số ít/số nhiều.",
+      "theory": [
+        "many, few, a few, several, fewer đi với danh từ đếm được số nhiều; much, little, a little, less đi với danh từ không đếm được.",
+        "every, each, either đi với danh từ đếm được số ít và động từ số ít; all, most, some đi được với cả hai (all + số nhiều/không đếm được).",
+        "a few / a little mang nghĩa tích cực (có một ít); few / little mang nghĩa phủ định (hầu như không).",
+        "any dùng trong câu phủ định, nghi vấn và mệnh đề if; some dùng trong câu khẳng định hoặc lời mời/đề nghị."
+      ],
+      "formulas": [
+        "many/few/several + N đếm được số nhiều",
+        "much/little + N không đếm được",
+        "every/each + N số ít + V số ít"
+      ],
+      "examples": [
+        {
+          "en": "Only a few tickets remain for Friday.",
+          "vi": "Chỉ còn một vài vé cho thứ Sáu."
+        },
+        {
+          "en": "We have too much work before the deadline.",
+          "vi": "Chúng tôi có quá nhiều việc trước hạn chót."
+        },
+        {
+          "en": "Almost every employee received a new badge.",
+          "vi": "Gần như mọi nhân viên đều nhận thẻ mới."
+        },
+        {
+          "en": "Let me know if you have any questions.",
+          "vi": "Hãy báo cho tôi nếu bạn có câu hỏi nào."
+        }
+      ],
+      "mistakes": [
+        "Much + danh từ đếm được (much questions).",
+        "Every + danh từ số nhiều (every employees).",
+        "Nhầm few với a few làm đổi nghĩa câu."
+      ],
+      "tips": [
+        "Nhìn danh từ đứng sau để chọn từ chỉ lượng.",
+        "Sau every/each luôn là danh từ số ít.",
+        "Thấy if/not/? thì ưu tiên any."
+      ],
+      "related": [
+        "nouns",
+        "adjectives",
+        "articles"
+      ]
+    },
+    {
+      "topic": "modal-verbs",
+      "title": "Modal verbs: must, may, should, can",
+      "titleVi": "Động từ khuyết thiếu",
+      "priority": true,
+      "summary": "Modal + động từ nguyên mẫu, diễn đạt nghĩa vụ, khả năng, lời khuyên và dự đoán.",
+      "theory": [
+        "Modal (can, could, may, might, must, should, will, would) đứng trước động từ nguyên mẫu không to và không chia theo ngôi.",
+        "must/have to: bắt buộc; mustn’t: cấm; needn’t/don’t have to: không cần thiết — đây là cặp hay bị đánh lừa.",
+        "should/ought to: lời khuyên; may/might/could: khả năng; can/could/may: xin phép hoặc khả năng.",
+        "Modal + have + V3 nói về quá khứ: should have (lẽ ra nên), must have (chắc hẳn đã), could have (đã có thể)."
+      ],
+      "formulas": [
+        "modal + V nguyên mẫu",
+        "modal + have + V3 (quá khứ)",
+        "must (bắt buộc) ≠ mustn’t (cấm) ≠ needn’t (không cần)"
+      ],
+      "examples": [
+        {
+          "en": "Visitors must wear a badge at all times.",
+          "vi": "Khách phải đeo thẻ mọi lúc."
+        },
+        {
+          "en": "You needn’t submit the form today; the deadline is next Friday.",
+          "vi": "Bạn không cần nộp mẫu hôm nay; hạn là thứ Sáu tới."
+        },
+        {
+          "en": "The shipment might arrive late because of the storm.",
+          "vi": "Lô hàng có thể đến muộn do cơn bão."
+        },
+        {
+          "en": "We should have booked the room earlier.",
+          "vi": "Lẽ ra chúng ta nên đặt phòng sớm hơn."
+        }
+      ],
+      "mistakes": [
+        "Thêm to sau modal (must to go).",
+        "Chia modal theo ngôi (she musts).",
+        "Nhầm mustn’t với needn’t."
+      ],
+      "tips": [
+        "Thấy deadline còn xa, “không cần” → needn’t.",
+        "Biển báo/quy định an toàn thường dùng must/must not.",
+        "Sau modal luôn là động từ nguyên mẫu."
+      ],
+      "related": [
+        "tenses",
+        "conditionals",
+        "verbs"
+      ]
+    },
+    {
+      "topic": "reported-speech",
+      "title": "Reported speech",
+      "titleVi": "Câu tường thuật",
+      "priority": false,
+      "summary": "Thuật lại lời người khác: lùi thì, đổi đại từ và trạng ngữ thời gian.",
+      "theory": [
+        "Động từ tường thuật ở quá khứ (said, told, asked) thì động từ trong mệnh đề tường thuật thường lùi một thì: will→would, am/is→was, present perfect/past→past perfect.",
+        "say + that; tell + người + that; ask + whether/if (câu hỏi Yes/No) hoặc từ để hỏi + trật tự câu khẳng định.",
+        "Trạng ngữ đổi theo ngữ cảnh: tomorrow→the next day, yesterday→the day before, now→then.",
+        "Không dùng đảo ngữ trong mệnh đề tường thuật câu hỏi: She asked where I worked (không phải where did I work)."
+      ],
+      "formulas": [
+        "S + said (that) + S + V (lùi thì)",
+        "S + told + O + (that) …",
+        "S + asked + (whether/if | wh-word) + S + V"
+      ],
+      "examples": [
+        {
+          "en": "She said that the report would be ready by Monday.",
+          "vi": "Cô ấy nói rằng báo cáo sẽ xong trước thứ Hai."
+        },
+        {
+          "en": "Mr. Park told the staff that the meeting had been rescheduled.",
+          "vi": "Ông Park nói với nhân viên rằng cuộc họp đã được dời lịch."
+        },
+        {
+          "en": "She asked me whether I had sent the invoice the day before.",
+          "vi": "Cô ấy hỏi tôi đã gửi hóa đơn hôm trước chưa."
+        },
+        {
+          "en": "He asked where the printer was.",
+          "vi": "Anh ấy hỏi máy in ở đâu."
+        }
+      ],
+      "mistakes": [
+        "Giữ nguyên thì hiện tại sau said khi nói về sự việc đã xong.",
+        "Dùng say + người (say me).",
+        "Dùng đảo ngữ trong câu hỏi gián tiếp."
+      ],
+      "tips": [
+        "Thấy the day before/the next day → câu tường thuật lùi thì.",
+        "told luôn có tân ngữ người; said thì không.",
+        "Câu hỏi gián tiếp: trật tự khẳng định."
+      ],
+      "related": [
+        "tenses",
+        "noun-clauses",
+        "verbs"
+      ]
+    },
+    {
+      "topic": "causative-verbs",
+      "title": "Causative: have, get, make, let",
+      "titleVi": "Thể sai khiến",
+      "priority": false,
+      "summary": "Diễn đạt “nhờ/để ai làm gì” hoặc “để việc gì được làm”.",
+      "theory": [
+        "have + người + V nguyên mẫu: nhờ ai làm; have + vật + V3: nhờ làm (do người khác).",
+        "get + người + to V; get + vật + V3: tương tự have nhưng thân mật hơn.",
+        "make + người + V nguyên mẫu: bắt buộc; let + người + V nguyên mẫu: cho phép.",
+        "Khi chủ thể thực hiện hành động không được nói tới, dùng V3 (Our office was painted → We had our office painted)."
+      ],
+      "formulas": [
+        "have + O(người) + V",
+        "have/get + O(vật) + V3",
+        "get + O(người) + to V"
+      ],
+      "examples": [
+        {
+          "en": "We had the technician repair the printer yesterday.",
+          "vi": "Hôm qua chúng tôi nhờ kỹ thuật viên sửa máy in."
+        },
+        {
+          "en": "Ms. Gomez had her office painted last weekend.",
+          "vi": "Cô Gomez cho sơn lại văn phòng vào cuối tuần trước."
+        },
+        {
+          "en": "The manager got the team to finish early.",
+          "vi": "Quản lý khiến cả nhóm hoàn thành sớm."
+        },
+        {
+          "en": "The policy lets employees work from home.",
+          "vi": "Chính sách cho phép nhân viên làm việc tại nhà."
+        }
+      ],
+      "mistakes": [
+        "Dùng to V sau have/make/let.",
+        "Dùng V nguyên mẫu cho vật (had the car repair).",
+        "Nhầm get + to V với get + V3."
+      ],
+      "tips": [
+        "Có tân ngữ là vật cần được làm → V3.",
+        "have/make/let + người + V (không to).",
+        "get + người luôn có to."
+      ],
+      "related": [
+        "verbs",
+        "passive-voice",
+        "infinitives"
+      ]
+    },
+    {
+      "topic": "subjunctive",
+      "title": "Subjunctive after suggest, insist, essential",
+      "titleVi": "Thức giả định",
+      "priority": false,
+      "summary": "Sau các động từ/tính từ đề xuất, yêu cầu, dùng động từ nguyên mẫu (không chia).",
+      "theory": [
+        "Động từ: suggest, recommend, insist, require, request, demand, propose; tính từ: essential, important, vital, necessary, critical.",
+        "Mẫu: suggest/require … that + S + (should) + V nguyên mẫu; với be dùng be (không dùng is/was).",
+        "Động từ không chia theo ngôi và thì dù chủ ngữ là he/she/it.",
+        "Dạng bị động: that the contract be signed."
+      ],
+      "formulas": [
+        "V(đề xuất/yêu cầu) + that + S + V nguyên mẫu",
+        "It is essential/important that + S + V nguyên mẫu",
+        "…that + S + be + V3 (bị động)"
+      ],
+      "examples": [
+        {
+          "en": "The director insisted that every employee complete the training.",
+          "vi": "Giám đốc yêu cầu mọi nhân viên phải hoàn thành khóa đào tạo."
+        },
+        {
+          "en": "It is essential that the contract be signed by Friday.",
+          "vi": "Hợp đồng bắt buộc phải được ký trước thứ Sáu."
+        },
+        {
+          "en": "We recommend that she attend the briefing.",
+          "vi": "Chúng tôi đề nghị cô ấy tham dự buổi họp."
+        },
+        {
+          "en": "The rules require that visitors register at the desk.",
+          "vi": "Quy định yêu cầu khách đăng ký tại quầy."
+        }
+      ],
+      "mistakes": [
+        "Chia -s cho chủ ngữ ngôi thứ ba (that he completes).",
+        "Dùng is/was thay vì be.",
+        "Dùng will sau that trong cấu trúc này."
+      ],
+      "tips": [
+        "Thấy insist/require/essential + that → chọn động từ nguyên mẫu.",
+        "be/complete/attend không đổi dạng.",
+        "Loại ngay đáp án có -s hoặc -ed."
+      ],
+      "related": [
+        "verbs",
+        "noun-clauses",
+        "conditionals"
+      ]
+    },
+    {
+      "topic": "conjunctive-adverbs",
+      "title": "Conjunctive adverbs: however, therefore, moreover",
+      "titleVi": "Trạng từ liên kết",
+      "priority": true,
+      "summary": "Nối hai câu/mệnh đề với quan hệ tương phản, kết quả, bổ sung; thường sau dấu chấm phẩy hoặc dấu chấm.",
+      "theory": [
+        "Tương phản: however, nevertheless, on the other hand, in contrast.",
+        "Kết quả: therefore, consequently, as a result, thus, for this reason.",
+        "Bổ sung: moreover, furthermore, in addition, besides.",
+        "Trạng từ liên kết không nối hai mệnh đề bằng dấu phẩy đơn; dùng sau dấu chấm/chấm phẩy và có dấu phẩy sau nó."
+      ],
+      "formulas": [
+        "Mệnh đề 1. However, mệnh đề 2.",
+        "Mệnh đề 1; therefore, mệnh đề 2.",
+        "Mệnh đề 1. Moreover, mệnh đề 2."
+      ],
+      "examples": [
+        {
+          "en": "Sales rose in March; however, profits stayed flat.",
+          "vi": "Doanh số tăng trong tháng 3; tuy nhiên, lợi nhuận không đổi."
+        },
+        {
+          "en": "The shipment was delayed. Therefore, we offered a discount.",
+          "vi": "Lô hàng bị trễ. Vì vậy, chúng tôi giảm giá."
+        },
+        {
+          "en": "The software is easy to install. Moreover, it includes free support.",
+          "vi": "Phần mềm dễ cài đặt. Hơn nữa, có hỗ trợ miễn phí."
+        },
+        {
+          "en": "The fee is high; nevertheless, many clients renew.",
+          "vi": "Phí cao; dù vậy, nhiều khách vẫn gia hạn."
+        }
+      ],
+      "mistakes": [
+        "Dùng although/because (liên từ) ở vị trí cần trạng từ liên kết.",
+        "Nối hai mệnh đề độc lập chỉ bằng dấu phẩy.",
+        "Chọn sai quan hệ nghĩa (tương phản thay vì kết quả)."
+      ],
+      "tips": [
+        "Xác định quan hệ nghĩa của hai câu trước khi chọn từ.",
+        "Có dấu chấm/chấm phẩy ngay trước chỗ trống → trạng từ liên kết.",
+        "although/despite/unless là liên từ/giới từ, không phải trạng từ liên kết."
+      ],
+      "related": [
+        "conjunctions",
+        "adverbs",
+        "parallel-structure"
+      ]
+    },
+    {
+      "topic": "noun-clauses",
+      "title": "Noun clauses: that, whether, wh-words",
+      "titleVi": "Mệnh đề danh từ",
+      "priority": false,
+      "summary": "Mệnh đề đóng vai trò danh từ (chủ ngữ, tân ngữ, bổ ngữ) bắt đầu bằng that, whether/if, từ để hỏi.",
+      "theory": [
+        "that + mệnh đề: tân ngữ sau think, say, believe (thường có thể bỏ that).",
+        "whether (or not) / if: diễn đạt “liệu”; chỉ whether đi được với to V và sau giới từ (whether to hire).",
+        "wh-word (what, where, when, why, how) + S + V (trật tự câu khẳng định, không đảo).",
+        "Mệnh đề danh từ làm chủ ngữ chia động từ số ít: What he said was clear."
+      ],
+      "formulas": [
+        "S + V + that/whether/wh- + S + V",
+        "whether + to V",
+        "Giới từ + wh-/whether + S + V"
+      ],
+      "examples": [
+        {
+          "en": "Please tell us where the package should be delivered.",
+          "vi": "Vui lòng cho chúng tôi biết nên giao gói hàng ở đâu."
+        },
+        {
+          "en": "The committee has not decided whether to hire an auditor.",
+          "vi": "Ủy ban chưa quyết định có thuê kiểm toán viên hay không."
+        },
+        {
+          "en": "I believe that the plan will work.",
+          "vi": "Tôi tin rằng kế hoạch sẽ hiệu quả."
+        },
+        {
+          "en": "What the client wants is a faster delivery.",
+          "vi": "Điều khách hàng muốn là giao hàng nhanh hơn."
+        }
+      ],
+      "mistakes": [
+        "Đảo trợ động từ trong mệnh đề (where should the package be delivered).",
+        "Dùng that sau giới từ hoặc với to V (decide that to hire).",
+        "Dùng what khi đã có danh từ để thay (the thing what)."
+      ],
+      "tips": [
+        "Thấy to V ngay sau chỗ trống và nghĩa “liệu” → whether.",
+        "Sau wh-word là S + V, không đảo.",
+        "that không đi với or not."
+      ],
+      "related": [
+        "conjunctions",
+        "reported-speech",
+        "relative-clauses"
+      ]
+    },
+    {
+      "topic": "parallel-structure",
+      "title": "Parallel structure",
+      "titleVi": "Cấu trúc song song",
+      "priority": true,
+      "summary": "Các thành phần được nối bằng and/or/but hay trong danh sách phải cùng dạng ngữ pháp.",
+      "theory": [
+        "Danh sách: các mục phải cùng loại (V-ing, to V, danh từ hay tính từ).",
+        "Cặp liên từ: both … and, either … or, neither … nor, not only … but also; hai vế phải song song.",
+        "Khi động từ chung to ở đầu danh sách, các mục sau giữ nguyên dạng (to cut, (to) shorten, and (to) expand).",
+        "Dấu hiệu: and/or ngay trước chỗ trống, đối chiếu với các mục đứng trước."
+      ],
+      "formulas": [
+        "V-ing, V-ing, and V-ing",
+        "to V, V, and V",
+        "both A and B (A, B cùng dạng)"
+      ],
+      "examples": [
+        {
+          "en": "The role involves managing a team, setting budgets, and reviewing reports.",
+          "vi": "Vai trò bao gồm quản lý nhóm, lập ngân sách và rà soát báo cáo."
+        },
+        {
+          "en": "Applicants should be punctual, reliable, and motivated.",
+          "vi": "Ứng viên nên đúng giờ, đáng tin cậy và có động lực."
+        },
+        {
+          "en": "The seminar teaches how to write proposals and how to present them.",
+          "vi": "Hội thảo dạy cách viết đề xuất và cách trình bày chúng."
+        },
+        {
+          "en": "The plan will cut costs, shorten delivery times, and expand the range.",
+          "vi": "Kế hoạch sẽ cắt giảm chi phí, rút ngắn thời gian giao hàng và mở rộng danh mục."
+        }
+      ],
+      "mistakes": [
+        "Trộn V-ing với to V hoặc danh từ trong cùng danh sách.",
+        "Dùng both … or / either … and.",
+        "Không đối chiếu với mục đầu tiên của danh sách."
+      ],
+      "tips": [
+        "Luôn nhìn các mục đứng trước and để chọn dạng từ.",
+        "both … and, either … or, neither … nor: ghép đúng cặp.",
+        "Đáp án sai thường cùng gốc từ nhưng khác dạng."
+      ],
+      "related": [
+        "word-forms",
+        "gerunds",
+        "infinitives"
+      ]
+    },
+    {
+      "topic": "phrasal-verbs",
+      "title": "Phrasal verbs in business English",
+      "titleVi": "Cụm động từ",
+      "priority": false,
+      "summary": "Động từ + giới từ/trạng từ tạo nghĩa riêng, thường gặp trong email và thông báo công việc.",
+      "theory": [
+        "put off = hoãn; call off = hủy; carry out = thực hiện; look over = xem xét kỹ; fill out = điền (biểu mẫu); set up = thiết lập; turn down = từ chối; follow up = theo dõi tiếp.",
+        "Tách được: put the launch off / put off the launch; nếu tân ngữ là đại từ thì bắt buộc tách (put it off).",
+        "Không tách được: look after the files, run into a problem.",
+        "Dạng bị động và danh từ hóa thường gặp: The event was called off; a follow-up call."
+      ],
+      "formulas": [
+        "V + particle + O / V + O + particle",
+        "V + pronoun + particle (bắt buộc tách)",
+        "Phrasal verb khác nghĩa với V đơn"
+      ],
+      "examples": [
+        {
+          "en": "The board decided to put off the launch until next quarter.",
+          "vi": "Hội đồng quyết định hoãn việc ra mắt đến quý sau."
+        },
+        {
+          "en": "Please look over the form carefully before signing it.",
+          "vi": "Vui lòng xem kỹ biểu mẫu trước khi ký."
+        },
+        {
+          "en": "We had to call off the meeting because the speaker was ill.",
+          "vi": "Chúng tôi phải hủy cuộc họp vì diễn giả bị ốm."
+        },
+        {
+          "en": "She turned down the offer after the interview.",
+          "vi": "Cô ấy từ chối lời mời sau buổi phỏng vấn."
+        }
+      ],
+      "mistakes": [
+        "Dùng sai giới từ (call on thay vì call off).",
+        "Không tách đại từ (put off it).",
+        "Dịch từng từ thay vì học theo nghĩa cả cụm."
+      ],
+      "tips": [
+        "Đọc cả câu để đoán nghĩa cụm rồi mới chọn giới từ.",
+        "Ghi nhớ theo cặp thường gặp: put off/call off/carry out/follow up.",
+        "Loại các đáp án chia cùng động từ nhưng đổi particle."
+      ],
+      "related": [
+        "verbs",
+        "prepositions",
+        "word-forms"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "id": "demo-speaking-picture-01",
+      "type": "describe-picture",
+      "etsQuestion": "Q3-4",
+      "title": "Describe a picture: nhà hàng",
+      "instructions": "Chuẩn bị 45 giây, mô tả bức tranh trong 30 giây.",
+      "prepSeconds": 45,
+      "readSeconds": 0,
+      "responseSeconds": 30,
+      "difficulty": "medium",
+      "picture": {
+        "description": "Một đầu bếp đứng sau quầy bếp mở đang trộn salad; hai khách ngồi ở quầy, thực đơn đặt trước mặt họ."
+      },
+      "tips": [
+        "Nêu bối cảnh trước, rồi hành động chính, rồi chi tiết phụ."
+      ],
+      "sample": {
+        "text": "This picture was taken in a restaurant. A chef is standing behind the counter and mixing a salad. Two customers are sitting at the counter, and there are menus in front of them.",
+        "notes": "Cấu trúc: địa điểm, hành động chính, chi tiết nền."
+      }
+    },
+    {
+      "id": "demo-speaking-info-01",
+      "type": "respond-information",
+      "etsQuestion": "Q8-10",
+      "title": "Respond using information: lịch tập huấn",
+      "instructions": "Đọc thông tin 45 giây. Chuẩn bị 3 giây, trả lời trong 15 giây.",
+      "prepSeconds": 3,
+      "readSeconds": 45,
+      "responseSeconds": 15,
+      "difficulty": "medium",
+      "information": "Customer Service Training — Tuesday, June 10\n9:00 Welcome and goals (Room 2)\n10:30 Handling complaints (Room 3)\n12:00 Lunch\n13:00 Phone etiquette (Room 2)\nFee: free for employees",
+      "script": "Hello, I am interested in the training. What time does the session on handling complaints start, and which room is it in?",
+      "tips": [
+        "Trả lời đúng hai ý: giờ và phòng."
+      ],
+      "sample": {
+        "text": "The session on handling complaints starts at ten thirty, and it is in Room 3.",
+        "notes": "Đủ hai thông tin: 10:30 và Room 3."
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { bank, type Exam } from '../../personalized/exam/bank';
+import { allGrammar, bank, type Exam } from '../../personalized/exam/bank';
 import { lessons, type Lesson } from '../../personalized/exam/grammar-data';
 import {
   speakingTasks,
@@ -80,7 +80,14 @@ export class ContentCatalog {
   }
   async lessons(): Promise<Lesson[]> {
     const db = await this.published<Lesson>('grammar');
-    return lessons.map((l) => db.get(l.topic) ?? l);
+    const known = new Set(lessons.map((l) => l.topic));
+    // Static lessons (overridable) first, then DB-only topics from the extended taxonomy in taxonomy order.
+    return [
+      ...lessons.map((l) => db.get(l.topic) ?? l),
+      ...allGrammar
+        .filter((t) => !known.has(t) && db.has(t))
+        .map((t) => db.get(t) as Lesson),
+    ];
   }
   async writing(): Promise<WritingTask[]> {
     const db = await this.published<WritingTask>('writing');

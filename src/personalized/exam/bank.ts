@@ -18,6 +18,20 @@ export const grammar = [
   'comparisons',
   'word-forms',
 ];
+/** Extra grammar topics delivered only as managed content (DB). Core `grammar` keeps static lessons and drills. */
+export const grammarExtra = [
+  'articles',
+  'quantifiers',
+  'modal-verbs',
+  'reported-speech',
+  'causative-verbs',
+  'subjunctive',
+  'conjunctive-adverbs',
+  'noun-clauses',
+  'parallel-structure',
+  'phrasal-verbs',
+];
+export const allGrammar: string[] = [...grammar, ...grammarExtra];
 export const formats = [
   'email',
   'notice',
@@ -340,7 +354,7 @@ export function validateBank(e: Exam) {
         );
       if (p === 5) check(item.prompt.includes('___'));
       if (p === 6) check(g.passages?.[0].text.includes(item.prompt));
-      if (item.kind === 'grammar') check(grammar.includes(item.topic));
+      if (item.kind === 'grammar') check(allGrammar.includes(item.topic));
       check(
         item.options.length === (p === 2 ? 3 : 4) &&
           item.options.every((o) => o.trim()) &&

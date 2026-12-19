@@ -1,0 +1,50 @@
+{
+  "items": [
+    {
+      "id": "demo-writing-picture-01",
+      "type": "picture-sentence",
+      "title": "Viết một câu theo hình: package / deliver",
+      "instructions": "Viết MỘT câu dựa trên bức tranh. Dùng cả hai từ khóa; có thể đổi dạng từ nhưng không đổi từ loại.",
+      "prompt": "Dùng hai từ khóa để mô tả bức tranh.",
+      "keywords": [
+        "package",
+        "deliver"
+      ],
+      "picture": {
+        "description": "Một nhân viên giao hàng mặc đồng phục đang đưa một thùng hàng cho người phụ nữ đứng ở cửa nhà."
+      },
+      "timeLimitSeconds": 480,
+      "minWords": 5,
+      "maxWords": 40,
+      "difficulty": "easy",
+      "tips": [
+        "Dùng cả hai từ khóa trong một câu hoàn chỉnh.",
+        "Chọn thì hiện tại tiếp diễn để mô tả hành động trong tranh."
+      ],
+      "reference": {
+        "text": "A courier is delivering a package to a woman at the front door.",
+        "notes": "Hiện tại tiếp diễn mô tả hành động đang diễn ra; deliver giữ vai trò động từ, package là danh từ."
+      }
+    },
+    {
+      "id": "demo-writing-email-01",
+      "type": "email-response",
+      "title": "Trả lời email: yêu cầu báo giá",
+      "instructions": "Đọc email và viết thư trả lời. Trả lời mọi yêu cầu trong email, ít nhất ba câu.",
+      "prompt": "From: Daniel Reyes\nTo: Sales Department\nSubject: Quotation for office chairs\n\nOur company is moving to a new office next month and needs 40 ergonomic chairs. Could you send a quotation that includes delivery? Also, please tell me how long the warranty lasts.\n\nDirections: Respond to the e-mail. In your e-mail, give TWO pieces of information and ask ONE question.",
+      "timeLimitSeconds": 600,
+      "minWords": 40,
+      "maxWords": 200,
+      "difficulty": "medium",
+      "tips": [
+        "Mở đầu bằng lời chào và cảm ơn.",
+        "Trả lời đủ cả báo giá (gồm giao hàng) và thời hạn bảo hành.",
+        "Kết thư lịch sự và nêu bước tiếp theo."
+      ],
+      "reference": {
+        "text": "Dear Mr. Reyes,\n\nThank you for your interest in our chairs. The price for 40 ergonomic chairs is $9,200, and delivery to your new office is included. The warranty lasts three years. Could you tell us the date when you would like the chairs delivered? We will send the formal quotation by e-mail today.\n\nBest regards,\nSales Department",
+        "notes": "Có hai thông tin (giá gồm giao hàng, bảo hành ba năm) và một câu hỏi (ngày giao hàng)."
+      }
+    }
+  ]
+}

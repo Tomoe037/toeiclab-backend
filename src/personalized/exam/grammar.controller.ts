@@ -12,7 +12,7 @@ import { ContentCatalog } from '../../admin/content/catalog.service';
 import { SessionGuard } from '../../auth/auth.guards';
 import type { AuthRequest } from '../../auth/auth.service';
 import { ExamStore } from './store';
-import { grammar, type Exam } from './bank';
+import { allGrammar, type Exam } from './bank';
 import { start, player } from './engine';
 
 const access = { plans: ['FREE', 'PRO'], aiUnits: 0 };
@@ -45,7 +45,7 @@ export class GrammarController {
   }
   private async lesson(topic: string) {
     const item = (await this.catalog.lessons()).find((l) => l.topic === topic);
-    if (!item || !grammar.includes(topic)) throw new NotFoundException();
+    if (!item || !allGrammar.includes(topic)) throw new NotFoundException();
     return item;
   }
   @Get() @Header('Cache-Control', 'private, no-store') async catalogue() {

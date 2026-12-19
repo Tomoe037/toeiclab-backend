@@ -38,3 +38,18 @@ Trạng thái kiểm tra ở môi trường cô lập (MySQL 3307). Chưa deploy
 - Migration lên DB mới: chuỗi 6 migration đã chạy thành công trên DB trống (scratch). Content + audit tables nay nằm trong `src/database/migrations/` (đã gỡ khỏi `drafts/`).
 - Đã áp dụng trên `127.0.0.1:3307/toeiclab_migration_test` (Round 11B), backup trước migration: `D:\ToeicLabTrial01\backups\round11b-pre-migration\`.
 - Việc còn lại trước khi deploy thật: tạo MySQL ngoài có TLS, điền secret, chạy migration với `MIGRATION_TARGET`/`MIGRATION_APPROVED=deploy`, CLI cấp ADMIN, gắn domain, cấu hình proxy FE.
+
+## Round 13A — Gói học liệu demo và seed
+Gói tự biên soạn (official=false, `source: manual`, `provenance` ghi rõ không phải đề chính thức, không sao chép ETS/nhà xuất bản) nằm ở `docs/samples/content/demo-pack/`: 10 chủ đề Grammar mới (tổng 27 với 17 bài tĩnh), 1 bộ Exam đọc `demo-reading-01` (Part 5: 37 câu; Part 6: 4 đoạn, 16 câu; Part 7: 4 nhóm, 15 câu, có nhóm 2 và 3 đoạn; mỗi câu có đáp án + giải thích tiếng Việt), 2 đề Writing (picture-sentence, email-response), 2 đề Speaking (describe-picture, respond-information). 10 chủ đề Grammar mới thuộc `grammarExtra` (chỉ có dưới dạng nội dung quản lý; 17 chủ đề lõi vẫn là bài tĩnh).
+
+Seed (`scripts/database/seed-demo-content.cjs`): mặc định dry-run; cần `--execute --confirm <tên DB> --target <host:port/db>` để ghi; chạy qua chính validator của build; idempotent (mục đã có `(type, slug)` được bỏ qua, không bao giờ ghi đè); ghi `admin_audit_log` (`content.import`, `demo-pack`); in host/port/UUID/DB trước khi ghi; yêu cầu hai bảng content đã tồn tại và `--actor-email` là một ADMIN ACTIVE. Mặc định hàng mới là `draft`; thêm `--status published` để học viên thấy ngay.
+```powershell
+# DB production: dùng cùng biến DB_* như grant-admin (mật khẩu nhập bằng Read-Host -AsSecureString, không để trong lệnh)
+$env:DB_HOST='<host>'; $env:DB_PORT='3306'; $env:DB_NAME='<db>'; $env:DB_USER='<user>'; $env:DB_SSL='true'
+$env:DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host 'DB password' -AsSecureString)))
+npm run build                                   # seed đọc validator từ dist (hoặc $env:DIST_DIR='<thư mục build riêng>')
+node scripts/database/seed-demo-content.cjs --actor-email <admin email> --status published            # dry-run
+node scripts/database/seed-demo-content.cjs --actor-email <admin email> --status published --execute --confirm <db> --target "<host>:3306/<db>"
+Remove-Item Env:DB_PASSWORD
+```
+Điều kiện: đã áp dụng migration `AdminContentAudit`, có tài khoản ADMIN (CLI `grant-admin.cjs`), và backend bật `CONTENT_STORE=mysql` thì học viên mới thấy nội dung. Gỡ nội dung demo: dùng API Admin để archive từng mục (không xóa cứng).

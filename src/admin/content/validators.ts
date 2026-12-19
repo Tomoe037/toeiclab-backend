@@ -1,4 +1,8 @@
-import { grammar, validateBank, type Exam } from '../../personalized/exam/bank';
+import {
+  allGrammar,
+  validateBank,
+  type Exam,
+} from '../../personalized/exam/bank';
 import type { Lesson } from '../../personalized/exam/grammar-data';
 import type { SpeakingTask, WritingTask } from '../../personalized/skills/data';
 
@@ -72,7 +76,7 @@ export function validateLesson(raw: unknown): Lesson {
     'tips',
     'related',
   ]);
-  if (typeof raw.topic !== 'string' || !grammar.includes(raw.topic))
+  if (typeof raw.topic !== 'string' || !allGrammar.includes(raw.topic))
     fail('Unknown grammar topic');
   str(raw, 'title', 200);
   str(raw, 'titleVi', 200);
@@ -83,7 +87,7 @@ export function validateLesson(raw: unknown): Lesson {
   if (
     !Array.isArray(related) ||
     related.length > 10 ||
-    !related.every((x) => typeof x === 'string' && grammar.includes(x))
+    !related.every((x) => typeof x === 'string' && allGrammar.includes(x))
   )
     fail('Invalid related');
   const ex = raw.examples;

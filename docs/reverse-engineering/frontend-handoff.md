@@ -233,3 +233,8 @@ Luôn gửi lại revision mới nhất sau mỗi thao tác (409 STALE_REVISION:
 - JSON mẫu để tải/import thử: `docs/samples/content/{writing,speaking,exams,grammar}.import.json` (body của `import/preview`; gửi lại đúng `items` + `digest` ở `import/confirm`). Grammar chỉ ghi đè bài có sẵn nên có `"override": true`.
 - ID (users, attempts, audit `actorId`/`targetId`) là BIGINT, luôn là **string** và có thể lớn hơn `Number.MAX_SAFE_INTEGER`: FE không được `Number()`/`parseInt` các id này.
 - Production: FE `https://toeiclab.tomoe046.com` phải proxy cùng origin `/api/*` -> `https://api-toeiclab.tomoe046.com/api/*` và giữ nguyên header `Origin` của trình duyệt (BE chỉ chấp nhận đúng `AUTH_ORIGIN`). Cookie `__Host-toeiclab` (Secure, không Domain) nên không dùng gọi cross-origin trực tiếp.
+
+### Round 13A — Demo pack
+- `GET /api/grammar` trả 27 chủ đề khi gói demo đã được seed (17 tĩnh + 10 managed). 10 chủ đề mới (articles, quantifiers, modal-verbs, reported-speech, causative-verbs, subjunctive, conjunctive-adverbs, noun-clauses, parallel-structure, phrasal-verbs) chỉ xuất hiện khi mục tương ứng đã `published`; chi tiết `GET /api/grammar/{topic}` như các bài khác.
+- Exam `demo-reading-01` (Part 5-7) xuất hiện trong `GET /api/exams` khi published; chế độ làm theo part (`mode:"part", part:5|6|7`). Đáp án và giải thích chỉ có sau khi nộp.
+- Admin: ở danh sách `GET /api/admin/content/grammar`, 10 chủ đề mới có `origin:"managed"` (không có bản tĩnh để ghi đè).
