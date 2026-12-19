@@ -2589,6 +2589,42 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "const": "metrics"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "all",
+                "custom"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ],
         "responses": {
@@ -2624,6 +2660,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "metrics": {
+                      "$ref": "#/components/schemas/LearningMetrics"
                     }
                   },
                   "required": [
@@ -2631,6 +2670,16 @@
                     "nextCursor"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Analytics window unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanError"
                 }
               }
             }
@@ -2650,7 +2699,8 @@
           {
             "session": []
           }
-        ]
+        ],
+        "description": "include=metrics excludes wordId. Default range all. Custom from and to inclusive in Asia/Ho_Chi_Minh, maximum 366 days through today. Calendar is global. With enforcement enabled FREE metrics are limited to the last seven local calendar days. Raw history is preserved."
       }
     },
     "/sets/{id}/progress": {
@@ -3288,6 +3338,90 @@
           }
         }
       }
+    },
+    "/api/subscriptions/me": {
+      "get": {
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Effective plan and usage",
+        "responses": {
+          "200": {
+            "description": "Account entitlements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "summary": "EP-18 Create session",
+        "description": "Existing BE03 DTO. Detailed config and proposal validation in session.dto.ts.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "setId": {
+                    "type": "string"
+                  },
+                  "config": {
+                    "type": "object"
+                  },
+                  "proposal": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "setId",
+                  "config",
+                  "proposal"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "LearningSession with optional Smart recommendation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recommendation": {
+                      "$ref": "#/components/schemas/SmartRecommendation"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3455,10 +3589,18 @@
             "type": "null"
           },
           "streak": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           },
           "longestStreak": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           },
           "dailyMinutes": {
             "type": "null"
@@ -3546,6 +3688,57 @@
               "roadmap"
             ],
             "additionalProperties": false
+          },
+          "studiedToday": {
+            "type": "boolean"
+          },
+          "daysStudiedThisWeek": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weeklyActivities": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastQualifiedStudyDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "weeklyCalendar": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "studied": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "activities": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "date",
+                "studied",
+                "activities"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -3570,7 +3763,12 @@
           "completedTasks",
           "xp",
           "roadmapProgress",
-          "availability"
+          "availability",
+          "studiedToday",
+          "daysStudiedThisWeek",
+          "weeklyActivities",
+          "lastQualifiedStudyDate",
+          "weeklyCalendar"
         ],
         "additionalProperties": false
       },
@@ -3834,6 +4032,378 @@
           "version"
         ],
         "additionalProperties": false
+      },
+      "LearningMetrics": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "type": "object",
+            "properties": {
+              "studiedToday": {
+                "type": "boolean"
+              },
+              "daysStudiedThisWeek": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weeklyActivities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lastQualifiedStudyDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "weeklyCalendar": {
+                "type": "array",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "studied": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "activities": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "studied",
+                    "activities"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "currentStreak": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "longestStreak": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "learningDays": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "studiedToday",
+              "daysStudiedThisWeek",
+              "weeklyActivities",
+              "lastQualifiedStudyDate",
+              "weeklyCalendar",
+              "currentStreak",
+              "longestStreak",
+              "learningDays"
+            ],
+            "additionalProperties": false
+          },
+          "library": {
+            "type": "object",
+            "properties": {
+              "totalVocabulary": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dueVocabulary": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "totalVocabulary",
+              "dueVocabulary"
+            ],
+            "additionalProperties": false
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "vocabularyStudied": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "vocabularyReviewed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completedReviews": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviewSessions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "learningDays": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "activities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "activities": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "ratings": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "activities",
+                    "ratings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "vocabularyStudied",
+              "vocabularyReviewed",
+              "completedReviews",
+              "reviewSessions",
+              "learningDays",
+              "activities",
+              "days"
+            ],
+            "additionalProperties": false
+          },
+          "practiceAttempts": {
+            "type": "null"
+          },
+          "correctAnswers": {
+            "type": "null"
+          },
+          "incorrectAnswers": {
+            "type": "null"
+          },
+          "durationMinutes": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "calendar",
+          "library",
+          "period",
+          "practiceAttempts",
+          "correctAnswers",
+          "incorrectAnswers",
+          "durationMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "Subscription": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "enum": [
+              "FREE",
+              "PRO"
+            ]
+          },
+          "status": {
+            "enum": [
+              "default",
+              "active"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "enforcement": {
+            "type": "boolean"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "feature": {
+                  "enum": [
+                    "vocabulary",
+                    "sets",
+                    "reading",
+                    "dialogue",
+                    "explanation",
+                    "tts",
+                    "writingSpeaking",
+                    "analytics"
+                  ]
+                },
+                "window": {
+                  "enum": [
+                    "inventory",
+                    "day",
+                    "week",
+                    "historyDays"
+                  ]
+                },
+                "limit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "used": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "reserved": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "remaining": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "resetAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "feature",
+                "window",
+                "limit",
+                "used",
+                "reserved",
+                "remaining",
+                "resetAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plan",
+          "status",
+          "expiresAt",
+          "enforcement",
+          "features"
+        ]
+      },
+      "SmartRecommendation": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "enum": [
+              "FREE",
+              "PRO"
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "wordId": {
+                  "type": "string"
+                },
+                "codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "wordId",
+                "codes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plan",
+          "codes",
+          "words"
+        ]
+      },
+      "PlanError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "enum": [
+              403,
+              409,
+              429
+            ]
+          },
+          "code": {
+            "enum": [
+              "FEATURE_NOT_AVAILABLE",
+              "PLAN_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED"
+            ]
+          },
+          "feature": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "code",
+          "feature",
+          "message"
+        ]
       }
     }
   }

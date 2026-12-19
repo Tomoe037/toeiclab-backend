@@ -1,3 +1,5 @@
+import { SubscriptionService } from '../../subscription/subscription.service';
+import { DataSource } from 'typeorm';
 import { Test } from '@nestjs/testing';
 import { RetrievalService } from '../../retrieval/retrieval.service';
 import { SessionRepository } from '../sessions/session.repository';
@@ -73,6 +75,8 @@ async function setup(
   );
   const module = await Test.createTestingModule({
     providers: [
+      SubscriptionService,
+      { provide: DataSource, useValue: {} },
       ContentService,
       RetrievalService,
       { provide: SessionRepository, useValue: { findOne } },

@@ -19,6 +19,7 @@ import type {
 } from './session.types';
 
 export type SessionSettings = {
+  recommendation?: Record<string, unknown>;
   roadmapType: 'personalized';
   title: string;
   planTitle: string;

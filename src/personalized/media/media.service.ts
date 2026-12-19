@@ -1,3 +1,5 @@
+import { SubscriptionService } from '../../subscription/subscription.service';
+import type { Settle } from '../../subscription/subscription.service';
 import {
   BadRequestException,
   GatewayTimeoutException,
@@ -65,6 +67,7 @@ export class MediaService {
     private readonly mediaRepo: MediaRepository,
     @Inject(TTS_PROVIDER) private readonly tts: TtsProvider,
     @Inject(AUDIO_STORAGE) private readonly storage: AudioStorageProvider,
+    private readonly plans?: SubscriptionService,
   ) {
     const configured = Number(process.env.TTS_TIMEOUT_MS);
     this.timeoutMs =
@@ -122,11 +125,12 @@ export class MediaService {
       return pending;
     }
 
-    const task = this.runGeneration(
-      userId,
-      contentId,
-      lines,
-      contentHash,
+    const generate = (settle?: Settle) =>
+      this.runGeneration(userId, contentId, lines, contentHash, settle);
+    const task = (
+      this.plans
+        ? this.plans.run(userId, flightKey, { tts: 1 }, generate)
+        : generate()
     ).finally(() => {
       this.inFlight.delete(flightKey);
     });
@@ -174,6 +178,7 @@ export class MediaService {
     contentId: string,
     lines: { speaker: string; text: string; translation: string }[],
     contentHash: string,
+    settle?: Settle,
   ): Promise<GeneratedMediaResponse> {
     const speakerVoices = mapSpeakersToVoices(lines.map((l) => l.speaker));
     const segments: TtsSegmentResult[] = [];
@@ -255,11 +260,14 @@ export class MediaService {
       contentHash,
     };
 
-    const record = await this.mediaRepo.saveAudioRecord({
-      contentId,
-      role: DIALOGUE_AUDIO_ROLE,
-      metadata,
-    });
+    const record = await this.mediaRepo.saveAudioRecord(
+      {
+        contentId,
+        role: DIALOGUE_AUDIO_ROLE,
+        metadata,
+      },
+      settle,
+    );
     return toMediaResponse(record);
   }
 

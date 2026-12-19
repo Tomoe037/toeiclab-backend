@@ -1,3 +1,4 @@
+import { personalize } from './smart';
 import {
   BadRequestException,
   Injectable,
@@ -61,7 +62,7 @@ export class SessionService {
     const created = await this.repository.create(
       userId,
       input.setId,
-      (set, dueWordIds) => {
+      (set, ctx) => {
         if (!set.words.length) {
           throw new BadRequestException(
             'Bộ từ cần có ít nhất một từ để tạo phiên học.',
@@ -74,18 +75,30 @@ export class SessionService {
             'Các từ ôn tập phải thuộc bộ từ đã chọn.',
           );
         }
-        const reviewWordIds = input.config.includeReviewFromPreviousSessions
-          ? [...new Set(requestedReview ?? dueWordIds)]
-          : [];
+        const smart =
+          input.config.mode === 'smart' ? personalize(input.config, ctx) : null;
+        const config = smart?.config ?? input.config;
+        const dueWordIds = ctx.words
+          .filter((w) => w.due)
+          .sort((a, b) => a.due!.localeCompare(b.due!))
+          .map((w) => w.id);
+        const reviewWordIds = smart
+          ? smart.reviews
+          : input.config.includeReviewFromPreviousSessions
+            ? [...new Set(requestedReview ?? dueWordIds)]
+            : [];
         const { proposal, activities } = this.engine.build(
           set.id,
           set.words.length,
           this.analysis.summarize(set),
-          input.config,
+          config,
           reviewWordIds.length,
         );
         const priorityParts = new Set(proposal.recommendedParts);
         const review = new Set(reviewWordIds);
+        const fresh = new Set(
+          ctx.words.filter((w) => !w.revision).map((w) => w.id),
+        );
         const targetWordIds = set.words
           .filter((word) => !review.has(word.id))
           .map((word) => ({
@@ -95,8 +108,12 @@ export class SessionService {
                 mapping.priority !== 'low' && priorityParts.has(mapping.part),
             ),
           }))
-          .sort((a, b) => Number(b.priority) - Number(a.priority))
-          .slice(0, input.config.maxNewWords)
+          .sort(
+            (a, b) =>
+              (smart ? Number(fresh.has(b.id)) - Number(fresh.has(a.id)) : 0) ||
+              Number(b.priority) - Number(a.priority),
+          )
+          .slice(0, Math.min(config.maxNewWords, smart?.remaining ?? Infinity))
           .map((word) => word.id);
         const title = input.title ?? `Lộ trình · ${set.title}`;
         return {
@@ -107,7 +124,18 @@ export class SessionService {
             status: 'in_progress',
             currentActivityType: activities[0].type,
             lastStudiedAt: new Date().toISOString(),
-            config: input.config,
+            config,
+            recommendation: smart
+              ? {
+                  ...smart.context,
+                  words: [
+                    ...smart.reasons,
+                    ...targetWordIds
+                      .filter((id) => fresh.has(id))
+                      .map((wordId) => ({ wordId, codes: ['NEW_VOCABULARY'] })),
+                  ],
+                }
+              : undefined,
             planProposal: proposal,
             activities,
           },
@@ -269,6 +297,7 @@ export class SessionService {
       lastStudiedAt: stored.lastStudiedAt ?? row.created_at.toISOString(),
       activities,
       config: stored.config,
+      recommendation: stored.recommendation,
       planProposal: stored.planProposal,
     };
   }
@@ -301,6 +330,7 @@ export class SessionService {
         .map((item) => item.word_id),
       config,
       planProposal: settings.planProposal,
+      recommendation: settings.recommendation,
     };
   }
 

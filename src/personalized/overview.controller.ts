@@ -1,3 +1,4 @@
+import { readCalendar, utc } from './progress/learning-progress';
 import {
   BadRequestException,
   Controller,
@@ -48,16 +49,18 @@ export class OverviewRepository {
   ) {}
   read(userId: string) {
     return this.db.transaction('REPEATABLE READ', async (manager) => {
+      const now = new Date();
+      const { calendar } = await readCalendar(manager, userId, now);
       const [counts] = await manager.query<Summary[]>(
         `
         SELECT COUNT(DISTINCT s.id) sets, COUNT(DISTINCT w.id) words,
           COUNT(r.id) schedules,
-          COUNT(DISTINCT CASE WHEN r.status='pending' AND r.due_at <= UTC_TIMESTAMP() THEN w.id END) due
+          COUNT(DISTINCT CASE WHEN r.status='pending' AND r.due_at <= ? THEN w.id END) due
         FROM vocabulary_sets s LEFT JOIN vocabulary_words w ON w.set_id=s.id
         LEFT JOIN vocabulary_progress p ON p.word_id=w.id
         LEFT JOIN review_schedules r ON r.progress_id=p.id
         WHERE s.user_id=?`,
-        [userId],
+        [utc(now), userId],
       );
       // Only project public fields. Prefer the selected activity if it is still open.
       const [active] = await manager.query<Active[]>(
@@ -80,7 +83,7 @@ export class OverviewRepository {
       const profile = onboardingSummary(
         await this.profiles.read(userId, manager),
       );
-      return { counts, active: active ?? null, profile };
+      return { calendar, counts, active: active ?? null, profile };
     });
   }
 }
@@ -96,7 +99,9 @@ export class OverviewController {
     @Query() query: Record<string, unknown>,
   ) {
     const timezone = overviewTimezone(query);
-    const { counts, active, profile } = await this.repository.read(req.userId);
+    const { calendar, counts, active, profile } = await this.repository.read(
+      req.userId,
+    );
     const reviews = Number(counts.schedules) > 0;
     return {
       timezone,
@@ -109,8 +114,13 @@ export class OverviewController {
       learningGoal: profile.learningGoal,
       onboardingComplete: profile.onboardingComplete,
       lastActivity: null,
-      streak: null,
-      longestStreak: null,
+      streak: calendar.currentStreak,
+      studiedToday: calendar.studiedToday,
+      weeklyCalendar: calendar.weeklyCalendar,
+      daysStudiedThisWeek: calendar.daysStudiedThisWeek,
+      weeklyActivities: calendar.weeklyActivities,
+      lastQualifiedStudyDate: calendar.lastQualifiedStudyDate,
+      longestStreak: calendar.longestStreak,
       dailyMinutes: null,
       weeklyMinutes: null,
       questionsPracticed: null,
@@ -126,7 +136,7 @@ export class OverviewController {
         reviews,
         ...profile.availability,
         lastActivity: false,
-        streaks: false,
+        streaks: true,
         duration: false,
         questions: false,
         learnedWords: false,

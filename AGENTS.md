@@ -29,6 +29,9 @@
 
 ## Phiên học và lộ trình
 
+- USER/ADMIN độc lập với FREE/PRO. Dùng policy tập trung trong src/subscription. Không suy ra gói từ role hoặc payload. Khi enforcement bật, giữ chỗ theo số học liệu thiếu, kết toán cùng transaction lưu kết quả, không giữ transaction khi gọi provider. Không xóa dữ liệu khi hạ gói.
+- Smart dùng lịch ôn và hồ sơ đã xác nhận của chủ bộ. Không thay đổi lịch hoặc sinh nội dung trong lúc lập phiên. Không quy đổi điểm Speaking/Writing sang Listening/Reading.
+
 - Lịch ôn API do backend tính bằng fixed-v1 theo ngày Asia/Ho_Chi_Minh, hạn lưu UTC. EP-38 và EP-41 dùng chung transaction. Giữ một lịch pending mỗi progress, kiểm tra revision, replay cùng submissionId và payload trước khi kiểm tra revision. Không tự nhập lịch local hoặc cộng điểm từ việc sinh học liệu.
 
 - Lọc Part thiếu căn cứ hoặc không phù hợp trước khi xếp hạng và phân bổ, kể cả trong `custom`. Tính lại proposal từ dữ liệu phía server. Phân bổ nguyên nhóm câu và giữ tổng số phút hoạt động trong `dailyMinutes`.

@@ -1,3 +1,4 @@
+import type { Settle } from '../../subscription/subscription.service';
 import { BadGatewayException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -41,6 +42,7 @@ export class ContentRepository {
     counts: Counts,
     drafts: ValidatedContent[],
     matchesSnapshot: (session: LearningSession) => boolean,
+    settle?: Settle,
   ) {
     return this.sessions.withOwnedSession(
       userId,
@@ -91,6 +93,10 @@ export class ContentRepository {
         if (locked.status !== 'completed') {
           await sessions.update(locked.id, { status: 'ready' });
         }
+        await settle?.(sessions.manager, {
+          reading: added.filter((x) => x.type === 'reading').length,
+          dialogue: added.filter((x) => x.type === 'dialogue').length,
+        });
         return [...saved, ...added];
       },
     );

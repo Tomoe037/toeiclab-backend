@@ -10,7 +10,7 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |---|---|---|---|---|---|
 |ONB-01|Có|GET /onboarding|—|OnboardingRecord|SessionGuard, không nhận query|
 |ONB-02|Có|PATCH /onboarding|OnboardingPatch|OnboardingRecord|Origin + CSRF, expectedUpdatedAt tùy chọn, đọc lại khi 409|
-|EP-01|Có|GET /overview|?tz|DashboardOverview|[DTO, availability và lỗi](dashboard-api-proposal.md), chỉ phiên hợp lệ, hồ sơ qua /api/auth/me|
+|EP-01|Có|GET /overview|?tz|DashboardOverview|Streak và lịch tuần UTC+7, [DTO, availability và lỗi](dashboard-api-proposal.md), chỉ phiên hợp lệ, hồ sơ qua /api/auth/me|
 |EP-02|Đề xuất|GET /standard-tracks|—|{ tracks: StandardTrack[]; completedLessonIds: string[] }|Đọc danh mục có bản quyền và completion của tôi|
 |EP-03|Đề xuất|POST /standard-tracks/lessons/:lessonId/toggle|—|string[]|Toggle chỉ lesson hợp lệ, chống lặp bằng request key|
 |EP-04|Có|GET /sets|?search, topic, part, page, limit|VocabularySetsCollectionResult|BE trả Set[] id giảm, chưa có stats/filter|
@@ -51,7 +51,7 @@ Base /api/personalized. Cột DTO lấy tên theo ../toeic-frontend/src/features
 |EP-39|Có|GET /reviews/due|?setId, topic, part, mastery, dueStatus, tz|ReviewQueueData|Lọc theo chủ, hạn tăng dần rồi ID|
 |EP-40|Có|POST /reviews/sessions|{ title?: string; mode: 'flashcard' hoặc 'quiz'; wordIds: string[]; submissionId: string }|ReviewPracticeSession|Chỉ từ của chủ, không nhận danh sách rỗng|
 |EP-41|Có|POST /reviews/:id/complete|{ items: ReviewRating[]; submissionId: string }|ReviewPracticeSession|Đúng tập từ trong phiên ôn, trả kết quả cũ khi lặp|
-|EP-42|Có|GET /progress|?wordId,limit,cursor,tz|ReviewHistory|Tổng hợp theo tz, mẫu rỗng null|
+|EP-42|Có|GET /progress|?wordId,limit,cursor,tz,include,range,from,to|ReviewHistory + metrics tùy chọn|[Quy tắc lọc](learning-progress.md)|
 |EP-43|Có|GET /sets/:id/progress|—|SetProgressReport hoặc null|Chỉ số riêng từng bộ, kiểm tra owner|
 |EP-33|Đề xuất|GET /questions/:id|—|PracticeQuestionPublic|Ẩn đáp án và giải thích khi đang thi|
 |EP-35|Đề xuất|PATCH /attempts/:id/progress|{answers?:Record<string,string>,flaggedQuestionIds?:string[],currentQuestionIndex?:number,durationSeconds?:number}|PracticeAttempt|Chỉ lưu nháp khi còn giờ và chưa submit|
@@ -96,3 +96,7 @@ URL file chỉ minh họa. Chốt transport trước BE05. Điều kiện nghi�
 ## ToeicLab Auth
 
 POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout đã có controller và test HTTP cô lập. [Contract, mã lỗi và hướng dẫn Next.js](../database/06-api-binding-readiness.md#be-auth-01b--http-đã-kiểm-thử-bằng-repository-giả-lập). Đã kiểm thử Auth và kho với MySQL cô lập, xem [handoff](frontend-handoff.md). Khi AUTH_MODE=session, dùng cookie và CSRF cho API cá nhân hóa, không dùng Bearer hay DEV_USER_ID.
+
+## Round 03
+
+GET /api/subscriptions/me yêu cầu session, không cần CSRF cho GET. [DTO và lỗi](subscription-proposal.md). [EP-18 Smart](personalized-learning-rules.md) bổ sung recommendation tùy chọn. EP-42 hạn 7 ngày cho FREE khi enforcement=true.

@@ -16,6 +16,10 @@ module.exports = async function verify({
     due = reviews + '/due',
     sessions = reviews + '/sessions';
   const [x, y] = list.map((w) => w.id);
+  const progress = process.argv.includes('--progress')
+    ? require('./verify-progress.cjs')(sql, call, a, b)
+    : null;
+  if (progress) await progress.empty(a.id);
   const single = (id) => base + '/words/' + id + '/progress';
   const grade = (
     id,
@@ -61,6 +65,7 @@ module.exports = async function verify({
       [1, 2].map(() => grade(y, 0, 'GOOD', random(), [200, 409])),
     );
     assert.deepEqual(race.sort(), [200, 409]);
+    if (progress) await progress.first(a.id);
     await forceDue(x, 1, 3);
     await forceDue(y, 1);
     const queue = await call(a, 'GET', due + '?limit=1', 200);
@@ -68,6 +73,59 @@ module.exports = async function verify({
     assert.equal(queue.summary.overdue, 1);
     assert.equal((await call(a, 'GET', base + '/overview', 200)).dueNow, 2);
     assert.equal((await call(b, 'GET', due, 200)).items.length, 0);
+    if (process.argv.includes('--smart')) {
+      const input = {
+        setId: path.split('/').at(-1),
+        config: {
+          mode: 'smart',
+          currentLevel: 'Intermediate',
+          targetToeic: 650,
+          dailyMinutes: 12,
+          difficulty: 'medium',
+          totalQuestions: 10,
+          passageCount: 1,
+          dialogCount: 1,
+          targetWordCoveragePercent: 50,
+          maxNewWords: 20,
+          includeReviewFromPreviousSessions: true,
+        },
+        proposal: {
+          setId: path.split('/').at(-1),
+          mode: 'smart',
+          recommendedParts: [],
+          allocations: [],
+          totalQuestions: 0,
+          totalQuestionsAdjusted: false,
+          adjustmentNotes: [],
+          estimatedMinutes: 0,
+          selectedActivities: [],
+          warnings: [],
+          usedHistory: false,
+          isExperimentalHeuristic: true,
+        },
+      };
+
+      const plan = await call(a, 'POST', base + '/sessions', 201, input);
+      try {
+        assert.deepEqual(plan.reviewWordIds, [x, y]);
+        assert.equal(plan.targetWordIds.length, 0);
+        assert(plan.recommendation.words[0].codes.includes('OVERDUE_REVIEW'));
+        assert.deepEqual(await call(a, 'GET', due + '?limit=1', 200), queue);
+        console.log(
+          'PASS smart overdue priority, no duplicates, unchanged queue',
+        );
+      } finally {
+        await sql(
+          'DELETE FROM learning_session_words WHERE session_id=?',
+          plan.id,
+        );
+        await sql(
+          'DELETE FROM learning_sessions WHERE user_id=? AND id=?',
+          a.id,
+          plan.id,
+        );
+      }
+    }
     const create = {
       submissionId: random(),
       mode: 'flashcard',
@@ -119,6 +177,7 @@ module.exports = async function verify({
       stage = outcome.stage;
       assert.equal(stage, expected);
     }
+    if (progress) await progress.check(a.id, b.id, rev);
     await stop();
     await start();
     const report = await call(

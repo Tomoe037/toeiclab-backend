@@ -109,7 +109,7 @@ async function main() {
     await call(a, 'GET', overview + '?userId=1', 400);
     await call(a, 'GET', overview + '?tz=Bad', 400);
     const empty = await call(a, 'GET', overview, 200);
-    assert(!empty.hasData && empty.dueNow === null && empty.streak === null);
+    assert(!empty.hasData && empty.dueNow === null && empty.streak === 0);
     for (const csrf of ['', random()])
       await call({ ...a, csrf }, 'POST', sets, 403, { title: 'deny' });
     await call(a, 'POST', sets, 400, { title: '  ' });
@@ -353,7 +353,7 @@ async function main() {
       targetScore: saved.preferences.targetScore,
     });
     assert(
-      summary.streak === null &&
+      summary.streak === 0 &&
         summary.xp === null &&
         summary.dailyMinutes === null,
     );
@@ -430,12 +430,15 @@ async function main() {
     await db.end();
   }
 }
-main().catch((e) => {
-  console.error(
-    'FAIL',
-    step,
-    e.code || e.name,
-    e.stack?.match(/verify-review\.cjs:\d+/)?.[0] ?? e.stack?.match(/verify-trial\.cjs:\d+/)?.[0],
-  );
-  process.exitCode = 1;
-});
+module.exports = { call, random };
+if (require.main === module)
+  main().catch((e) => {
+    console.error(
+      'FAIL',
+      step,
+      e.code || e.name,
+      e.stack?.match(/verify-review\.cjs:\d+/)?.[0] ??
+        e.stack?.match(/verify-trial\.cjs:\d+/)?.[0],
+    );
+    process.exitCode = 1;
+  });

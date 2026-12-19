@@ -1,3 +1,6 @@
+import { SubscriptionService } from '../../subscription/subscription.service';
+import { OnboardingRepository } from '../onboarding/onboarding.repository';
+import type { Context, Evidence } from './smart';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -18,12 +21,14 @@ export class SessionRepository {
     @InjectRepository(LearningSession)
     private readonly sessions: Repository<LearningSession>,
     private readonly vocabulary: VocabularyRepository,
+    private readonly plans: SubscriptionService,
+    private readonly profiles: OnboardingRepository,
   ) {}
 
   create(
     userId: string,
     setId: string,
-    prepare: (set: VocabularySet, dueWordIds: string[]) => Draft,
+    prepare: (set: VocabularySet, ctx: Context) => Draft,
   ) {
     return this.vocabulary.withOwnedSet(userId, setId, async (sets) => {
       const set = await this.vocabulary.findSetWithAnalysis(
@@ -35,18 +40,22 @@ export class SessionRepository {
         return null;
       }
 
-      const due = await sets.manager.query<{ word_id: string }[]>(
-        'SELECT p.word_id FROM review_schedules r ' +
-          'JOIN vocabulary_progress p ON p.id = r.progress_id ' +
-          'JOIN vocabulary_words w ON w.id = p.word_id ' +
-          'WHERE w.set_id = ? AND r.status = ? AND r.due_at <= UTC_TIMESTAMP() ' +
-          'GROUP BY p.word_id ORDER BY MIN(r.due_at), p.word_id',
-        [setId, 'pending'],
+      const m = sets.manager;
+      const profile = await this.profiles.read(userId, m);
+      const words = await m.query<Evidence[]>(
+        `SELECT CAST(w.id AS CHAR) id,CAST(COALESCE(p.revision,0) AS DOUBLE) revision,
+DATE_FORMAT(r.due_at,'%Y-%m-%d %H:%i:%s') due,IF(r.due_at<DATE(UTC_TIMESTAMP()+INTERVAL 7 HOUR)-INTERVAL 7 HOUR,1,0) overdue,
+(SELECT COUNT(*) FROM review_event_words i JOIN review_events e ON e.id=i.event_id WHERE i.progress_id=p.id AND e.user_id=? AND i.revision+3>p.revision AND i.rating IN ('AGAIN','HARD')) hard
+FROM vocabulary_words w LEFT JOIN vocabulary_progress p ON p.word_id=w.id
+LEFT JOIN review_schedules r ON r.pending_progress=p.id AND r.due_at<=UTC_TIMESTAMP()
+WHERE w.set_id=? ORDER BY w.id`,
+        [userId, setId],
       );
-      const draft = prepare(
-        set,
-        due.map((row) => row.word_id),
-      );
+      const draft = prepare(set, {
+        words,
+        profile: profile.status === 'completed' ? profile.preferences : {},
+        access: await this.plans.snapshot(userId, m),
+      });
       const sessions = sets.manager.getRepository(LearningSession);
       const session = await sessions.save(
         sessions.create({

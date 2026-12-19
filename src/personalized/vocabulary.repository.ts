@@ -1,3 +1,4 @@
+import { SubscriptionService } from '../subscription/subscription.service';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, QueryFailedError, Repository } from 'typeorm';
@@ -24,6 +25,7 @@ export class VocabularyRepository {
   constructor(
     @InjectRepository(VocabularySet)
     private readonly sets: Repository<VocabularySet>,
+    private readonly plans: SubscriptionService,
   ) {}
 
   listSets(userId: string): Promise<VocabularySet[]> {
@@ -37,14 +39,19 @@ export class VocabularyRepository {
     userId: string,
     dto: CreateVocabularySetDto,
   ): Promise<VocabularySet> {
-    return this.sets.save(
-      this.sets.create({
-        user_id: userId,
-        title: dto.title,
-        topic: dto.topic ?? null,
-        source: 'manual',
-      }),
-    );
+    return this.sets.manager.transaction(async (m) => {
+      if (this.plans.enabled) await this.plans.lock(m, userId);
+      await this.plans.inventory(m, userId, 'sets', 1);
+      const repo = m.getRepository(VocabularySet);
+      return repo.save(
+        repo.create({
+          user_id: userId,
+          title: dto.title,
+          topic: dto.topic ?? null,
+          source: 'manual',
+        }),
+      );
+    });
   }
 
   findSet(userId: string, id: string): Promise<VocabularySet | null> {
@@ -150,9 +157,16 @@ export class VocabularyRepository {
     id: string,
     dto: CreateVocabularyWordDto,
   ): Promise<VocabularyWord | 'duplicate' | null> {
-    return this.withOwnedSet(userId, id, (sets, set) =>
-      this.insertWord(sets.manager.getRepository(VocabularyWord), set.id, dto),
-    );
+    return this.withOwnedSet(userId, id, async (sets, set) => {
+      const result = await this.insertWord(
+        sets.manager.getRepository(VocabularyWord),
+        set.id,
+        dto,
+      );
+      if (result !== 'duplicate')
+        await this.plans.inventory(sets.manager, userId, 'vocabulary', 0);
+      return result;
+    });
   }
 
   importWords(userId: string, id: string, rows: VocabularyImportRow[]) {
@@ -171,6 +185,8 @@ export class VocabularyRepository {
         }
       }
 
+      if (rows.length > duplicates.length)
+        await this.plans.inventory(sets.manager, userId, 'vocabulary', 0);
       return duplicates;
     });
   }
@@ -210,6 +226,7 @@ export class VocabularyRepository {
     ) => Promise<T>,
   ): Promise<T | null> {
     return this.sets.manager.transaction(async (manager) => {
+      if (this.plans.enabled) await this.plans.lock(manager, userId);
       const sets = manager.getRepository(VocabularySet);
       // Acquire the set lock before changing its words or attaching them to a session.
       const set = await sets.findOne({

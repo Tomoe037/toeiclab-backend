@@ -1,3 +1,6 @@
+import { SubscriptionService } from '../../subscription/subscription.service';
+import { learningProgress, utc } from '../progress/learning-progress';
+import { studyWindow, type StudyPeriod } from '../progress/study-calendar';
 import {
   BadRequestException,
   Injectable,
@@ -34,14 +37,18 @@ function page(q: Query, extra: string[]) {
 }
 @Injectable()
 export class ReviewReads {
-  constructor(private readonly db: DataSource) {}
+  constructor(
+    private readonly db: DataSource,
+    private readonly plans: SubscriptionService,
+  ) {}
   private async list(
     sql: string,
     args: unknown[],
     paging: { limit: number; offset: number },
+    manager = this.db.manager,
   ) {
     const { limit, offset } = paging;
-    const rows = await this.db.query<object[]>(sql + ' LIMIT ? OFFSET ?', [
+    const rows = await manager.query<object[]>(sql + ' LIMIT ? OFFSET ?', [
       ...args,
       limit + 1,
       offset,
@@ -114,12 +121,59 @@ export class ReviewReads {
     };
   }
   async history(owner: string, q: Query) {
-    const paging = page(q, ['wordId']);
+    const paging = page(
+      q,
+      q.include === 'metrics' ? ['include', 'range', 'from', 'to'] : ['wordId'],
+    );
+    const sql =
+      'SELECT CAST(e.id AS CHAR) eventId,i.outcome FROM review_events e JOIN review_event_words i ON i.event_id=e.id JOIN vocabulary_progress p ON p.id=i.progress_id JOIN vocabulary_words w ON w.id=p.word_id JOIN vocabulary_sets s ON s.id=w.set_id WHERE e.user_id=? AND s.user_id=?';
+    const order = ' ORDER BY e.created_at DESC,e.id DESC,w.id';
+    if (q.include === 'metrics') {
+      const now = new Date();
+      let period: StudyPeriod;
+      const range = q.range ?? 'all';
+      if (range === 'custom' && q.from && q.to)
+        period = { from: q.from, to: q.to };
+      else if (
+        !q.from &&
+        !q.to &&
+        (range === 'all' ||
+          range === 'today' ||
+          range === '7d' ||
+          range === '30d')
+      )
+        period = range;
+      else throw new BadRequestException('Invalid range');
+      let window: ReturnType<typeof studyWindow>;
+      try {
+        window = studyWindow(period, now);
+      } catch {
+        throw new BadRequestException('Invalid dates');
+      }
+      const { start, end } = window;
+      await this.plans.history(
+        owner,
+        start ? (+studyWindow('today', now).end - +start) / 86400000 : Infinity,
+      );
+      return this.db.transaction('REPEATABLE READ', async (manager) => {
+        const history = await this.list(
+          sql +
+            ' AND e.created_at<=? AND e.created_at<?' +
+            (start ? ' AND e.created_at>=?' : '') +
+            order,
+          [owner, owner, utc(now), utc(end), ...(start ? [utc(start)] : [])],
+          paging,
+          manager,
+        );
+        return {
+          ...history,
+          metrics: await learningProgress(manager, owner, now, period),
+        };
+      });
+    }
     if (q.wordId) await this.owns(owner, q.wordId, true);
     return this.list(
-      'SELECT CAST(e.id AS CHAR) eventId,i.outcome FROM review_events e JOIN review_event_words i ON i.event_id=e.id JOIN vocabulary_progress p ON p.id=i.progress_id JOIN vocabulary_words w ON w.id=p.word_id JOIN vocabulary_sets s ON s.id=w.set_id WHERE e.user_id=? AND s.user_id=?' +
-        (q.wordId ? ' AND w.id=?' : '') +
-        ' ORDER BY e.created_at DESC,e.id DESC,w.id',
+      sql + (q.wordId ? ' AND w.id=?' : '') + order,
       q.wordId ? [owner, owner, q.wordId] : [owner, owner],
       paging,
     );

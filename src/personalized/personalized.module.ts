@@ -1,3 +1,7 @@
+import {
+  SubscriptionController,
+  SubscriptionService,
+} from '../subscription/subscription.service';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -59,6 +63,7 @@ import { VocabularyRepository } from './vocabulary.repository';
     ]),
   ],
   controllers: [
+    SubscriptionController,
     ReviewController,
     OnboardingController,
     OverviewController,
@@ -68,6 +73,7 @@ import { VocabularyRepository } from './vocabulary.repository';
     MediaController,
   ],
   providers: [
+    SubscriptionService,
     ReviewService,
     ReviewReads,
     OnboardingRepository,

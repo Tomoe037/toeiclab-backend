@@ -51,7 +51,9 @@ async function start() {
     AUTH_CSRF_SECRET: keys.csrf,
     DEV_USER_ID: '',
     NODE_ENV: 'development',
-    PORT: '3102',
+    PORT: process.send && process.argv.includes('--plans') ? '3104' : '3102',
+    PLAN_ENFORCEMENT:
+      process.send && process.argv.includes('--plans') ? 'true' : 'false',
     OPENAI_API_KEY: '',
     OPENAI_MODEL: '',
   });
@@ -84,7 +86,7 @@ async function start() {
     abortOnError: false,
   });
   app.useBodyParser('json', { limit: '1mb' });
-  await app.listen(root === AppModule ? 3102 : 3103, host);
+  await app.listen(root === AppModule ? Number(process.env.PORT) : 3103, host);
   if (process.send) {
     process.on('disconnect', () => app.close().finally(() => process.exit(0)));
     process.send('ready');

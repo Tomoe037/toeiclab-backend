@@ -1,5 +1,17 @@
 # ToeicLab · Bàn giao FE-UI-02 ngày 18/12/2026
 
+## ROUND 03
+
+Proxy cần cho phép GET /api/subscriptions/me sau đăng nhập. Dùng [DTO và mã lỗi](subscription-proposal.md), [mã tính năng](entitlement-matrix.md) và [EP-18 Smart](personalized-learning-rules.md). 3102 trả enforcement=false, không tự khóa analytics hoặc chặn 30d/all trên FE. Khi bật, phân biệt 409 PLAN_LIMIT_EXCEEDED với stale revision, 403 FEATURE_NOT_AVAILABLE với CSRF và 429 QUOTA_EXCEEDED với rate limit. Luôn cho xem dữ liệu sau downgrade. Không suy ra gói từ role.
+
+## BE-PROGRESS-02 · API đã mở trên Nest trial 3102
+
+EP-01 trả streak, longestStreak, studiedToday, weeklyCalendar, weeklyActivities, daysStudiedThisWeek và lastQualifiedStudyDate. Kiểm tra availability.streaks. [Ví dụ tính ngày](study-streak.md). Không đổi EP-43.
+
+GET /api/personalized/progress?include=metrics&range=7d trả thêm metrics.library, metrics.calendar và metrics.period. [Các khoảng hợp lệ](learning-progress.md). FE cần whitelist include, range, from và to trong proxy, không ghép wordId với metrics. Không truyền include giữ lịch sử cũ. HTTP Nest đã kiểm thử trực tiếp, chưa kiểm thử qua giao diện. Không biến null thành 0.
+
+[FREE/PRO](subscription-proposal.md) tắt enforcement trên 3102. Chưa giới hạn lịch sử hoặc quota.
+
 ## BE-REVIEW-02 · FE-UI-04A
 
 [EP-38–43](review-api-proposal.md) dùng lịch server. Mở proxy đúng route và bộ lọc, gửi cookie và CSRF. Giữ submissionId qua retry, tải lại khi 409. Không đồng thời chấm standalone và batch. Dùng revision từ danh sách tiến độ bộ hoặc hàng đợi. [Chuyển dữ liệu cũ](review-legacy.md) chờ duyệt.

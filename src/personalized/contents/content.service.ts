@@ -1,3 +1,4 @@
+import { SubscriptionService } from '../../subscription/subscription.service';
 import {
   BadGatewayException,
   BadRequestException,
@@ -28,6 +29,7 @@ export class ContentService {
     private readonly contents: ContentRepository,
     private readonly retrieval: RetrievalService,
     private readonly llm: ContentLlmProvider,
+    private readonly plans?: SubscriptionService,
   ) {}
 
   async generate(userId: string, id: string) {
@@ -82,38 +84,55 @@ export class ContentService {
         'Phiên chưa có từ mục tiêu hoặc từ ôn để sinh học liệu.',
       );
     }
-    const batches = await Promise.all(
-      missing.map(async (input) => {
-        const result = await this.llm.generate(input);
-        return validateGeneratedContents(
-          result.output,
-          input,
-          result.isMockContent,
-        );
-      }),
-    );
-    const saved = await this.contents.saveMissing(
-      userId,
-      id,
-      requested,
-      batches.flat(),
-      (current) =>
-        JSON.stringify(
-          contentActivities.map((activity) =>
-            this.generationInput(current, activity),
-          ),
-        ) === snapshot,
-    );
-    if (!saved) {
-      throw new NotFoundException('Learning session not found');
-    }
-    const result = saved.filter(enabled);
-    return {
-      job: completedContentJob(id, result),
-      contents: result.map((row) => contentResponse(row, session.set_id)),
+    const generate = async (
+      settle?: import('../../subscription/subscription.service').Settle,
+    ) => {
+      const batches = await Promise.all(
+        missing.map(async (input) => {
+          const result = await this.llm.generate(input);
+          return validateGeneratedContents(
+            result.output,
+            input,
+            result.isMockContent,
+          );
+        }),
+      );
+      const saved = await this.contents.saveMissing(
+        userId,
+        id,
+        requested,
+        batches.flat(),
+        (current) =>
+          JSON.stringify(
+            contentActivities.map((activity) =>
+              this.generationInput(current, activity),
+            ),
+          ) === snapshot,
+        settle,
+      );
+      if (!saved) {
+        throw new NotFoundException('Learning session not found');
+      }
+      const result = saved.filter(enabled);
+      return {
+        job: completedContentJob(id, result),
+        contents: result.map((row) => contentResponse(row, session.set_id)),
+      };
     };
+    return this.plans
+      ? this.plans.run(
+          userId,
+          'generate-' + id,
+          Object.fromEntries(
+            missing.map((i) => [
+              i.activityType === 'reading' ? 'reading' : 'dialogue',
+              i.count,
+            ]),
+          ),
+          generate,
+        )
+      : generate();
   }
-
   async list(userId: string, id: string, activityType?: ContentActivity) {
     const session = await this.requireSession(userId, id);
     const rows = await this.contents.list(userId, id, activityType);

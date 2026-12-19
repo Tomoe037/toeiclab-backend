@@ -1,3 +1,4 @@
+import type { Settle } from '../../subscription/subscription.service';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -37,22 +38,28 @@ export class MediaRepository {
       .getOne();
   }
 
-  async saveAudioRecord(input: {
-    contentId: string;
-    role: string;
-    metadata: GeneratedMediaMetadata;
-  }): Promise<GeneratedMedia> {
-    const entity = this.media.create({
-      content_id: input.contentId,
-      question_id: null,
-      type: 'audio',
-      role: input.role,
-      url: '/api/personalized/media/pending/stream',
-      metadata: input.metadata,
+  async saveAudioRecord(
+    input: {
+      contentId: string;
+      role: string;
+      metadata: GeneratedMediaMetadata;
+    },
+    settle?: Settle,
+  ): Promise<GeneratedMedia> {
+    return this.media.manager.transaction(async (m) => {
+      const entity = this.media.create({
+        content_id: input.contentId,
+        question_id: null,
+        type: 'audio',
+        role: input.role,
+        url: '/api/personalized/media/pending/stream',
+        metadata: input.metadata,
+      });
+      const saved = await m.save(entity);
+      saved.url = `/api/personalized/media/${saved.id}/stream`;
+      await settle?.(m, { tts: 1 });
+      return m.save(saved);
     });
-    const saved = await this.media.save(entity);
-    saved.url = `/api/personalized/media/${saved.id}/stream`;
-    return this.media.save(saved);
   }
 
   private ownedQuery(userId: string) {

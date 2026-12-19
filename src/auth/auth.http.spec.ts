@@ -1,3 +1,5 @@
+import { SubscriptionService } from '../subscription/subscription.service';
+import { DataSource } from 'typeorm';
 import { ConflictException, Controller, Get, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -75,6 +77,8 @@ async function fixture() {
   const module = await Test.createTestingModule({
     controllers: [AuthController, AdminProbe, PersonalizedController],
     providers: [
+      SubscriptionService,
+      { provide: DataSource, useValue: {} },
       AuthService,
       AuthLimitGuard,
       SessionGuard,
