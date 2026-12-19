@@ -19,6 +19,8 @@ export type SkillState = {
   wordCount: number;
   submissionId?: string;
   signature?: string;
+  /** Snapshot of the task at start so later admin edits/archiving never change a past attempt. */
+  task?: unknown;
   recording?: { mode: string; durationMs: number | null } | null;
 };
 // Reuses exam_attempts (JSON snapshot, discriminated by snapshot.kind). No new schema.

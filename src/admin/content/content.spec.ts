@@ -1,0 +1,86 @@
+import { cleanDetail } from '../audit.service';
+import { digest } from './content.service';
+import { speakingTasks, writingTasks } from '../../personalized/skills/data';
+import { lessons } from '../../personalized/exam/grammar-data';
+import { bank } from '../../personalized/exam/bank';
+import { checkMigrationTarget } from '../../database/migration-guard';
+import { validateContent } from './validators';
+
+describe('admin content', () => {
+  it('accepts every static item (static bank stays compatible)', () => {
+    for (const t of writingTasks)
+      expect(validateContent('writing', t).slug).toBe(t.id);
+    for (const t of speakingTasks)
+      expect(validateContent('speaking', t).slug).toBe(t.id);
+    for (const l of lessons)
+      expect(validateContent('grammar', l).slug).toBe(l.topic);
+    for (const e of bank.filter((x) => x.source !== 'fixture'))
+      expect(validateContent('exams', e).slug).toBe(e.id);
+  });
+  it('rejects invalid content', () => {
+    const w = { ...writingTasks[0] };
+    expect(() =>
+      validateContent('writing', { ...w, minWords: 99, maxWords: 1 }),
+    ).toThrow();
+    expect(() => validateContent('writing', { ...w, extra: 1 })).toThrow(
+      'Unknown field',
+    );
+    expect(() =>
+      validateContent('speaking', { ...speakingTasks[0], text: undefined }),
+    ).toThrow();
+    expect(() =>
+      validateContent('grammar', { ...lessons[0], topic: 'made-up' }),
+    ).toThrow();
+    const e = structuredClone(bank[1]);
+    e.groups[0].questions[0].key = 'Z';
+    expect(() => validateContent('exams', e)).toThrow();
+    expect(() => validateContent('exams', { ...bank[0] })).toThrow('Fixture');
+  });
+  it('digest is stable regardless of key order and changes with content', () => {
+    expect(digest([{ a: 1, b: 2 }])).toBe(digest([{ b: 2, a: 1 }]));
+    expect(digest([{ a: 1 }])).not.toBe(digest([{ a: 2 }]));
+  });
+  it('audit keeps only whitelisted non-sensitive keys', () => {
+    expect(
+      cleanDetail({
+        days: 7,
+        reason: 'x',
+        password: 'p',
+        token: 't',
+        cookie: 'c',
+        body: { a: 1 },
+      }),
+    ).toEqual({ days: 7, reason: 'x' });
+  });
+  it('migration guard: trial identity unchanged, others need matching approval', () => {
+    const trial = {
+      db: 'toeiclab_migration_test',
+      port: 3307,
+      uuid: '9e94aedb-face-11f1-91f4-30169db5818b',
+    };
+    expect(() => checkMigrationTarget(trial, {})).not.toThrow();
+    const other = { db: 'prod_db', port: 3306, uuid: 'x' };
+    expect(() => checkMigrationTarget(other, {})).toThrow('not approved');
+    expect(() =>
+      checkMigrationTarget(other, { MIGRATION_TARGET: 'h:3306/prod_db' }),
+    ).toThrow();
+    expect(() =>
+      checkMigrationTarget(other, {
+        MIGRATION_TARGET: 'h:3306/prod_db',
+        MIGRATION_APPROVED: 'deploy',
+      }),
+    ).not.toThrow();
+    expect(() =>
+      checkMigrationTarget(other, {
+        MIGRATION_TARGET: 'h:3306/other',
+        MIGRATION_APPROVED: 'deploy',
+      }),
+    ).toThrow();
+    expect(() =>
+      checkMigrationTarget(
+        { ...other, db: 'toeic_db' },
+        { MIGRATION_TARGET: 'h:3306/toeic_db', MIGRATION_APPROVED: 'deploy' },
+      ),
+    ).toThrow();
+  });
+});

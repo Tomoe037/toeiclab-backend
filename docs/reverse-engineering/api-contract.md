@@ -143,3 +143,19 @@ Ranh giới dữ liệu: bài làm học viên (text) tách khỏi reference/sam
 Speaking MVP: ghi âm và nghe lại cục bộ ở FE. Backend không nhận hoặc lưu audio (serverStoresAudio=false). complete chỉ nhận metadata recording. pronunciationVerified luôn false.
 
 Assessment: interface AssessmentProvider (src/personalized/skills/assessment.ts), tiêu chí Writing grammar/vocabulary/coherence/taskCompletion, Speaking pronunciation/fluency/grammar/relevance. Chưa có provider thật: API trả assessment {status:'assessmentUnavailable',available:false,graded:false,scores:null,estimatedToeicScore:null}. Không điểm giả. Mock chỉ nằm trong unit test.
+
+
+## ROUND 10 · Admin & Content Management
+Root /api/admin, bảo vệ bởi SessionGuard (cookie, CSRF cho ghi) rồi AdminGuard (role ADMIN lấy từ DB theo session, không từ client). USER nhận 403, chưa đăng nhập 401. ADMIN độc lập với FREE/PRO (plan=null). Không có route nào cấp ADMIN: tài khoản ADMIN đầu tiên do DBA đặt role ngoài ứng dụng (xem docs/deployment-readiness.md). Cache-Control no-store.
+
+Dashboard: số liệu đếm trực tiếp từ DB. Mục thiếu cơ sở trả null (revenue). Exam, Writing, Speaking đếm tách theo snapshot.kind nên không trùng.
+Users: phân trang page/pageSize (≤100), tìm q, lọc role/status. Không trả hash, token hay session. Subscription: grant {days,reason,requestId} và revoke {reason,requestId} dùng SubscriptionService.change (idempotent theo requestId). Khóa/mở: POST users/:id/status {status}, chỉ khóa mềm (xóa phiên, giữ dữ liệu). Tài khoản ADMIN và chính mình trả 409 ADMIN_PROTECTED. Tài khoản đã khóa không cấp/thu hồi PRO được (404).
+Content: Grammar, Exam bank, Writing và Speaking là dữ liệu tĩnh trong mã nguồn nên API chỉ đọc (list/detail/q), editable=false. POST content/exams/validate kiểm tra JSON bằng validateBank, không lưu. Muốn CRUD bền vững cần migration content_items (bản nháp src/database/drafts/1797720000000-ContentItems.ts, chưa áp dụng, cần duyệt). Vocabulary sets chỉ liệt kê metadata, không đọc nội dung học viên.
+Sửa lỗi: SubscriptionService.run settle khóa hàng user trước, tránh ER_LOCK_DEADLOCK khi hai yêu cầu đồng thời (bằng chứng 4/30 lượt hai bên cùng thất bại, sau sửa 0/60).
+GET /health/ready (công khai): ping DB và cờ chế độ (mock/real), 503 khi DB lỗi.
+
+
+## ROUND 11 · Content management, audit, deploy
+Content CRUD (/api/admin/content/:type, type = exams|grammar|writing|speaking) chỉ bật khi CONTENT_STORE=mysql và bảng content_items đã được duyệt/áp dụng; nếu không, ghi trả 503 CONTENT_PERSISTENCE_UNAVAILABLE còn đọc và học viên không đổi. Bank tĩnh vẫn hoạt động. Mục managed trạng thái draft/published/archived, mỗi lần đổi tăng revision (409 STALE_REVISION khi sửa đồng thời). Learner chỉ thấy published; published trùng slug với bank tĩnh sẽ ghi đè mục tĩnh (cần override:true khi tạo), archive thì trở về mục tĩnh hoặc ẩn. Exam published muốn sửa phải tăng version. Bài Exam đã làm giữ snapshot đề; attempt Writing/Speaking giữ snapshot task nên sửa/archive học liệu không đổi lịch sử. Không bao giờ trả đáp án/bài mẫu trước khi nộp. Import: preview (không ghi, trả digest) rồi confirm kèm digest, tất cả hợp lệ mới ghi (draft, một transaction).
+Audit: GET /api/admin/audit (503 khi chưa có bảng). Ghi: subscription.grant/revoke, user.disable/enable, content.create/update/publish/unpublish/archive/import, admin.bootstrap. Chỉ lưu khóa trong danh sách cho phép (days, reason, requestId, status, type, slug, revision, count, from, to), không password/token/cookie/nội dung.
+Triển khai: DB_SSL/DB_SSL_CA (TLS), TRUST_PROXY, migration cho DB mới (Initial, AuthAccounts, Review, Plan, ExamAttempts) với MIGRATION_TARGET + MIGRATION_APPROVED=deploy. Xem docs/deployment-readiness.md và docs/database/round11-migration-review.md.

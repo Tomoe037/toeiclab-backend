@@ -129,7 +129,7 @@ if (require.main === module)
     console.error(
       'Trial startup failed',
       e.code || e.name,
-      e.constructor.name,
+      e.constructor.name, e.message?.slice(0,300),
       e.stack
         ?.split('\n')
         .filter((line) => line.startsWith('    at '))

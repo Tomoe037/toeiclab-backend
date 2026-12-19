@@ -227,6 +227,8 @@ export class SubscriptionService {
       }
     });
     const settle: Settle = async (m, actual) => {
+      // Same lock order as the reservation transaction (user row first) to avoid InnoDB deadlocks.
+      await this.lock(m, id);
       for (const [feature, n] of entries) {
         const charge = actual[feature] ?? 0;
         if (charge > n) throw new ConflictException();

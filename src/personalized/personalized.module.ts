@@ -1,5 +1,12 @@
 import { PreviewController, VocabularyPreview } from './vocabulary-preview';
 import { ExamController } from './exam/exam.controller';
+import { AdminController } from '../admin/admin.controller';
+import { AdminGuard } from '../admin/admin.guard';
+import { AdminService } from '../admin/admin.service';
+import { AuditService } from '../admin/audit.service';
+import { ContentCatalog } from '../admin/content/catalog.service';
+import { AdminContentService } from '../admin/content/content.service';
+import { AdminSchema } from '../admin/content/schema.service';
 import { GrammarController } from './exam/grammar.controller';
 import {
   SpeakingController,
@@ -77,6 +84,7 @@ import { VocabularyRepository } from './vocabulary.repository';
     PreviewController,
     ExamController,
     GrammarController,
+    AdminController,
     WritingController,
     SpeakingController,
     PracticeController,
@@ -92,6 +100,12 @@ import { VocabularyRepository } from './vocabulary.repository';
   providers: [
     VocabularyPreview,
     ExamStore,
+    AdminService,
+    AuditService,
+    ContentCatalog,
+    AdminContentService,
+    AdminSchema,
+    AdminGuard,
     SkillStore,
     { provide: ASSESSMENT_PROVIDER, useClass: NoAssessmentProvider },
     PracticeService,

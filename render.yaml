@@ -1,0 +1,36 @@
+# Render Blueprint (NOT applied). Review before use. No secrets here: values marked sync:false are entered in the dashboard.
+# Render offers no managed MySQL: use an external managed MySQL 8 (TLS) and put its host/credentials in the env vars below.
+services:
+  - type: web
+    name: toeiclab-backend
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: AUTH_MODE, value: session }
+      - { key: EXAM_STORE, value: mysql }
+      - { key: CONTENT_STORE, value: mysql }
+      - { key: PLAN_ENFORCEMENT, value: "true" }
+      - { key: DB_SSL, value: "true" }
+      - { key: MEDIA_STORAGE_DIR, value: /var/data/media }
+      - { key: AUTH_ORIGIN, sync: false }
+      - { key: AUTH_CSRF_SECRET, generateValue: true }
+      - { key: DB_HOST, sync: false }
+      - { key: DB_PORT, sync: false }
+      - { key: DB_NAME, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }
+      - { key: DB_SSL_CA, sync: false }
+      - { key: CONTENT_PROVIDER, sync: false }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: OPENAI_MODEL, sync: false }
+      - { key: TTS_PROVIDER, sync: false }
+    disk:
+      name: media
+      mountPath: /var/data
+      sizeGB: 1

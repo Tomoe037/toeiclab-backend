@@ -7,7 +7,7 @@ const { Workbook } = require('exceljs');
 const { DataSource } = require('typeorm');
 const {
   SubscriptionService,
-} = require('../../dist/subscription/subscription.service');
+} = require((process.env.DIST_DIR || '../../dist') + '/subscription/subscription.service');
 const base = 'http://127.0.0.1:3104';
 let step = 'startup';
 async function main() {

@@ -193,3 +193,37 @@ Attempt Writing rút gọn:
 ~~~
 Sau nộp: status "submitted", reference {text,notes}, assessment {"status":"assessmentUnavailable","available":false,"graded":false,"scores":null,"estimatedToeicScore":null,"criteria":["grammar","vocabulary","coherence","taskCompletion"]}. Hiển thị "Chưa có chấm điểm AI", không tự hiện điểm. Timer chỉ mang tính gợi ý, FE tự đếm theo timeLimitSeconds/prepSeconds/responseSeconds.
 Speaking: detail có prepSeconds, readSeconds, responseSeconds, text (read aloud), picture.description, script (câu hỏi dạng văn bản, chưa có audio), information, recording {mode:"client-local",serverStoresAudio:false,uploadAccepted:false}. FE ghi bằng MediaRecorder và phát lại cục bộ, không gửi audio. complete trả audioStored:false, pronunciationVerified:false, sample (câu trả lời mẫu), assessment unavailable (kèm audioAnalyzed:false).
+
+
+## ROUND 10 · Admin (FE)
+Cần đăng nhập tài khoản role ADMIN (me.user.role==="ADMIN"); ẩn menu quản trị với USER, nhưng quyền thật do server (403). POST gửi Origin và X-CSRF-Token.
+
+| Màn hình | Endpoint |
+|---|---|
+| Dashboard | GET /api/admin/dashboard |
+| Người dùng | GET /api/admin/users?page=1&pageSize=20&q=&role=&status= |
+| Chi tiết | GET /api/admin/users/{id} |
+| Cấp PRO | POST /api/admin/users/{id}/subscription/grant {"days":30,"reason":"...","requestId":"uuid"} |
+| Thu hồi PRO | POST /api/admin/users/{id}/subscription/revoke {"reason":"...","requestId":"uuid"} |
+| Khóa/mở | POST /api/admin/users/{id}/status {"status":"DISABLED"\|"ACTIVE"} |
+| Học liệu | GET /api/admin/content, GET /api/admin/content/{grammar\|exams\|writing\|speaking\|vocabulary-sets}?q=, GET /api/admin/content/{type}/{id} |
+| Kiểm tra JSON đề | POST /api/admin/content/exams/validate {"exam":{...}} |
+
+Users trả {page,pageSize,total,items[{id,email,displayName,role,status,createdAt,lastSeenAt,plan,proExpiresAt}]}; plan null với ADMIN. Dùng cùng requestId khi thử lại grant/revoke. Lỗi 409 ADMIN_PROTECTED, 409 đã là PRO. Học liệu hiện chỉ xem (editable=false). Dashboard.revenue luôn null.
+
+
+## ROUND 11 · Admin Content (FE)
+Đọc GET /api/admin/content: nếu writable=false thì chỉ hiển thị chế độ xem (ghi trả 503). Khi writable=true:
+
+| Việc | Endpoint |
+|---|---|
+| Danh sách | GET /api/admin/content/{type}?status=&q=&page=&pageSize= (type: exams, grammar, writing, speaking) |
+| Chi tiết (kèm đáp án) | GET /api/admin/content/{type}/{id} -> {origin,status,revision,editable,item} |
+| Tạo nháp | POST /api/admin/content/{type} {"payload":{...},"override":false} |
+| Sửa | PATCH /api/admin/content/{type}/{id} {"revision":1,"payload":{...}} |
+| Đổi trạng thái | POST /api/admin/content/{type}/{id}/status {"revision":2,"status":"published"} |
+| Import xem trước | POST /api/admin/content/{type}/import/preview {"items":[...]} -> digest |
+| Import xác nhận | POST /api/admin/content/{type}/import/confirm {"items":[...],"digest":"..."} |
+| Audit | GET /api/admin/audit?page=&pageSize=&action= |
+
+Luôn gửi lại revision mới nhất sau mỗi thao tác (409 STALE_REVISION: tải lại). Trạng thái hợp lệ: draft->published|archived, published->draft|archived, archived->draft. Mục origin=static không sửa trực tiếp: tạo bản managed cùng id với override:true. payload của Exam/Writing/Speaking/Grammar có cùng cấu trúc với phần detail (xem item của mục static làm mẫu). Lỗi 400 INVALID_CONTENT kèm message, hiển thị cho admin. Học viên không đổi API.

@@ -19,9 +19,10 @@ import {
 } from '@nestjs/common';
 import { SessionGuard } from '../../auth/auth.guards';
 import type { AuthRequest } from '../../auth/auth.service';
+import { ContentCatalog } from '../../admin/content/catalog.service';
 import { SubscriptionService } from '../../subscription/subscription.service';
 import { ExamStore } from './store';
-import { bank, grammar, type Exam } from './bank';
+import { grammar, type Exam } from './bank';
 import { start, change, retry, player, strict, type Start } from './engine';
 
 const access = { plans: ['FREE', 'PRO'], aiUnits: 0 };
@@ -75,22 +76,19 @@ export class ExamController {
   constructor(
     private store: ExamStore,
     private plans: SubscriptionService,
+    private catalog: ContentCatalog,
   ) {}
   private available() {
-    return bank.filter(
-      (e) =>
-        e.status === 'published' &&
-        (e.source !== 'fixture' || this.store.backend === 'fixture'),
-    );
+    return this.catalog.exams(this.store.backend === 'fixture');
   }
-  private exam(key: string) {
-    const e = this.available().find((x) => x.id === key);
+  private async exam(key: string) {
+    const e = (await this.available()).find((x) => x.id === key);
     if (!e) throw new NotFoundException();
     return e;
   }
   @Get() async catalogue(@Req() r: AuthRequest) {
     const storage = this.store.backend;
-    const exams = this.available();
+    const exams = await this.available();
     return {
       storage,
       plan: (await this.plans.snapshot(r.userId)).plan,
@@ -171,8 +169,8 @@ export class ExamController {
     res.setHeader('Content-Length', data.length);
     res.end(data);
   }
-  @Get(':key') detail(@Param('key') key: string) {
-    return summary(this.exam(key));
+  @Get(':key') async detail(@Param('key') key: string) {
+    return summary(await this.exam(key));
   }
   @Post(':key/attempts') async create(
     @Req() r: AuthRequest,
@@ -181,7 +179,7 @@ export class ExamController {
   ) {
     const selection = strict(body, ['mode', 'part', 'topic', 'kind']) as Start;
     if (selection.mode === 'retry') throw new BadRequestException('USE_RETRY');
-    const s = start(this.exam(key), selection, Date.now());
+    const s = start(await this.exam(key), selection, Date.now());
     return player(await this.store.create(r.userId, s), s, Date.now());
   }
   @Patch('attempts/:id/progress') async save(
@@ -213,7 +211,7 @@ export class ExamController {
   ) {
     strict(body ?? {}, []);
     const previous = await this.store.access(r.userId, id, () => {});
-    this.exam(previous.exam.id);
+    await this.exam(previous.exam.id);
     const s = retry(previous, Date.now());
     return player(await this.store.create(r.userId, s), s, Date.now());
   }

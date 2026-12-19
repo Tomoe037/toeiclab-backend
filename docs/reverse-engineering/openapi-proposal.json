@@ -5146,6 +5146,937 @@
           }
         }
       }
+    },
+    "/api/admin/dashboard": {
+      "get": {
+        "summary": "Admin dashboard",
+        "description": "users{total,activeLearners,admins,disabled,seenLast7Days}, plans{pro,free}, library{vocabularySets,vocabularyWords,generatedContents}, activity{practiceAttempts,examAttempts,writingSubmissions,speakingCompletions}, revenue=null, recentActivity[{type,status,startedAt}] (no PII).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "summary": "List users",
+        "description": "page>=1, pageSize 1..100, q (email/displayName, wildcards escaped), role=USER|ADMIN, status=ACTIVE|DISABLED. items[{id,email,displayName,role,status,createdAt,lastSeenAt,plan:'FREE'|'PRO'|null(ADMIN),proExpiresAt}].",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid body/query"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "get": {
+        "summary": "User detail",
+        "description": "User item plus usage{vocabularySets,examAttempts,writingAttempts,speakingAttempts}.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/subscription/grant": {
+      "post": {
+        "summary": "Grant PRO",
+        "description": "{days:1..3660,reason,requestId}. Replay same requestId => 200 unchanged. Already PRO => 409. ADMIN/self target => 409 ADMIN_PROTECTED.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid body/query"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "ADMIN_PROTECTED | plan conflict | idempotency mismatch"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{days:int,reason:string,requestId:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/subscription/revoke": {
+      "post": {
+        "summary": "Revoke PRO",
+        "description": "{reason,requestId}. Idempotent when no active grant.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid body/query"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "ADMIN_PROTECTED | plan conflict | idempotency mismatch"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{reason:string,requestId:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/status": {
+      "post": {
+        "summary": "Lock/unlock account",
+        "description": "{status:'ACTIVE'|'DISABLED'}. Soft lock only: ends live session, keeps all data. ADMIN/self => 409 ADMIN_PROTECTED.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid body/query"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "ADMIN_PROTECTED | plan conflict | idempotency mismatch"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{status:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content": {
+      "get": {
+        "summary": "Content sources",
+        "description": "persistence:'mysql'|'static', writable, reason, sources[{type,static,managed,editable,statuses}].",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          }
+        }
+      }
+    },
+    "/api/admin/content/{type}": {
+      "get": {
+        "summary": "List content (static + managed)",
+        "description": "items[{id,title,origin:'static'|'managed',status,revision,updatedAt,editable,overridden?,overridesStatic?}], writable. Filter status=draft|published|archived.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create managed content (draft)",
+        "description": "{payload,override?}. payload is the item JSON (Exam / Lesson / WritingTask / SpeakingTask). Slug comes from payload.id (grammar: topic). Static slug requires override:true. Needs persistence else 503.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          },
+          "409": {
+            "description": "DUPLICATE | DUPLICATE_STATIC | STALE_REVISION | VERSION_REQUIRED | INVALID_TRANSITION | DIGEST_MISMATCH"
+          },
+          "503": {
+            "description": "CONTENT_PERSISTENCE_UNAVAILABLE | AUDIT_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{payload:object,override?:boolean}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/{type}/{id}": {
+      "get": {
+        "summary": "Content detail incl. answer keys",
+        "description": "{type,origin,status,revision,editable,item}.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update managed content",
+        "description": "{revision,payload}. 409 STALE_REVISION on concurrent edit. Published exam requires version bump (409 VERSION_REQUIRED).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          },
+          "409": {
+            "description": "DUPLICATE | DUPLICATE_STATIC | STALE_REVISION | VERSION_REQUIRED | INVALID_TRANSITION | DIGEST_MISMATCH"
+          },
+          "503": {
+            "description": "CONTENT_PERSISTENCE_UNAVAILABLE | AUDIT_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{revision:int,payload:object}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/exams/validate": {
+      "post": {
+        "summary": "Validate exam JSON (no persistence)",
+        "description": "{exam:Exam}. Always 200: {valid,persisted:false,idConflict,summary|error}.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid body/query"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{exam:object}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Readiness (DB ping + mode flags)",
+        "description": "Public. 200 {status,database,modes{auth,examStore,content,tts,planEnforcement,assessment}}; 503 when DB down. No secrets.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        }
+      }
+    },
+    "/api/admin/content/{type}/{id}/status": {
+      "post": {
+        "summary": "Change status",
+        "description": "{revision,status:'draft'|'published'|'archived'}. Allowed: draft->published|archived, published->draft|archived, archived->draft. Re-validated on publish. Learners only ever see published.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          },
+          "409": {
+            "description": "DUPLICATE | DUPLICATE_STATIC | STALE_REVISION | VERSION_REQUIRED | INVALID_TRANSITION | DIGEST_MISMATCH"
+          },
+          "503": {
+            "description": "CONTENT_PERSISTENCE_UNAVAILABLE | AUDIT_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{revision:int,status:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/{type}/import/preview": {
+      "post": {
+        "summary": "Import preview (no write)",
+        "description": "{items[<=50],override?}. Returns digest, counts, per-item {index,slug,valid,error,conflict}. Works without persistence (writable=false).",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{items:object[],override?:boolean}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/{type}/import/confirm": {
+      "post": {
+        "summary": "Import confirm (atomic, drafts)",
+        "description": "{items,digest}. digest must equal the preview digest. All items must be valid; inserted as drafts in one transaction.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exams",
+                "grammar",
+                "writing",
+                "speaking"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "404": {
+            "description": "Unknown type or slug"
+          },
+          "409": {
+            "description": "DUPLICATE | DUPLICATE_STATIC | STALE_REVISION | VERSION_REQUIRED | INVALID_TRANSITION | DIGEST_MISMATCH"
+          },
+          "503": {
+            "description": "CONTENT_PERSISTENCE_UNAVAILABLE | AUDIT_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{items:object[],digest:string}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/audit": {
+      "get": {
+        "summary": "Audit log",
+        "description": "page,pageSize,action. items[{id,actorId,action,targetType,targetId,detail,createdAt}]. 503 until the audit table is approved/applied.",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_CONTENT | INVALID_FIELDS | IMPORT_INVALID"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Not ADMIN, or Origin/CSRF rejected"
+          },
+          "503": {
+            "description": "CONTENT_PERSISTENCE_UNAVAILABLE | AUDIT_UNAVAILABLE"
+          }
+        }
+      }
     }
   },
   "components": {

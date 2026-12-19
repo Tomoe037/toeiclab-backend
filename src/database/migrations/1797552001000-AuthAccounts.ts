@@ -1,8 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { assertMigrationTarget } from '../migration-guard';
 
-// Keep outside the migration glob until adoption is verified and approved.
+// Part of the baseline chain (Initial -> AuthAccounts -> Review -> Plan -> ExamAttempts).
+// Already applied on the trial database under this exact name, so history stays valid.
 export class AuthAccounts1797552001000 implements MigrationInterface {
   async up(runner: QueryRunner): Promise<void> {
+    await assertMigrationTarget(runner);
     await runner.query(`CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
   email VARCHAR(254) COLLATE utf8mb4_bin NOT NULL UNIQUE,

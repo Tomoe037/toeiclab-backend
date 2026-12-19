@@ -1,17 +1,10 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { assertMigrationTarget } from '../migration-guard';
 export class Review1797659600000 implements MigrationInterface {
   async up(r: QueryRunner) {
     const query = <T = unknown>(sql: string): Promise<T> =>
       r.query(sql) as Promise<T>;
-    const [v]: { db: string; port: number; uuid: string }[] = await query(
-      'SELECT DATABASE() db,@@port port,@@server_uuid uuid',
-    );
-    if (
-      v.db !== 'toeiclab_migration_test' ||
-      Number(v.port) !== 3307 ||
-      v.uuid !== '9e94aedb-face-11f1-91f4-30169db5818b'
-    )
-      throw Error('Trial approval only');
+    await assertMigrationTarget(r);
     const duplicates: unknown[] = await query(
       "SELECT 1 FROM review_schedules WHERE status='pending' GROUP BY progress_id HAVING COUNT(*)>1 LIMIT 1",
     );

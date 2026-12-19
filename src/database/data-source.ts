@@ -43,8 +43,15 @@ if (database.toLowerCase() === 'toeic_db' && liveApproval !== 'approved') {
   );
 }
 
+function dbSsl() {
+  if (process.env.DB_SSL !== 'true') return undefined;
+  const ca = process.env.DB_SSL_CA?.replace(/\\n/g, '\n');
+  return { rejectUnauthorized: true, ...(ca ? { ca } : {}) };
+}
+
 export default new DataSource({
   type: 'mysql',
+  ssl: dbSsl(),
   host,
   port,
   database,

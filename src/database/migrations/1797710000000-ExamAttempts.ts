@@ -1,16 +1,9 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { assertMigrationTarget } from '../migration-guard';
 
 export class ExamAttempts1797710000000 implements MigrationInterface {
   async up(r: QueryRunner) {
-    const [v] = (await r.query(
-      'SELECT DATABASE() db,@@port port,@@server_uuid uuid',
-    )) as { db: string; port: number; uuid: string }[];
-    if (
-      v.db !== 'toeiclab_migration_test' ||
-      Number(v.port) !== 3307 ||
-      v.uuid !== '9e94aedb-face-11f1-91f4-30169db5818b'
-    )
-      throw Error('Trial approval only');
+    await assertMigrationTarget(r);
     await r.query(`CREATE TABLE exam_attempts(
  id CHAR(36) NOT NULL PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,

@@ -13,6 +13,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ContentCatalog } from '../../admin/content/catalog.service';
 import { SessionGuard } from '../../auth/auth.guards';
 import type { AuthRequest } from '../../auth/auth.service';
 import { strict } from '../exam/engine';
@@ -95,11 +96,18 @@ const find = <T extends { id: string }>(list: T[], id: string) => {
 @UseGuards(SessionGuard)
 export class WritingController {
   constructor(
+    private catalog: ContentCatalog,
     private store: SkillStore,
     @Inject(ASSESSMENT_PROVIDER) private ai: AssessmentProvider,
   ) {}
+  private async taskOf(s: SkillState): Promise<WritingTask> {
+    return (
+      (s.task as WritingTask | undefined) ??
+      find([...(await this.catalog.writing()), ...writingTasks], s.taskId)
+    );
+  }
   private async view(id: string, s: SkillState) {
-    const task = find(writingTasks, s.taskId);
+    const task = await this.taskOf(s);
     const done = s.status === 'submitted';
     return {
       id,
@@ -124,7 +132,7 @@ export class WritingController {
       reference: done ? task.reference : null,
     };
   }
-  @Get() @Header('Cache-Control', 'private, no-store') catalogue() {
+  @Get() @Header('Cache-Control', 'private, no-store') async catalogue() {
     void this.store.backend;
     return {
       storage: this.store.backend,
@@ -138,27 +146,29 @@ export class WritingController {
         { type: 'email-response', etsQuestion: 'Q6–7', timeLimitSeconds: 600 },
         { type: 'opinion-essay', etsQuestion: 'Q8', timeLimitSeconds: 1800 },
       ],
-      tasks: writingTasks.map(writingSummary),
+      tasks: (await this.catalog.writing()).map(writingSummary),
     };
   }
   @Get('attempts') async history(@Req() r: AuthRequest) {
-    return (await this.store.list(r.userId, 'writing')).map(
-      ({ id, snapshot: s }) => {
-        const t = find(writingTasks, s.taskId);
-        return {
-          id,
-          taskId: s.taskId,
-          type: t.type,
-          title: t.title,
-          status: s.status,
-          revision: s.revision,
-          startedAt: iso(s.startedAt),
-          submittedAt: iso(s.submittedAt),
-          wordCount: s.wordCount,
-          graded: false,
-          assessmentStatus: 'assessmentUnavailable',
-        };
-      },
+    return Promise.all(
+      (await this.store.list(r.userId, 'writing')).map(
+        async ({ id, snapshot: s }) => {
+          const t = await this.taskOf(s);
+          return {
+            id,
+            taskId: s.taskId,
+            type: t.type,
+            title: t.title,
+            status: s.status,
+            revision: s.revision,
+            startedAt: iso(s.startedAt),
+            submittedAt: iso(s.submittedAt),
+            wordCount: s.wordCount,
+            graded: false,
+            assessmentStatus: 'assessmentUnavailable',
+          };
+        },
+      ),
     );
   }
   @Get('attempts/:id')
@@ -200,8 +210,8 @@ export class WritingController {
       ),
     );
   }
-  @Get(':taskId') detail(@Param('taskId') taskId: string) {
-    return writingDetail(find(writingTasks, taskId));
+  @Get(':taskId') async detail(@Param('taskId') taskId: string) {
+    return writingDetail(find(await this.catalog.writing(), taskId));
   }
   @Post(':taskId/attempts') async start(
     @Req() r: AuthRequest,
@@ -209,8 +219,9 @@ export class WritingController {
     @Body() body: unknown,
   ) {
     strict(body ?? {}, []);
-    const task = find(writingTasks, taskId);
+    const task = find(await this.catalog.writing(), taskId);
     const s = begin('writing', task.id, Date.now());
+    s.task = task;
     return this.view(await this.store.create(r.userId, s), s);
   }
 }
@@ -219,11 +230,18 @@ export class WritingController {
 @UseGuards(SessionGuard)
 export class SpeakingController {
   constructor(
+    private catalog: ContentCatalog,
     private store: SkillStore,
     @Inject(ASSESSMENT_PROVIDER) private ai: AssessmentProvider,
   ) {}
+  private async taskOf(s: SkillState): Promise<SpeakingTask> {
+    return (
+      (s.task as SpeakingTask | undefined) ??
+      find([...(await this.catalog.speaking()), ...speakingTasks], s.taskId)
+    );
+  }
   private async view(id: string, s: SkillState) {
-    const task = find(speakingTasks, s.taskId);
+    const task = await this.taskOf(s);
     const done = s.status === 'submitted';
     return {
       id,
@@ -246,7 +264,7 @@ export class SpeakingController {
       sample: done ? task.sample : null,
     };
   }
-  @Get() @Header('Cache-Control', 'private, no-store') catalogue() {
+  @Get() @Header('Cache-Control', 'private, no-store') async catalogue() {
     return {
       storage: this.store.backend,
       recording: recordingContract,
@@ -287,27 +305,29 @@ export class SpeakingController {
           responseSeconds: 60,
         },
       ],
-      tasks: speakingTasks.map(speakingSummary),
+      tasks: (await this.catalog.speaking()).map(speakingSummary),
     };
   }
   @Get('attempts') async history(@Req() r: AuthRequest) {
-    return (await this.store.list(r.userId, 'speaking')).map(
-      ({ id, snapshot: s }) => {
-        const t = find(speakingTasks, s.taskId);
-        return {
-          id,
-          taskId: s.taskId,
-          type: t.type,
-          title: t.title,
-          status: s.status,
-          revision: s.revision,
-          startedAt: iso(s.startedAt),
-          completedAt: iso(s.submittedAt),
-          recordedLocally: s.recording?.mode === 'client-local',
-          graded: false,
-          assessmentStatus: 'assessmentUnavailable',
-        };
-      },
+    return Promise.all(
+      (await this.store.list(r.userId, 'speaking')).map(
+        async ({ id, snapshot: s }) => {
+          const t = await this.taskOf(s);
+          return {
+            id,
+            taskId: s.taskId,
+            type: t.type,
+            title: t.title,
+            status: s.status,
+            revision: s.revision,
+            startedAt: iso(s.startedAt),
+            completedAt: iso(s.submittedAt),
+            recordedLocally: s.recording?.mode === 'client-local',
+            graded: false,
+            assessmentStatus: 'assessmentUnavailable',
+          };
+        },
+      ),
     );
   }
   @Get('attempts/:id')
@@ -337,8 +357,8 @@ export class SpeakingController {
       ),
     );
   }
-  @Get(':taskId') detail(@Param('taskId') taskId: string) {
-    return speakingDetail(find(speakingTasks, taskId));
+  @Get(':taskId') async detail(@Param('taskId') taskId: string) {
+    return speakingDetail(find(await this.catalog.speaking(), taskId));
   }
   @Post(':taskId/attempts') async start(
     @Req() r: AuthRequest,
@@ -346,8 +366,9 @@ export class SpeakingController {
     @Body() body: unknown,
   ) {
     strict(body ?? {}, []);
-    const task = find(speakingTasks, taskId);
+    const task = find(await this.catalog.speaking(), taskId);
     const s = begin('speaking', task.id, Date.now());
+    s.task = task;
     return this.view(await this.store.create(r.userId, s), s);
   }
 }
