@@ -46,16 +46,37 @@ export class OnboardingRepository {
     lock = false,
   ) {
     const [row] = await manager.query<
-      { kind: string | null; profile: string | null }[]
+      { kind: string | null; profile: string | null; skipped: string | null }[]
     >(
-      `SELECT JSON_TYPE(preferences) kind, CAST(JSON_EXTRACT(preferences,'$.onboardingV1') AS CHAR CHARACTER SET utf8mb4) profile
+      `SELECT JSON_TYPE(preferences) kind, CAST(JSON_EXTRACT(preferences,'$.onboardingV1') AS CHAR CHARACTER SET utf8mb4) profile,
+ CAST(JSON_UNQUOTE(JSON_EXTRACT(preferences,'$.onboardingSkippedAt')) AS CHAR CHARACTER SET utf8mb4) skipped
  FROM users WHERE id=? AND status='ACTIVE'${lock ? ' FOR UPDATE' : ''}`,
       [id],
     );
     if (!row) throw new UnauthorizedException();
     if (row.kind !== null && row.kind !== 'OBJECT')
       throw new InternalServerErrorException('Invalid account preferences');
-    return decode(row.profile);
+    const skipped =
+      row.skipped && !Number.isNaN(Date.parse(row.skipped))
+        ? row.skipped
+        : null;
+    return {
+      ...decode(row.profile),
+      ...(skipped ? { skippedAt: skipped } : {}),
+    };
+  }
+  /** Remember that the learner chose to skip onboarding (kept apart from the onboarding state machine). */
+  skip(id: string) {
+    return this.db.transaction(async (manager) => {
+      const current = await this.read(id, manager, true);
+      if (current.status === 'completed' || current.skippedAt) return current;
+      const at = new Date().toISOString();
+      await manager.query(
+        "UPDATE users SET preferences=JSON_SET(COALESCE(preferences,JSON_OBJECT()),'$.onboardingSkippedAt',?) WHERE id=?",
+        [at, id],
+      );
+      return { ...current, skippedAt: at };
+    });
   }
   update(
     id: string,

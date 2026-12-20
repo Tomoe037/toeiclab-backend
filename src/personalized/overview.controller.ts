@@ -184,6 +184,7 @@ export class OverviewController {
       dueNow: reviews ? Number(counts.due) : null,
       learningGoal: profile.learningGoal,
       onboardingComplete: profile.onboardingComplete,
+      onboardingSkipped: profile.onboardingSkipped,
       lastActivity: null,
       streak: calendar.currentStreak,
       studiedToday: calendar.studiedToday,

@@ -4,7 +4,9 @@ import {
   Controller,
   Get,
   Header,
+  HttpCode,
   Patch,
+  Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -30,5 +32,11 @@ export class OnboardingController {
   @Header('Cache-Control', 'private, no-store')
   patch(@Req() req: AuthRequest, @Body() body: unknown) {
     return this.service.patch(this.owner(req), body);
+  }
+  @Post('skip')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  skip(@Req() req: AuthRequest) {
+    return this.service.skip(this.owner(req));
   }
 }

@@ -82,6 +82,8 @@ export interface OnboardingRecord {
   updatedAt: string | null;
   completedAt: string | null;
   persistenceMode: 'server';
+  /** Set when the learner skipped onboarding; independent of status. */
+  skippedAt?: string | null;
 }
 
 function checked<T extends object>(dto: T, input: unknown): T {

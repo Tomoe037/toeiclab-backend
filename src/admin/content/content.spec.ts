@@ -114,6 +114,26 @@ describe('admin content', () => {
     });
   });
 
+  it('demo pack carries Mini Test 02 and 03 with 40 questions each', () => {
+    const file = join(
+      __dirname,
+      '../../../docs/samples/content/demo-pack/exams.import.json',
+    );
+    const items = (
+      JSON.parse(readFileSync(file, 'utf8')) as {
+        items: {
+          id: string;
+          timing?: unknown;
+          groups: { questions: unknown[] }[];
+        }[];
+      }
+    ).items;
+    for (const id of ['lab-mini-02', 'lab-mini-03']) {
+      const e = items.find((x) => x.id === id);
+      expect(e?.timing).toBeDefined();
+      expect(e?.groups.reduce((n, g) => n + g.questions.length, 0)).toBe(40);
+    }
+  });
   it('demo pack validates and meets the agreed volume', () => {
     const dir = join(__dirname, '../../../docs/samples/content/demo-pack');
     const load = (f: string) =>

@@ -110,6 +110,7 @@ export function onboardingSummary(record: OnboardingRecord) {
   const { examTrack, targetScore, dailyMinutes } = record.preferences;
   return {
     onboardingComplete: completed,
+    onboardingSkipped: !completed && !!record.skippedAt,
     learningGoal: completed ? { examTrack, targetScore, dailyMinutes } : null,
     availability: { onboarding: true, goal: completed },
   };

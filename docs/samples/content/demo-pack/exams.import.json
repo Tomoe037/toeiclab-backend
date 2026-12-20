@@ -1186,6 +1186,1638 @@
           ]
         }
       ]
+    },
+    {
+      "collection": "toeiclab-demo",
+      "id": "lab-mini-02",
+      "title": "ToeicLab Mini Test 02 (Part 1–7, tự biên soạn)",
+      "source": "manual",
+      "difficulty": "intermediate",
+      "version": 1,
+      "provenance": "ToeicLab Mini Test (self-authored, official=false, not an official TOEIC test and not copied from ETS or any publisher)",
+      "timing": {
+        "listening": 600,
+        "reading": 1500
+      },
+      "groups": [
+        {
+          "id": "m2l1a",
+          "part": 1,
+          "audio": "script-only",
+          "script": "[Mô tả ảnh] Hai người đàn ông đang khiêng một chiếc bàn gỗ qua cửa văn phòng.",
+          "questions": [
+            {
+              "id": "m2l1a1",
+              "topic": "photo",
+              "kind": "photo",
+              "difficulty": "easy",
+              "prompt": "Chọn câu mô tả đúng nhất bức ảnh.",
+              "options": [
+                "Two men are carrying a table.",
+                "A man is painting a wall.",
+                "Some chairs are stacked outside.",
+                "A woman is opening a window."
+              ],
+              "key": "A",
+              "explanation": "Ảnh có hai người đàn ông khiêng bàn (carrying a table)."
+            }
+          ]
+        },
+        {
+          "id": "m2l1b",
+          "part": 1,
+          "audio": "script-only",
+          "script": "[Mô tả ảnh] Một nhân viên đang tưới cây đặt cạnh cửa sổ phòng họp.",
+          "questions": [
+            {
+              "id": "m2l1b1",
+              "topic": "photo",
+              "kind": "photo",
+              "difficulty": "easy",
+              "prompt": "Chọn câu mô tả đúng nhất bức ảnh.",
+              "options": [
+                "A woman is reading a report.",
+                "A man is watering a plant.",
+                "Some people are leaving the building.",
+                "A cabinet is being repaired."
+              ],
+              "key": "B",
+              "explanation": "Người trong ảnh đang tưới cây (watering a plant)."
+            }
+          ]
+        },
+        {
+          "id": "m2l2a",
+          "part": 2,
+          "audio": "script-only",
+          "script": "When does the training session start?",
+          "questions": [
+            {
+              "id": "m2l2a1",
+              "topic": "office",
+              "kind": "response",
+              "difficulty": "easy",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "At nine thirty.",
+                "In the conference room.",
+                "Yes, I trained him."
+              ],
+              "key": "A",
+              "explanation": "Câu hỏi When → trả lời bằng thời gian (nine thirty)."
+            }
+          ]
+        },
+        {
+          "id": "m2l2b",
+          "part": 2,
+          "audio": "script-only",
+          "script": "Who is responsible for the quarterly report?",
+          "questions": [
+            {
+              "id": "m2l2b1",
+              "topic": "office",
+              "kind": "response",
+              "difficulty": "medium",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "Next quarter.",
+                "Ms. Kim from accounting.",
+                "It is very long."
+              ],
+              "key": "B",
+              "explanation": "Câu hỏi Who → trả lời bằng tên người phụ trách."
+            }
+          ]
+        },
+        {
+          "id": "m2l2c",
+          "part": 2,
+          "audio": "script-only",
+          "script": "Would you like some coffee or tea?",
+          "questions": [
+            {
+              "id": "m2l2c1",
+              "topic": "dining",
+              "kind": "response",
+              "difficulty": "easy",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "The meeting is over.",
+                "Tea, please.",
+                "I bought it yesterday."
+              ],
+              "key": "B",
+              "explanation": "Câu hỏi lựa chọn “coffee or tea” → chọn một trong hai: Tea, please."
+            }
+          ]
+        },
+        {
+          "id": "m2l3a",
+          "part": 3,
+          "audio": "script-only",
+          "script": "Man: Hello, this is Daniel from the front desk. A guest in room 305 says the air conditioner is not working. / Woman: Thanks for letting me know. I’ll send a technician right away. / Man: Could you also arrange another room in case it takes long? / Woman: Sure. Room 410 is available, so I’ll prepare the key.",
+          "questions": [
+            {
+              "id": "m2l3a1",
+              "topic": "hotel",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "Why is the man calling?",
+              "options": [
+                "To book a table",
+                "To report a problem",
+                "To cancel a reservation",
+                "To ask for directions"
+              ],
+              "key": "B",
+              "explanation": "Người đàn ông báo máy lạnh phòng 305 không hoạt động."
+            },
+            {
+              "id": "m2l3a2",
+              "topic": "hotel",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What will the woman do first?",
+              "options": [
+                "Send a technician",
+                "Call the guest",
+                "Refund the room",
+                "Clean room 410"
+              ],
+              "key": "A",
+              "explanation": "Cô nói sẽ cử kỹ thuật viên ngay (right away)."
+            },
+            {
+              "id": "m2l3a3",
+              "topic": "hotel",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What does the man ask for?",
+              "options": [
+                "A discount",
+                "A different room",
+                "A late checkout",
+                "A newspaper"
+              ],
+              "key": "B",
+              "explanation": "Anh nhờ chuẩn bị một phòng khác phòng khi sửa lâu."
+            }
+          ]
+        },
+        {
+          "id": "m2l4a",
+          "part": 4,
+          "audio": "script-only",
+          "script": "Good morning, everyone. Before we begin today’s tour of the factory, please put on the safety glasses and helmets that are on the table. Photography is permitted only in the lobby and the packaging area. The tour will last about forty minutes, and afterward we’ll gather in the cafeteria for refreshments.",
+          "questions": [
+            {
+              "id": "m2l4a1",
+              "topic": "tour",
+              "kind": "inference",
+              "difficulty": "medium",
+              "prompt": "Who is the speaker most likely addressing?",
+              "options": [
+                "Factory visitors",
+                "Delivery drivers",
+                "New accountants",
+                "Security guards"
+              ],
+              "key": "A",
+              "explanation": "Người nói hướng dẫn chuyến tham quan nhà máy cho khách."
+            },
+            {
+              "id": "m2l4a2",
+              "topic": "tour",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "What are listeners asked to do?",
+              "options": [
+                "Sign a form",
+                "Wear safety equipment",
+                "Leave their bags outside",
+                "Buy a ticket"
+              ],
+              "key": "B",
+              "explanation": "Họ được yêu cầu đeo kính và mũ bảo hộ."
+            },
+            {
+              "id": "m2l4a3",
+              "topic": "tour",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What will happen after the tour?",
+              "options": [
+                "A video will be shown",
+                "Free products will be given",
+                "Refreshments will be served",
+                "A survey will be mailed"
+              ],
+              "key": "C",
+              "explanation": "Sau chuyến tham quan sẽ tập trung ở căng tin dùng đồ uống nhẹ."
+            }
+          ]
+        },
+        {
+          "id": "gm2501",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2501",
+              "topic": "pronouns",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The marketing team will present ___ new campaign on Monday.",
+              "options": [
+                "it",
+                "its",
+                "itself",
+                "their"
+              ],
+              "key": "B",
+              "explanation": "Cần tính từ sở hữu đứng trước danh từ “campaign”; chủ ngữ “team” là số ít nên dùng “its”."
+            }
+          ]
+        },
+        {
+          "id": "gm2502",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2502",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "All applicants must submit their résumés ___ the end of the week.",
+              "options": [
+                "by",
+                "during",
+                "since",
+                "among"
+              ],
+              "key": "A",
+              "explanation": "“by + mốc thời gian” nghĩa là chậm nhất vào thời điểm đó."
+            }
+          ]
+        },
+        {
+          "id": "gm2503",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2503",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The new manager is highly ___ among her colleagues.",
+              "options": [
+                "respect",
+                "respects",
+                "respected",
+                "respectfully"
+              ],
+              "key": "C",
+              "explanation": "Sau “is highly” cần tính từ/phân từ: respected = được kính trọng."
+            }
+          ]
+        },
+        {
+          "id": "gm2504",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2504",
+              "topic": "tenses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Ms. Garcia ___ the budget report before the meeting started.",
+              "options": [
+                "completes",
+                "had completed",
+                "will complete",
+                "completing"
+              ],
+              "key": "B",
+              "explanation": "Hành động hoàn tất trước một mốc quá khứ khác → quá khứ hoàn thành."
+            }
+          ]
+        },
+        {
+          "id": "gm2505",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2505",
+              "topic": "subject-verb-agreement",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Neither the director nor the assistants ___ aware of the schedule change.",
+              "options": [
+                "was",
+                "is",
+                "were",
+                "has been"
+              ],
+              "key": "C",
+              "explanation": "Với neither…nor, động từ hòa hợp với danh từ gần nhất “assistants” (số nhiều) → were."
+            }
+          ]
+        },
+        {
+          "id": "gm2506",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2506",
+              "topic": "passive-voice",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The invoices ___ to every client by courier yesterday.",
+              "options": [
+                "sent",
+                "were sent",
+                "are sending",
+                "had send"
+              ],
+              "key": "B",
+              "explanation": "Hóa đơn là đối tượng bị gửi, thời gian “yesterday” → bị động quá khứ: were sent."
+            }
+          ]
+        },
+        {
+          "id": "gm2507",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2507",
+              "topic": "infinitives",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "We decided ___ the contract after reviewing the terms.",
+              "options": [
+                "signs",
+                "signing",
+                "to sign",
+                "signed"
+              ],
+              "key": "C",
+              "explanation": "Sau decide dùng to + động từ nguyên mẫu: to sign."
+            }
+          ]
+        },
+        {
+          "id": "gm2508",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2508",
+              "topic": "gerunds",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The company is considering ___ a second office in Da Nang.",
+              "options": [
+                "opens",
+                "to open",
+                "opening",
+                "opened"
+              ],
+              "key": "C",
+              "explanation": "Sau consider dùng V-ing: opening."
+            }
+          ]
+        },
+        {
+          "id": "gm2509",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2509",
+              "topic": "relative-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Please contact the employee ___ badge was found in the lobby.",
+              "options": [
+                "who",
+                "whose",
+                "whom",
+                "which"
+              ],
+              "key": "B",
+              "explanation": "Quan hệ sở hữu (badge của người đó) → whose."
+            }
+          ]
+        },
+        {
+          "id": "gm2510",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2510",
+              "topic": "conditionals",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "If the shipment ___ on time, we will refund the delivery fee.",
+              "options": [
+                "won’t arrive",
+                "doesn’t arrive",
+                "didn’t arrive",
+                "hadn’t arrived"
+              ],
+              "key": "B",
+              "explanation": "Câu điều kiện loại 1: mệnh đề if dùng hiện tại đơn, mệnh đề chính dùng will."
+            }
+          ]
+        },
+        {
+          "id": "gm2511",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2511",
+              "topic": "comparisons",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "This printer is ___ than the old one.",
+              "options": [
+                "fast",
+                "faster",
+                "fastest",
+                "more fastly"
+              ],
+              "key": "B",
+              "explanation": "So sánh hơn với “than” → faster."
+            }
+          ]
+        },
+        {
+          "id": "gm2512",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2512",
+              "topic": "adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The sales figures were ___ higher than we expected.",
+              "options": [
+                "considerable",
+                "consider",
+                "considerably",
+                "considering"
+              ],
+              "key": "C",
+              "explanation": "Trạng từ bổ nghĩa cho tính từ so sánh “higher” → considerably."
+            }
+          ]
+        },
+        {
+          "id": "gm2513",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2513",
+              "topic": "business-vocabulary",
+              "kind": "vocabulary",
+              "difficulty": "medium",
+              "prompt": "The hotel offers a ___ of services for business travelers.",
+              "options": [
+                "range",
+                "rage",
+                "raise",
+                "rate"
+              ],
+              "key": "A",
+              "explanation": "a range of = một loạt; các từ còn lại sai nghĩa."
+            }
+          ]
+        },
+        {
+          "id": "gm2514",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2514",
+              "topic": "conjunctions",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Employees may work remotely ___ they finish their tasks on time.",
+              "options": [
+                "although",
+                "provided that",
+                "despite",
+                "unless"
+              ],
+              "key": "B",
+              "explanation": "“provided that” = miễn là, hợp nghĩa điều kiện."
+            }
+          ]
+        },
+        {
+          "id": "gm2515",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2515",
+              "topic": "infinitives",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Mr. Chen asked the staff ___ the documents by Friday.",
+              "options": [
+                "submits",
+                "submitted",
+                "to submit",
+                "submitting"
+              ],
+              "key": "C",
+              "explanation": "Cấu trúc ask + người + to V: to submit."
+            }
+          ]
+        },
+        {
+          "id": "gm2516",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m2516",
+              "topic": "adjectives",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "The store’s ___ discount ends this weekend.",
+              "options": [
+                "annual",
+                "annually",
+                "annuity",
+                "annualize"
+              ],
+              "key": "A",
+              "explanation": "Cần tính từ đứng trước danh từ “discount” → annual."
+            }
+          ]
+        },
+        {
+          "id": "m26a",
+          "part": 6,
+          "passages": [
+            {
+              "format": "email",
+              "text": "Dear Customers,\n\nThank you for your [1] in our monthly newsletter. Starting next month, subscribers will [2] early access to all seasonal offers. To activate this benefit, simply log in to your account and [3] your preferences. If you have any questions, our support team is [4] by phone from 8 A.M. to 6 P.M."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m26a1",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[1]",
+              "options": [
+                "interest",
+                "interested",
+                "interestingly",
+                "interesting"
+              ],
+              "key": "A",
+              "explanation": "Sau sở hữu “your” cần danh từ: interest (sự quan tâm)."
+            },
+            {
+              "id": "m26a2",
+              "topic": "verbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[2]",
+              "options": [
+                "receive",
+                "receiving",
+                "received",
+                "receives"
+              ],
+              "key": "A",
+              "explanation": "Sau modal will dùng động từ nguyên mẫu: receive."
+            },
+            {
+              "id": "m26a3",
+              "topic": "parallel-structure",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[3]",
+              "options": [
+                "updates",
+                "update",
+                "updating",
+                "updated"
+              ],
+              "key": "B",
+              "explanation": "Nối bằng “and” với động từ nguyên mẫu “log in” → update."
+            },
+            {
+              "id": "m26a4",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[4]",
+              "options": [
+                "available",
+                "availability",
+                "avail",
+                "availably"
+              ],
+              "key": "A",
+              "explanation": "is + tính từ: available = có thể liên hệ được."
+            }
+          ]
+        },
+        {
+          "id": "m27a",
+          "part": 7,
+          "passages": [
+            {
+              "format": "notice",
+              "text": "NOTICE TO ALL STAFF\n\nThe company parking lot will be resurfaced from March 10 to March 12. During this period, employees are encouraged to use the public garage on Oak Avenue. Parking vouchers will be provided at the reception desk. Please remove your vehicles from the lot by 6 P.M. on March 9."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m27a1",
+              "topic": "office",
+              "kind": "purpose",
+              "difficulty": "medium",
+              "prompt": "What is the purpose of the notice?",
+              "options": [
+                "To announce a new parking fee",
+                "To inform staff about road work in the lot",
+                "To introduce a new employee",
+                "To invite staff to a party"
+              ],
+              "key": "B",
+              "explanation": "Thông báo về việc làm lại mặt bãi đỗ xe công ty."
+            },
+            {
+              "id": "m27a2",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "Where can staff get parking vouchers?",
+              "options": [
+                "At the reception desk",
+                "At the public garage",
+                "From their managers",
+                "Online"
+              ],
+              "key": "A",
+              "explanation": "Vé được phát tại quầy lễ tân."
+            },
+            {
+              "id": "m27a3",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "By when must vehicles be removed?",
+              "options": [
+                "March 9, 6 P.M.",
+                "March 10, 6 P.M.",
+                "March 12, 6 P.M.",
+                "March 9, 9 A.M."
+              ],
+              "key": "A",
+              "explanation": "Phải di chuyển xe trước 6 giờ chiều ngày 9/3."
+            }
+          ]
+        },
+        {
+          "id": "m27b",
+          "part": 7,
+          "passages": [
+            {
+              "format": "article",
+              "text": "Greenfield Foods Opens New Plant\n\nGreenfield Foods announced on Tuesday the opening of a second production plant in Binh Duong. The facility will employ 250 workers and is expected to double the company’s output of frozen vegetables. “We chose this location because of its access to local farms and major highways,” said CEO Linh Pham. Production will start in September, and recruitment begins next week."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m27b1",
+              "topic": "business",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "What is the article mainly about?",
+              "options": [
+                "A new factory",
+                "A farm auction",
+                "A change of CEO",
+                "A recipe contest"
+              ],
+              "key": "A",
+              "explanation": "Bài báo nói về việc mở nhà máy sản xuất thứ hai."
+            },
+            {
+              "id": "m27b2",
+              "topic": "business",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "Why was the location chosen?",
+              "options": [
+                "Low taxes",
+                "Nearby farms and highways",
+                "Cheap labor",
+                "Government support"
+              ],
+              "key": "B",
+              "explanation": "CEO nêu lý do: gần nông trại và đường cao tốc."
+            },
+            {
+              "id": "m27b3",
+              "topic": "business",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What will happen next week?",
+              "options": [
+                "Production will begin",
+                "The CEO will resign",
+                "Hiring will start",
+                "A farm will close"
+              ],
+              "key": "C",
+              "explanation": "Việc tuyển dụng bắt đầu vào tuần sau."
+            }
+          ]
+        },
+        {
+          "id": "m27c",
+          "part": 7,
+          "passages": [
+            {
+              "format": "email",
+              "text": "From: Hana Lee\nTo: Customer Service\nSubject: Order 5521\n\nI ordered two desk lamps last week, but only one arrived. Could you please send the missing lamp? I need both for our new office opening on the 20th."
+            },
+            {
+              "format": "form",
+              "text": "ORDER 5521 — STATUS\nItem 1: Desk lamp (shipped, delivered May 6)\nItem 2: Desk lamp (backordered; expected to ship May 14)\nFree express shipping applies to delayed items."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m27c1",
+              "topic": "shopping",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "Why is Ms. Lee writing?",
+              "options": [
+                "To cancel an order",
+                "To report a missing item",
+                "To request a refund",
+                "To change an address"
+              ],
+              "key": "B",
+              "explanation": "Cô báo thiếu một chiếc đèn bàn trong đơn hàng."
+            },
+            {
+              "id": "m27c2",
+              "topic": "shopping",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "According to the form, when will the second lamp ship?",
+              "options": [
+                "May 6",
+                "May 14",
+                "May 20",
+                "It was cancelled"
+              ],
+              "key": "B",
+              "explanation": "Biểu mẫu ghi dự kiến gửi ngày 14/5."
+            },
+            {
+              "id": "m27c3",
+              "topic": "shopping",
+              "kind": "multiple-passage",
+              "difficulty": "hard",
+              "prompt": "What can be inferred about the second lamp?",
+              "options": [
+                "It will arrive before the 20th with free express shipping",
+                "It is damaged",
+                "It costs extra",
+                "It cannot be delivered"
+              ],
+              "key": "A",
+              "explanation": "Gửi ngày 14/5 bằng chuyển phát nhanh miễn phí nên có thể tới trước ngày 20 khi văn phòng khai trương."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "toeiclab-demo",
+      "id": "lab-mini-03",
+      "title": "ToeicLab Mini Test 03 (Part 1–7, tự biên soạn)",
+      "source": "manual",
+      "difficulty": "intermediate",
+      "version": 1,
+      "provenance": "ToeicLab Mini Test (self-authored, official=false, not an official TOEIC test and not copied from ETS or any publisher)",
+      "timing": {
+        "listening": 600,
+        "reading": 1500
+      },
+      "groups": [
+        {
+          "id": "m3l1a",
+          "part": 1,
+          "audio": "script-only",
+          "script": "[Mô tả ảnh] Một nữ nhân viên đứng cạnh kệ sách và đang chọn một cuốn sổ ghi chú.",
+          "questions": [
+            {
+              "id": "m3l1a1",
+              "topic": "photo",
+              "kind": "photo",
+              "difficulty": "easy",
+              "prompt": "Chọn câu mô tả đúng nhất bức ảnh.",
+              "options": [
+                "A woman is choosing a notebook.",
+                "A man is sweeping the floor.",
+                "Some books are being packed.",
+                "A customer is paying at the counter."
+              ],
+              "key": "A",
+              "explanation": "Người phụ nữ đang chọn cuốn sổ (choosing a notebook)."
+            }
+          ]
+        },
+        {
+          "id": "m3l1b",
+          "part": 1,
+          "audio": "script-only",
+          "script": "[Mô tả ảnh] Vài chiếc xe tải đậu thành hàng bên ngoài kho hàng, cửa kho đang mở.",
+          "questions": [
+            {
+              "id": "m3l1b1",
+              "topic": "photo",
+              "kind": "photo",
+              "difficulty": "easy",
+              "prompt": "Chọn câu mô tả đúng nhất bức ảnh.",
+              "options": [
+                "Some trucks are parked in a row.",
+                "A driver is washing a vehicle.",
+                "Some boxes are floating on water.",
+                "A gate is being painted."
+              ],
+              "key": "A",
+              "explanation": "Xe tải đậu thành hàng (parked in a row)."
+            }
+          ]
+        },
+        {
+          "id": "m3l2a",
+          "part": 2,
+          "audio": "script-only",
+          "script": "Where should I put these files?",
+          "questions": [
+            {
+              "id": "m3l2a1",
+              "topic": "office",
+              "kind": "response",
+              "difficulty": "easy",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "On Ms. Tanaka’s desk.",
+                "They are on sale.",
+                "Around five o’clock."
+              ],
+              "key": "A",
+              "explanation": "Câu hỏi Where → trả lời bằng nơi chốn (trên bàn bà Tanaka)."
+            }
+          ]
+        },
+        {
+          "id": "m3l2b",
+          "part": 2,
+          "audio": "script-only",
+          "script": "Why was the flight cancelled?",
+          "questions": [
+            {
+              "id": "m3l2b1",
+              "topic": "travel",
+              "kind": "response",
+              "difficulty": "medium",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "Because of the storm.",
+                "Business class, please.",
+                "Two tickets to Seoul."
+              ],
+              "key": "A",
+              "explanation": "Câu hỏi Why → trả lời bằng lý do (vì bão)."
+            }
+          ]
+        },
+        {
+          "id": "m3l2c",
+          "part": 2,
+          "audio": "script-only",
+          "script": "Haven’t you finished the budget proposal yet?",
+          "questions": [
+            {
+              "id": "m3l2c1",
+              "topic": "office",
+              "kind": "response",
+              "difficulty": "hard",
+              "prompt": "Chọn câu đáp lại phù hợp nhất.",
+              "options": [
+                "Almost, I just need Tom’s figures.",
+                "It’s on the second floor.",
+                "No, I prefer green."
+              ],
+              "key": "A",
+              "explanation": "Trả lời hợp lý cho câu hỏi phủ định: gần xong, chỉ chờ số liệu của Tom."
+            }
+          ]
+        },
+        {
+          "id": "m3l3a",
+          "part": 3,
+          "audio": "script-only",
+          "script": "Woman: Mr. Alvarez, the client wants to move tomorrow’s presentation to Thursday. / Man: Thursday could be a problem. I’m supposed to visit the Osaka branch that day. / Woman: Then maybe Ms. Reyes can present instead. She helped prepare the slides. / Man: Good idea. I’ll send her the notes this afternoon.",
+          "questions": [
+            {
+              "id": "m3l3a1",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "What does the client want?",
+              "options": [
+                "To cancel the meeting",
+                "To reschedule a presentation",
+                "To hire a designer",
+                "To see the Osaka branch"
+              ],
+              "key": "B",
+              "explanation": "Khách muốn dời buổi thuyết trình sang thứ Năm."
+            },
+            {
+              "id": "m3l3a2",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "Why can’t the man attend on Thursday?",
+              "options": [
+                "He has a visit to another branch",
+                "He is on vacation",
+                "He is ill",
+                "He has a dentist appointment"
+              ],
+              "key": "A",
+              "explanation": "Anh phải đến thăm chi nhánh Osaka."
+            },
+            {
+              "id": "m3l3a3",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What will the man do this afternoon?",
+              "options": [
+                "Book a flight",
+                "Send notes to Ms. Reyes",
+                "Update the slides",
+                "Call the client"
+              ],
+              "key": "B",
+              "explanation": "Anh sẽ gửi ghi chú cho cô Reyes vào chiều nay."
+            }
+          ]
+        },
+        {
+          "id": "m3l4a",
+          "part": 4,
+          "audio": "script-only",
+          "script": "Attention, passengers on Flight 218 to Singapore. Because of heavy fog, departure has been delayed by approximately two hours. Please remain in the boarding area, as we may be able to depart earlier if the weather improves. Complimentary meal vouchers are available at Gate 14, and updates will be announced every thirty minutes.",
+          "questions": [
+            {
+              "id": "m3l4a1",
+              "topic": "travel",
+              "kind": "inference",
+              "difficulty": "easy",
+              "prompt": "Where is the announcement most likely made?",
+              "options": [
+                "At an airport",
+                "At a train station",
+                "On a bus",
+                "At a hotel"
+              ],
+              "key": "A",
+              "explanation": "Thông báo chuyến bay, cổng và khu vực lên máy bay → sân bay."
+            },
+            {
+              "id": "m3l4a2",
+              "topic": "travel",
+              "kind": "detail",
+              "difficulty": "easy",
+              "prompt": "What caused the delay?",
+              "options": [
+                "Mechanical failure",
+                "A strike",
+                "Heavy fog",
+                "A late crew"
+              ],
+              "key": "C",
+              "explanation": "Nguyên nhân là sương mù dày (heavy fog)."
+            },
+            {
+              "id": "m3l4a3",
+              "topic": "travel",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What can passengers get at Gate 14?",
+              "options": [
+                "Meal vouchers",
+                "Boarding passes",
+                "Luggage tags",
+                "Taxi coupons"
+              ],
+              "key": "A",
+              "explanation": "Phiếu ăn miễn phí được phát ở cổng 14."
+            }
+          ]
+        },
+        {
+          "id": "gm3501",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3501",
+              "topic": "pronouns",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The shipping department sends ___ weekly report to the warehouse manager.",
+              "options": [
+                "it",
+                "its",
+                "they",
+                "them"
+              ],
+              "key": "B",
+              "explanation": "Cần tính từ sở hữu đứng trước danh từ “report”: its."
+            }
+          ]
+        },
+        {
+          "id": "gm3502",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3502",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "The conference will be held ___ Room 12 on the third floor.",
+              "options": [
+                "in",
+                "on",
+                "at",
+                "by"
+              ],
+              "key": "A",
+              "explanation": "in + room (không gian khép kín)."
+            }
+          ]
+        },
+        {
+          "id": "gm3503",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3503",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Mr. Park gave a very ___ presentation about cost reduction.",
+              "options": [
+                "persuade",
+                "persuasion",
+                "persuasive",
+                "persuasively"
+              ],
+              "key": "C",
+              "explanation": "Cần tính từ bổ nghĩa cho “presentation”: persuasive (thuyết phục)."
+            }
+          ]
+        },
+        {
+          "id": "gm3504",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3504",
+              "topic": "tenses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "By the time the manager arrived, the technicians ___ the repairs.",
+              "options": [
+                "finish",
+                "finished",
+                "had finished",
+                "will finish"
+              ],
+              "key": "C",
+              "explanation": "Hành động xảy ra trước một mốc quá khứ → quá khứ hoàn thành."
+            }
+          ]
+        },
+        {
+          "id": "gm3505",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3505",
+              "topic": "subject-verb-agreement",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The list of required documents ___ posted on the website.",
+              "options": [
+                "are",
+                "were",
+                "is",
+                "have been being"
+              ],
+              "key": "C",
+              "explanation": "Chủ ngữ chính là “list” (số ít) → is."
+            }
+          ]
+        },
+        {
+          "id": "gm3506",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3506",
+              "topic": "passive-voice",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The annual report ___ by the finance team next Tuesday.",
+              "options": [
+                "will be completed",
+                "completed",
+                "is completing",
+                "has completed"
+              ],
+              "key": "A",
+              "explanation": "Báo cáo là đối tượng bị hoàn thành, tương lai → will be completed."
+            }
+          ]
+        },
+        {
+          "id": "gm3507",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3507",
+              "topic": "infinitives",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "Staff are required ___ their ID badges at all times.",
+              "options": [
+                "wears",
+                "wearing",
+                "to wear",
+                "worn"
+              ],
+              "key": "C",
+              "explanation": "Cấu trúc be required + to V: to wear."
+            }
+          ]
+        },
+        {
+          "id": "gm3508",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3508",
+              "topic": "gerunds",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "He avoided ___ the client directly about the delay.",
+              "options": [
+                "to call",
+                "calling",
+                "calls",
+                "called"
+              ],
+              "key": "B",
+              "explanation": "Sau avoid dùng V-ing: calling."
+            }
+          ]
+        },
+        {
+          "id": "gm3509",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3509",
+              "topic": "relative-clauses",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The survey results, ___ were published yesterday, show strong demand.",
+              "options": [
+                "who",
+                "whose",
+                "which",
+                "what"
+              ],
+              "key": "C",
+              "explanation": "Mệnh đề không xác định bổ nghĩa cho vật (results) → which."
+            }
+          ]
+        },
+        {
+          "id": "gm3510",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3510",
+              "topic": "conditionals",
+              "kind": "grammar",
+              "difficulty": "hard",
+              "prompt": "Had we known about the delay, we ___ another supplier.",
+              "options": [
+                "would contact",
+                "would have contacted",
+                "will contact",
+                "contacted"
+              ],
+              "key": "B",
+              "explanation": "Đảo ngữ điều kiện loại 3 (Had we known) → would have + V3."
+            }
+          ]
+        },
+        {
+          "id": "gm3511",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3511",
+              "topic": "comparisons",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "This is the ___ route to the airport from the city center.",
+              "options": [
+                "short",
+                "shorter",
+                "shortest",
+                "shortly"
+              ],
+              "key": "C",
+              "explanation": "Có “the” và phạm vi so sánh nhiều tuyến → so sánh nhất: shortest."
+            }
+          ]
+        },
+        {
+          "id": "gm3512",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3512",
+              "topic": "adverbs",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "The train arrived ___ ten minutes ahead of schedule.",
+              "options": [
+                "almost",
+                "nearly",
+                "exactly",
+                "ever"
+              ],
+              "key": "C",
+              "explanation": "“exactly ten minutes” = đúng mười phút; các từ còn lại không hợp ngữ cảnh."
+            }
+          ]
+        },
+        {
+          "id": "gm3513",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3513",
+              "topic": "business-vocabulary",
+              "kind": "vocabulary",
+              "difficulty": "medium",
+              "prompt": "The accounting firm will ___ all expense claims by the end of the month.",
+              "options": [
+                "process",
+                "proceed",
+                "procedure",
+                "procession"
+              ],
+              "key": "A",
+              "explanation": "Cần động từ có tân ngữ “claims”: process (xử lý)."
+            }
+          ]
+        },
+        {
+          "id": "gm3514",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3514",
+              "topic": "conjunctions",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "We will extend the deadline ___ the committee requests more time.",
+              "options": [
+                "if",
+                "during",
+                "despite",
+                "because of"
+              ],
+              "key": "A",
+              "explanation": "Cần liên từ điều kiện nối với mệnh đề: if."
+            }
+          ]
+        },
+        {
+          "id": "gm3515",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3515",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Visitors should sign in ___ entering the laboratory.",
+              "options": [
+                "before",
+                "beside",
+                "among",
+                "toward"
+              ],
+              "key": "A",
+              "explanation": "sign in before entering = đăng ký trước khi vào."
+            }
+          ]
+        },
+        {
+          "id": "gm3516",
+          "part": 5,
+          "questions": [
+            {
+              "id": "m3516",
+              "topic": "adjectives",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "Our supplier offers ___ delivery on orders over $500.",
+              "options": [
+                "free",
+                "freely",
+                "freedom",
+                "frees"
+              ],
+              "key": "A",
+              "explanation": "Cần tính từ đứng trước danh từ delivery: free."
+            }
+          ]
+        },
+        {
+          "id": "m36a",
+          "part": 6,
+          "passages": [
+            {
+              "format": "notice",
+              "text": "To: All Residents\nSubject: Water Supply Interruption\n\nThe water supply will be [1] shut off on Saturday from 9 A.M. to 1 P.M. because of maintenance on the main pipe. We recommend that residents store enough water [2] advance. Normal service is expected to [3] by the afternoon. We appreciate your [4] and apologize for the inconvenience."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m36a1",
+              "topic": "word-forms",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[1]",
+              "options": [
+                "temporary",
+                "temporarily",
+                "temporariness",
+                "temporaries"
+              ],
+              "key": "B",
+              "explanation": "Trạng từ bổ nghĩa cho động từ “shut off” → temporarily."
+            },
+            {
+              "id": "m36a2",
+              "topic": "prepositions",
+              "kind": "grammar",
+              "difficulty": "easy",
+              "prompt": "[2]",
+              "options": [
+                "at",
+                "in",
+                "on",
+                "with"
+              ],
+              "key": "B",
+              "explanation": "in advance = trước (cụm cố định)."
+            },
+            {
+              "id": "m36a3",
+              "topic": "infinitives",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[3]",
+              "options": [
+                "resume",
+                "resumes",
+                "resumed",
+                "resuming"
+              ],
+              "key": "A",
+              "explanation": "Sau “expected to” dùng động từ nguyên mẫu: resume."
+            },
+            {
+              "id": "m36a4",
+              "topic": "nouns",
+              "kind": "grammar",
+              "difficulty": "medium",
+              "prompt": "[4]",
+              "options": [
+                "patient",
+                "patiently",
+                "patience",
+                "patients"
+              ],
+              "key": "C",
+              "explanation": "Sau sở hữu “your” cần danh từ: patience (sự kiên nhẫn)."
+            }
+          ]
+        },
+        {
+          "id": "m37a",
+          "part": 7,
+          "passages": [
+            {
+              "format": "advertisement",
+              "text": "BRIGHTWAVE FITNESS — GRAND OPENING\n\nJoin us on June 1 and receive a free one-month membership! Our new center offers modern equipment, yoga classes, and a swimming pool. Open daily from 6 A.M. to 10 P.M. Bring a friend and both of you will get a free personal training session. Offer valid for the first 100 members only."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m37a1",
+              "topic": "services",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "What is being advertised?",
+              "options": [
+                "A fitness center",
+                "A swimming school",
+                "A health magazine",
+                "A sports shop"
+              ],
+              "key": "A",
+              "explanation": "Quảng cáo trung tâm thể hình mới khai trương."
+            },
+            {
+              "id": "m37a2",
+              "topic": "services",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What is the offer for new members who bring a friend?",
+              "options": [
+                "A free towel",
+                "A discount card",
+                "A personal training session",
+                "A free month"
+              ],
+              "key": "C",
+              "explanation": "Mang theo bạn thì cả hai được một buổi tập cá nhân miễn phí."
+            },
+            {
+              "id": "m37a3",
+              "topic": "services",
+              "kind": "not",
+              "difficulty": "medium",
+              "prompt": "What is NOT mentioned about the center?",
+              "options": [
+                "Opening hours",
+                "Yoga classes",
+                "A swimming pool",
+                "Monthly price"
+              ],
+              "key": "D",
+              "explanation": "Giá hàng tháng không được nêu trong quảng cáo."
+            }
+          ]
+        },
+        {
+          "id": "m37b",
+          "part": 7,
+          "passages": [
+            {
+              "format": "business-document",
+              "text": "MEMO\nTo: Department Heads\nFrom: Olivia Brandt, HR Director\n\nBeginning next quarter, all performance reviews will be conducted online. Managers must complete the review forms by the 25th of each month. Training on the new system will be offered on April 5 and April 7 in the Training Center. Attendance at one session is mandatory."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m37b1",
+              "topic": "office",
+              "kind": "purpose",
+              "difficulty": "medium",
+              "prompt": "What is the memo about?",
+              "options": [
+                "A new online review process",
+                "A salary increase",
+                "A company picnic",
+                "An office relocation"
+              ],
+              "key": "A",
+              "explanation": "Thông báo đánh giá hiệu suất sẽ thực hiện trực tuyến."
+            },
+            {
+              "id": "m37b2",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "What are managers required to do?",
+              "options": [
+                "Attend one training session",
+                "Hire new staff",
+                "Buy new computers",
+                "Visit the Training Center daily"
+              ],
+              "key": "A",
+              "explanation": "Bắt buộc dự một buổi tập huấn."
+            },
+            {
+              "id": "m37b3",
+              "topic": "office",
+              "kind": "detail",
+              "difficulty": "medium",
+              "prompt": "When must review forms be completed?",
+              "options": [
+                "On April 5",
+                "By the 25th of each month",
+                "On April 7",
+                "At the end of the year"
+              ],
+              "key": "B",
+              "explanation": "Hạn hoàn thành là ngày 25 hằng tháng."
+            }
+          ]
+        },
+        {
+          "id": "m37c",
+          "part": 7,
+          "passages": [
+            {
+              "format": "email",
+              "text": "From: Carlos Mendez\nTo: Hotel Reservations\nSubject: Booking change\n\nI booked a single room for May 3–5 but my colleague will join me. Could you change it to a double room? Also, we will arrive after midnight, so please let the night staff know."
+            },
+            {
+              "format": "form",
+              "text": "ROOM RATES (per night)\nSingle: $80\nDouble: $110\nLate arrival after 11 P.M.: notify the front desk in advance.\nChanges are free of charge up to 48 hours before check-in."
+            }
+          ],
+          "questions": [
+            {
+              "id": "m37c1",
+              "topic": "hotel",
+              "kind": "purpose",
+              "difficulty": "easy",
+              "prompt": "What does Mr. Mendez request?",
+              "options": [
+                "A cheaper rate",
+                "A larger room",
+                "A later checkout",
+                "A shuttle service"
+              ],
+              "key": "B",
+              "explanation": "Anh đề nghị đổi từ phòng đơn sang phòng đôi."
+            },
+            {
+              "id": "m37c2",
+              "topic": "hotel",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "How much more will Mr. Mendez probably pay per night?",
+              "options": [
+                "$20",
+                "$30",
+                "$80",
+                "$110"
+              ],
+              "key": "B",
+              "explanation": "Phòng đôi $110 trừ phòng đơn $80 = $30."
+            },
+            {
+              "id": "m37c3",
+              "topic": "hotel",
+              "kind": "multiple-passage",
+              "difficulty": "medium",
+              "prompt": "What does the form suggest about late arrival?",
+              "options": [
+                "It is not allowed",
+                "Guests should inform the front desk",
+                "It costs extra",
+                "Rooms are given away"
+              ],
+              "key": "B",
+              "explanation": "Biểu mẫu yêu cầu báo trước cho quầy lễ tân khi đến sau 11 giờ đêm."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
