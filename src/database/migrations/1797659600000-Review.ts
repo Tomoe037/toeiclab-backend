@@ -13,11 +13,38 @@ export class Review1797659600000 implements MigrationInterface {
     await query(
       'ALTER TABLE vocabulary_progress ADD revision INT UNSIGNED NOT NULL DEFAULT 0',
     );
-    await query(`ALTER TABLE review_schedules DROP CHECK review_schedules_chk_1,
+    // TiDB cannot add a STORED generated column with ALTER TABLE (VIRTUAL + a unique index on it is supported, and is
+    // equivalent for one_pending), and CHECK handling differs. MIGRATION_DIALECT=tidb|mysql overrides auto-detection.
+    const [{ v }] = await query<{ v: string }[]>('SELECT VERSION() v');
+    const dialect =
+      process.env.MIGRATION_DIALECT ?? (/tidb/i.test(v) ? 'tidb' : 'mysql');
+    if (dialect === 'tidb') {
+      try {
+        await query(
+          'ALTER TABLE review_schedules DROP CHECK review_schedules_chk_1',
+        );
+      } catch {
+        // CHECK constraints may be unsupported/ignored on this server (tidb_enable_check_constraint=OFF): nothing to drop.
+      }
+      await query(
+        'ALTER TABLE review_schedules ADD CONSTRAINT review_stage CHECK(review_day IN(1,2,4,7,14,30))',
+      );
+      await query(
+        'ALTER TABLE review_schedules ADD anchor_date DATE NULL, ADD algorithm_version VARCHAR(24) NULL',
+      );
+      await query(
+        "ALTER TABLE review_schedules ADD pending_progress BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status='pending',progress_id,NULL)) VIRTUAL",
+      );
+      await query(
+        'ALTER TABLE review_schedules ADD UNIQUE KEY one_pending(pending_progress)',
+      );
+    } else {
+      await query(`ALTER TABLE review_schedules DROP CHECK review_schedules_chk_1,
  ADD CONSTRAINT review_stage CHECK(review_day IN(1,2,4,7,14,30)),
  ADD anchor_date DATE NULL, ADD algorithm_version VARCHAR(24) NULL,
  ADD pending_progress BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status='pending',progress_id,NULL)) STORED,
  ADD UNIQUE KEY one_pending(pending_progress)`);
+    }
     await query(`CREATE TABLE review_sessions(
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,
  title VARCHAR(200),mode VARCHAR(16) NOT NULL, completed_at DATETIME(3),

@@ -53,3 +53,4 @@ node scripts/database/seed-demo-content.cjs --actor-email <admin email> --status
 Remove-Item Env:DB_PASSWORD
 ```
 Điều kiện: đã áp dụng migration `AdminContentAudit`, có tài khoản ADMIN (CLI `grant-admin.cjs`), và backend bật `CONTENT_STORE=mysql` thì học viên mới thấy nội dung. Gỡ nội dung demo: dùng API Admin để archive từng mục (không xóa cứng).
+- Runbook từng bước (Render + MySQL ngoài + Cloudflare): `docs/deploy-runbook.md`.

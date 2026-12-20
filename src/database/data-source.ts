@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { dbPoolExtra, dbSsl } from './connection-options';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';
@@ -43,13 +44,8 @@ if (database.toLowerCase() === 'toeic_db' && liveApproval !== 'approved') {
   );
 }
 
-function dbSsl() {
-  if (process.env.DB_SSL !== 'true') return undefined;
-  const ca = process.env.DB_SSL_CA?.replace(/\\n/g, '\n');
-  return { rejectUnauthorized: true, ...(ca ? { ca } : {}) };
-}
-
 export default new DataSource({
+  extra: dbPoolExtra(),
   type: 'mysql',
   ssl: dbSsl(),
   host,

@@ -5,12 +5,13 @@ services:
     name: toeiclab-backend
     runtime: node
     plan: starter
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /health/ready
     autoDeploy: false
     envVars:
       - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "24.11.1" }
       - { key: TRUST_PROXY, value: "1" }
       - { key: AUTH_MODE, value: session }
       - { key: EXAM_STORE, value: mysql }
@@ -26,10 +27,10 @@ services:
       - { key: DB_USER, sync: false }
       - { key: DB_PASSWORD, sync: false }
       - { key: DB_SSL_CA, sync: false }
-      - { key: CONTENT_PROVIDER, sync: false }
+      - { key: CONTENT_PROVIDER, value: mock }
       - { key: OPENAI_API_KEY, sync: false }
       - { key: OPENAI_MODEL, sync: false }
-      - { key: TTS_PROVIDER, sync: false }
+      - { key: TTS_PROVIDER, value: mock }
     disk:
       name: media
       mountPath: /var/data

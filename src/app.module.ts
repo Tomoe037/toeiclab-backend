@@ -4,6 +4,7 @@ import { HealthController } from './health.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { dbPoolExtra, dbSsl } from './database/connection-options';
 import { PersonalizedModule } from './personalized/personalized.module';
 
 @Module({
@@ -19,19 +20,10 @@ import { PersonalizedModule } from './personalized/personalized.module';
         username: config.getOrThrow<string>('DB_USER'),
         password: config.getOrThrow<string>('DB_PASSWORD'),
         database: config.getOrThrow<string>('DB_NAME'),
-        ssl:
-          config.get<string>('DB_SSL') === 'true'
-            ? {
-                rejectUnauthorized: true,
-                ...(config.get<string>('DB_SSL_CA')
-                  ? {
-                      ca: config
-                        .get<string>('DB_SSL_CA')!
-                        .replace(/\\n/g, '\n'),
-                    }
-                  : {}),
-              }
-            : undefined,
+        ssl: dbSsl(),
+        extra: dbPoolExtra(),
+        supportBigNumbers: true,
+        bigNumberStrings: true,
         autoLoadEntities: true,
         synchronize: false,
       }),
