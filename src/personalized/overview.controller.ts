@@ -41,6 +41,75 @@ type Active = {
   lastStudiedAt: string;
 };
 
+const openStates = ['pending', 'in_progress', 'needs_review'];
+type Candidate = {
+  sessionId: string;
+  setId: string;
+  setTitle: string;
+  settings: unknown;
+};
+type Settings = {
+  title?: unknown;
+  lastStudiedAt?: unknown;
+  currentActivityType?: unknown;
+  activities?: { type?: unknown; status?: unknown }[];
+};
+function parseSettings(raw: unknown): Settings | null {
+  try {
+    const v: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return v && typeof v === 'object' ? v : null;
+  } catch {
+    return null;
+  }
+}
+// Same ordering as the former SQL: lastStudiedAt DESC, session id DESC, then the current activity, then position.
+export function pickActive(rows: Candidate[]): Active | undefined {
+  const best: {
+    row: Candidate;
+    last: string;
+    title: string;
+    kind: ActivityType;
+  }[] = [];
+  for (const row of rows) {
+    const st = parseSettings(row.settings);
+    if (!st || !Array.isArray(st.activities)) continue;
+    const open = st.activities.filter(
+      (x) =>
+        !!x &&
+        typeof x.type === 'string' &&
+        (activityTypes as readonly string[]).includes(x.type) &&
+        typeof x.status === 'string' &&
+        openStates.includes(x.status),
+    );
+    if (!open.length) continue;
+    const kind = open.find((x) => x.type === st.currentActivityType) ?? open[0];
+    best.push({
+      row,
+      last: String(st.lastStudiedAt),
+      title: typeof st.title === 'string' ? st.title : row.setTitle,
+      kind: kind.type as ActivityType,
+    });
+  }
+  best.sort((a, b) =>
+    a.last !== b.last
+      ? a.last < b.last
+        ? 1
+        : -1
+      : BigInt(a.row.sessionId) < BigInt(b.row.sessionId)
+        ? 1
+        : -1,
+  );
+  const top = best[0];
+  if (!top) return undefined;
+  return {
+    sessionId: top.row.sessionId,
+    setId: top.row.setId,
+    title: top.title,
+    currentActivityType: top.kind,
+    lastStudiedAt: top.last,
+  };
+}
+
 @Injectable()
 export class OverviewRepository {
   constructor(
@@ -63,27 +132,29 @@ export class OverviewRepository {
         [utc(now), userId],
       );
       // Only project public fields. Prefer the selected activity if it is still open.
-      const [active] = await manager.query<Active[]>(
+      // No JSON_TABLE (unsupported on TiDB): fetch candidate sessions, walk activities in TypeScript.
+      const rows = await manager.query<
+        {
+          sessionId: string;
+          setId: string;
+          setTitle: string;
+          settings: unknown;
+        }[]
+      >(
         `
         SELECT CAST(l.id AS CHAR) sessionId, CAST(l.set_id AS CHAR) setId,
-          COALESCE(l.settings->>'$.title',s.title) title, a.kind currentActivityType,
-          l.settings->>'$.lastStudiedAt' lastStudiedAt
+          s.title setTitle, l.settings settings
         FROM learning_sessions l JOIN vocabulary_sets s ON s.id=l.set_id
-        JOIN JSON_TABLE(l.settings, '$.activities[*]' COLUMNS (
-          seq FOR ORDINALITY, kind VARCHAR(64) PATH '$.type', state VARCHAR(64) PATH '$.status'
-        )) a ON TRUE
         WHERE l.user_id=? AND s.user_id=? AND l.status IN ('draft','ready')
           AND l.settings->>'$.status'='in_progress'
-          AND a.kind IN (?) AND a.state IN ('pending','in_progress','needs_review')
-          AND l.settings->>'$.lastStudiedAt' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'
-        ORDER BY lastStudiedAt DESC, l.id DESC, (a.kind=l.settings->>'$.currentActivityType') DESC, a.seq
-        LIMIT 1`,
-        [userId, userId, [...activityTypes]],
+          AND l.settings->>'$.lastStudiedAt' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'`,
+        [userId, userId],
       );
+      const active = pickActive(rows) ?? null;
       const profile = onboardingSummary(
         await this.profiles.read(userId, manager),
       );
-      return { calendar, counts, active: active ?? null, profile };
+      return { calendar, counts, active, profile };
     });
   }
 }
